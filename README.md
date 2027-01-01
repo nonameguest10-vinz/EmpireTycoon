@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.5.0
+## Current prototype — 0.6.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -30,13 +30,16 @@ The new-game flow now lets the player:
 - For Game Development, configure genre, theme, platform, audience, and project scope.
 - Hire specialists whose roles match the project to improve development speed and quality.
 - Advance development, run a separate QA/bug-fixing stage, and manually launch the game after QA passes.
-- Review launch revenue calculated from scope, game concept, quality, and company reputation.
+- Set the game price, choose an organic/community/paid marketing campaign, and decide whether to self-publish or use a publisher.
+- Compare forecasts for review rating, review count, expected units, gross sales, publisher share, net studio revenue, and campaign spend.
+- Run a 30-day sales curve with daily units and cash revenue; publisher share is deducted from gross sales.
+- View final market results after the sales window.
 - For other industries, use the shared starter project loop while their deeper specialized mechanics are still planned.
 - Advance project days; office rent, payroll, and project costs are charged.
 - Explore the Nova City startup office map and view company/finance summaries.
 - Save the selected industry, company, team, and project using save schema version 4.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop; reviews, sales curves, publishers, marketing, DLC, and sequel mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including review estimates, price elasticity, marketing/publisher choices, and a 30-day sales simulation. Written player reviews, campaign analytics, platform negotiations, DLC, and sequel mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
 
 ## Retained prototype baseline — 0.3.0
 
