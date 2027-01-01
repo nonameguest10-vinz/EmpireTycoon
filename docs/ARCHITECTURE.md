@@ -52,7 +52,7 @@ The first data-only implementation slice defines:
 - `IndustryCatalog`: loads and validates starting industry definitions.
 - `CompanyModel`: creates and validates a generic startup company record with explicit ownership and management appointment data.
 
-These definitions are currently a tested foundation and are not yet wired into the new-game UI or the live restaurant-first `GameState`.
+The catalogs are now loaded by the live `GameState`. The New Game UI creates a generic startup from the selected industry and compatible office, and employee candidates are filtered by the selected industry's role pool. The data-driven startup flow is active; project simulation and full multi-company runtime state remain future work.
 
 ## Data model direction
 
@@ -103,7 +103,7 @@ Industry modules provide industry-specific inputs; shared finance code handles l
 
 The existing prototype uses versioned JSON with a previous-save backup and recovery fallback. Preserve that safety mechanism.
 
-The current version 3 schema includes restaurant/property/employee-specific fields. The technology-startup pivot should introduce an explicit next schema version with:
+The version 4 schema retains the legacy version 3 fields for compatibility and adds:
 - Founder profile.
 - Selected industry ID.
 - Generic company record.
@@ -147,9 +147,7 @@ Migration policy:
 
 ## Current implementation status
 
-The 0.3.0 prototype has a Godot scaffold, founder profile, schematic Nova City map, property rental, restaurant setup/economy, employee hiring/payroll, local save version 3, and headless CI.
-
-These are baseline components, not proof that the revised technology-startup design is implemented. Property interaction, employee persistence, finance patterns, UI navigation, save backup/recovery, and time advancement may be reusable. Restaurant-specific setup, staff roles, economy calculations, labels, and data must be isolated or replaced.
+The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation adds the startup new-game flow, five industry selections, startup offices, the generic company record, industry-filtered candidate hiring, startup dashboard/city views, and save schema version 4. The original restaurant path remains available only for legacy saves. Product/project simulation and save migration round-trip testing remain outstanding.
 
 ## Cross-industry portfolio and family-business architecture
 
