@@ -1,29 +1,58 @@
 # Empire Tycoon — Game Design Document
 
-**Document version:** 0.3.0  
-**Game version:** 0.3.0  
-**Platform:** Android first  
-**Engine:** Godot 4.x / GDScript  
-**Orientation:** Landscape  
-**Mode:** Single-player, offline-first  
-**Visual direction:** Modern 2D  
+**Document version:** 0.4.0 (design pivot)
+**Current prototype version:** 0.3.0
+**Platform:** Android first
+**Engine:** Godot 4.x / GDScript
+**Orientation:** Landscape
+**Mode:** Single-player, offline-first
+**Visual direction:** Modern 2D
 **Difficulty:** Casual
+**Gameplay style:** Hybrid — character exploration plus management UI
 
 ## 1. High concept
 
-Build a business empire in one growing city. Start with limited capital and one small business, then recruit employees, improve operations, unlock industries, acquire competitors, and eventually manage a portfolio of companies.
+Build a technology empire from a small startup in Nova City. At the beginning of a new game, the player chooses the startup's initial industry: Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT. The player then grows the company by creating products or delivering services, hiring specialists, managing finances, building reputation, and expanding into other industries.
 
-**Business management is the main game (approximately 80–90% of the experience).** The player character is an avatar and business owner, not a character-needs simulator.
+**Business management is the main game (approximately 80–90% of the experience), while character movement and city exploration provide context, discovery, and face-to-face interactions.** The avatar is a founder and business owner, not a character-needs simulator.
+
+The game takes high-level inspiration from business and game-development tycoon games, but uses original systems, content, UI, and visual assets.
 
 ## 2. Design pillars
 
-1. **Business first:** revenue, costs, people, properties, customers, opportunities, and expansion drive progression.
-2. **Easy to understand:** concise dashboards, clear financial feedback, and low-friction mobile controls.
-3. **Meaningful choices:** location, hiring, pricing, and automatically generated opportunities have visible trade-offs.
-4. **Long-term growth:** career progression from one small business to a multi-industry holding company.
-5. **Offline ownership:** core simulation and local save/load work without an internet connection.
+1. **Technology-first start:** every new game begins as a technology startup; the player chooses the initial industry rather than being forced into a restaurant or a single fixed business.
+2. **Hybrid gameplay:** move the founder around the office and city, interact with locations and people, and use focused management screens for deeper decisions.
+3. **One shared business foundation:** finance, staff, projects, reputation, properties, time, and progression are reusable across industries.
+4. **Distinct industry loops:** products, production workflows, customers, and revenue models differ by industry; industries must not be simple visual reskins.
+5. **Mobile-friendly clarity:** readable dashboards, clear financial feedback, large touch targets, and low-friction controls.
+6. **Long-term growth:** progress from a small startup to a multi-company technology group and eventually a diversified holding company.
+7. **Offline ownership:** core simulation and local save/load work without an internet connection.
 
-## 3. Player and character
+## 3. New-game flow and starting company
+
+The opening flow should be short and understandable:
+
+1. Create the founder profile (name and basic appearance).
+2. Choose one starting industry.
+3. Review a concise description of the industry, its early product loop, risk profile, and main revenue sources.
+4. Name the startup.
+5. Start with limited capital, a small rented office, basic equipment, low reputation, and a small initial team or the ability to recruit the first employees.
+
+Starting capital and balancing values are placeholders until playtesting. Do not hardcode a single industry into the core state model.
+
+### Starting industries
+
+| Industry | Early product / service loop | Main revenue sources | Core specialties |
+|---|---|---|---|
+| Game Development | Plan, develop, test, market, and launch a game | Sales, royalties, DLC, publishing and contract work | Programmer, game designer, artist, sound designer, QA, producer |
+| Software House | Find a client brief, estimate, build, test, deliver, and support software | Project fees, maintenance, licensing, SaaS subscriptions | Software developer, UI/UX designer, QA, analyst, project manager |
+| AI & Automation | Identify a use case, prototype, train/configure, validate, deploy, and maintain a solution | Implementation fees, licenses, recurring subscriptions | AI/ML engineer, data specialist, automation developer, QA, consultant |
+| Digital Media | Plan, produce, publish, grow an audience, and monetize content or a platform | Advertising, subscriptions, sponsorships, content licensing | Content creator, editor, designer, developer, marketing |
+| Hardware & IoT | Design a prototype, source components, test, manufacture, and sell devices | Device sales, service, accessories, software and licensing | Hardware engineer, embedded developer, industrial designer, QA, operations |
+
+The first MVP should make the selection meaningful, but it does not need to fully simulate every industry at launch. Build the shared startup loop first, then implement industry modules in controlled slices. At least two contrasting industry loops should be playable before calling the industry choice fully validated.
+
+## 4. Player and character
 
 The player creates a lightweight avatar with a name, gender, face, hair, skin tone, clothing, and accessories. Visual customization can expand over time.
 
@@ -31,14 +60,14 @@ Business skills are the character's main progression layer:
 
 - **Leadership:** employee productivity and team cohesion.
 - **Finance:** cost control and financial efficiency.
-- **Marketing:** customer demand and sales.
-- **Negotiation:** contract and acquisition terms.
-- **Management:** overall business performance.
+- **Marketing:** demand, audience growth, and sales.
+- **Negotiation:** contract, partnership, investment, and acquisition terms.
+- **Management:** project delivery and overall company performance.
 - **Networking:** quality and frequency of business opportunities.
 
 Skills improve through business activity, milestones, projects, and events. There are no mandatory hunger, thirst, sleep, gym, hobby, or daily-routine meters.
 
-## 4. World and city
+## 5. World and hybrid gameplay
 
 The long-term world is Nova City, with these planned districts:
 
@@ -49,74 +78,94 @@ The long-term world is Nova City, with these planned districts:
 - Industrial Zone
 - Technology Park
 
-The city is one connected place. The player can move around, inspect rentable properties, visit owned businesses, interact with NPCs, and encounter opportunities. Non-owned interiors can use simplified views; owned businesses can receive richer interiors.
+The city is a navigable space that supports business play rather than a separate life simulator. The player can move around the office and city, inspect properties, visit owned companies, interact with NPCs, meet clients and investors, and encounter opportunities.
 
-### City controls
+### Hybrid interaction model
 
-- Tap-to-move and touch interaction on the city map.
-- Keyboard direction input for desktop testing.
-- Management menus for the business layer.
+- **Character mode:** tap-to-move, touch-to-interact, and simple navigation around the office/city.
+- **Management mode:** dashboards and focused screens for company, projects, staff, finance, products, and progression.
+- **Context actions:** interacting with a person, desk, meeting room, office upgrade, or property opens the relevant management or dialogue screen.
+- **Mobile-first:** avoid precision platforming, tiny controls, or requiring constant manual movement to perform routine management.
 
-## 5. Property system
+The office should be the initial safe hub. The first playable slice can use a compact office interior and a schematic city map; richer interiors and NPC animation can be added later.
+
+## 6. Property and office system
 
 Property is a strategic business decision, not only a visual location.
 
-Each property defines its deposit, daily rent, district, demand multiplier, setup cost, suggested business name, and map position.
+Each property defines its deposit or purchase price, rent, district, demand/accessibility modifiers, setup cost, capacity, upgrade options, and map position. Early properties should include small startup offices and flexible commercial units rather than restaurant-specific storefronts.
 
-The first prototype limits the player to one rented property and one active restaurant. Multi-branch ownership is planned later.
+The first slice limits the player to one rented office and one active company. Multi-office ownership, branches, and property acquisition are later milestones.
 
-### Current Nova City locations
+Property effects should be industry-neutral where possible. Examples include:
+- Office capacity affects the number of employees.
+- District/accessibility can influence hiring, client access, networking, or demand depending on industry.
+- Equipment and room upgrades unlock project capacity or improve productivity.
 
-| Property | District | Deposit | Daily rent | Demand index |
-|---|---|---:|---:|---:|
-| Cedar Street Shop | Residential Edge | Rp 2.000.000 | Rp 120.000 | 0.95× |
-| Midtown Corner Unit | Commercial District | Rp 3.800.000 | Rp 210.000 | 1.22× |
-| Riverside Food Lot | Entertainment District | Rp 5.000.000 | Rp 320.000 | 1.48× |
+## 7. Business and product systems
 
-These are prototype balancing values, not real-world property estimates. Higher demand is paired with higher fixed cost; the best location depends on the player's available cash and risk tolerance.
+### Shared company foundation
 
-## 6. Business system
+All industries use a common company model:
+- Company identity, industry, reputation, valuation, and status.
+- Cash, revenue, operating costs, payroll, rent, and profit.
+- Employees, roles, skills, salary, loyalty, and capacity.
+- Projects/products, progress, quality, deadlines, and outcomes.
+- Marketing, customer/audience demand, and market trends.
+- Contracts, opportunities, partners, and investors.
+- Office/property ownership and upgrades.
 
-### Planned MVP business types
+### Industry-specific gameplay modules
 
-| Type | Main gameplay loop | Distinctive mechanics |
+| Industry | Main loop | Distinctive mechanics |
 |---|---|---|
-| Restaurant | Rent space → set up → serve customers → manage profit | Menu, price, ingredients, stock, staff, satisfaction |
-| Game studio | Recruit developers → create a game → launch → earn sales/royalties | Genre, theme, team skill, quality, marketing, sales curve |
-| Advertising agency | Acquire clients → assign team → deliver campaigns → earn fees | Contracts, deadlines, campaign quality, client retention |
+| Game Development | Concept → team assignment → development → QA → launch → post-launch | Genre, theme, platform, production scope, quality, reviews, sales curve, updates and DLC |
+| Software House | Lead → proposal → estimate → development → QA → delivery → support | Client requirements, scope, deadline, project fee, change requests, client satisfaction |
+| AI & Automation | Use case → prototype → validation → deployment → recurring support | Data readiness, model/solution quality, compute/operating cost, accuracy, adoption, subscription |
+| Digital Media | Plan → produce → publish → audience growth → monetize | Content category, consistency, reach, engagement, advertiser fit, subscription |
+| Hardware & IoT | Design → prototype → test → production → distribution → support | BOM/component cost, manufacturing capacity, defects, inventory, warranty and unit margin |
 
-The restaurant is the first implemented business. The other two are planned MVP milestones and must have their own gameplay loops rather than being simple reskins.
+### Product/project outcome
 
-### Core business metrics
+Outcomes should be driven by understandable factors:
+- Team specialty and skill fit.
+- Budget and time allocated.
+- Scope and complexity.
+- Product quality and testing.
+- Marketing and reputation.
+- Market demand, trends, competition, and timing.
 
-- Revenue, operating costs, payroll, rent, net profit, and cash.
-- Employees, salary, productivity, and capacity.
-- Reputation and customer satisfaction.
-- Market demand, location, price, quality, trends, and seasonality.
+Avoid opaque random outcomes. Show players a forecast or risk indicator before committing to a major project.
 
-The first restaurant economy uses a transparent daily model: base revenue is modified by location demand, a small demand cycle, and a capped staff productivity multiplier. Daily costs combine base operating costs, employee salaries, and property rent.
+## 8. Employees
 
-## 7. Employees
+Employees have a role, specialty, experience, productivity, loyalty, salary, and skill profile. Hiring should be driven by company needs and project requirements.
 
-Employees have a role, specialty, experience, productivity, loyalty, and salary.
+Shared career levels: Staff, Specialist, Supervisor, Manager, Director, and CEO.
 
-Planned roles: Staff, Specialist, Supervisor, Manager, Director, and CEO.
+Initial technology specialties include:
+- Programmer / Software Developer
+- Game Designer
+- 2D / 3D Artist
+- Sound Designer / Composer
+- QA Tester
+- UI/UX Designer
+- AI / Data Specialist
+- Hardware / Embedded Engineer
+- Producer / Project Manager
+- Marketing / Publisher / Sales
 
-Current starter roster:
-- Service Crew
-- Kitchen Staff
-- Shift Supervisor
-- Cashier
+Not every role is available to every industry. The industry catalog determines relevant roles. Recruitment, payroll, and capacity are shared systems; training, promotion, salary adjustment, dismissal, resignation, and performance reviews can be introduced incrementally.
 
-The current prototype supports recruiting candidates, paying a one-time hiring fee, respecting the business employee capacity, and applying daily payroll. A capped productivity bonus increases revenue. Employee training, promotion, salary adjustment, dismissal, resignation, and more advanced workforce management are later milestones.
+## 9. Business opportunities, clients, and investors
 
-## 8. Business opportunity offers
+The game—not the player—generates opportunities based on reputation, wealth, industry, skills, relationships, city development, and progression.
 
-The game—not the player—generates business opportunities based on reputation, wealth, industries, skills, relationships, city development, and progression.
+Potential sources include clients, investors, entrepreneurs, consultants, partners, universities, suppliers, and competitors. The player can accept or reject opportunities in the first iteration; negotiation, equity terms, and partnership structures are later extensions.
 
-Potential sources include investors, entrepreneurs, consultants, existing partners, family businesses, and competitors. The player can accept or reject opportunities in the first iteration; negotiation is a later extension.
+Opportunities should match the player's industry and current company capability. Cross-industry opportunities can become a path to expansion.
 
-## 9. Career progression and economy
+## 10. Career progression and economy
 
 Career tiers:
 
@@ -128,87 +177,121 @@ Career tiers:
 6. Industrial Magnate
 7. Conglomerate Owner
 
-Unlocks consider revenue, reputation, valuation, employees, branches, and achievements.
+Unlocks consider revenue, reputation, valuation, employees, products, contracts, branches, and achievements.
 
-Competitor companies can enter markets, expand, change prices, win contracts, and struggle financially. Their behavior should remain understandable and forgiving at casual difficulty.
+Core financial categories include payroll, office rent, equipment, research/development, production or hosting costs, marketing, taxes, support, and financing. Revenue differs by industry but flows into the shared company ledger.
 
-## 10. Marriage, family, infidelity, and legacy (post-MVP)
-
-Marriage and family are optional. Players are never required to marry or have children.
-
-Potential partners have backgrounds, personalities, social status, family connections, and possible family businesses. Marriage can create introductions and business opportunities; it does not automatically transfer ownership of a partner's assets.
-
-An optional infidelity system may create secret relationships and discovery events. If discovered, consequences can include reduced trust, relationship instability, separation or divorce, family reputation loss, legal/asset costs, weakened business partnerships, and changed family succession dynamics. Consequences depend on the characters and circumstances rather than triggering all at once.
-
-Players choose whether to have children and how many. Adult children can join companies, become directors or CEOs, inherit businesses, or be considered as successors. Alternatives include professional successors, splitting the portfolio, or selling businesses.
-
-Family systems are event-driven mechanics, not a daily household simulator. They should not introduce mandatory needs meters or constant chores.
+Competitor companies can launch products, win clients, change prices, attract employees, expand, and struggle financially. Their behavior should remain understandable and forgiving at casual difficulty.
 
 ## 11. UI and visual direction
 
-Primary navigation: Dashboard, City, Employees, Business, Finance, Career, and Profile.
+Primary navigation: Dashboard, City, Company, Projects/Products, Employees, Finance, Career, and Profile.
 
-The UI should use readable financial figures, consistent Rupiah formatting, large touch targets, and a calm modern palette. The current build uses vector-drawn placeholder city art; character sprites, animated NPCs, detailed building art, interiors, and final visual assets are future polish work.
+The UI should maintain a clear distinction between:
+- **World view:** avatar, office, city, NPCs, and interactive objects.
+- **Management view:** information-dense but readable screens with summaries, drill-down details, and clear actions.
+
+Use consistent Rupiah formatting, large touch targets, short labels, contextual help, and confirmation for costly irreversible actions. The current build uses vector-drawn placeholder city art; character sprites, animated NPCs, detailed office art, and final visual assets are future polish work.
 
 ## 12. MVP scope and acceptance
 
-MVP target:
-- One compact, explorable city.
-- One playable avatar with basic identity setup.
-- Tap-to-move and city interaction.
-- Rentable properties with different deposits, rent, and demand.
-- Three business types: restaurant, game studio, and advertising agency.
-- Recruitment, employee development, and business roles.
-- Revenue, costs, payroll, profit, and day simulation.
-- Career levels and unlocks.
-- Basic competitor simulation and generated opportunities.
-- Reliable local save/load and offline play.
-- Android-friendly UI and controls.
+### MVP target
 
-Acceptance checks:
-- Player can create an identity and start a new game.
-- Player can explore the city and select a property.
-- Player can rent an affordable property and start the first business.
-- Location demand and daily rent affect financial results.
-- Player can hire candidates up to the business capacity.
-- Payroll reduces daily profit and staff productivity affects revenue.
-- At least three business types have distinct gameplay loops.
+- New-game flow with founder profile and initial industry selection.
+- One playable avatar and basic appearance setup.
+- Hybrid controls: tap-to-move in a compact office/city and management menus.
+- One startup office with rent, capacity, and basic upgrades.
+- Shared company state, finance ledger, staff roster, and daily/weekly time simulation.
+- Basic project/product workflow with progress, cost, quality, and outcome.
+- Industry-specific catalog data and at least two playable, meaningfully different industry loops.
+- Recruitment and payroll with industry-relevant employee roles.
+- Basic marketing, reputation, demand, and opportunities.
+- Reliable local save/load and offline play.
+- Android-friendly landscape UI and touch controls.
+
+### Acceptance checks
+
+- Player can create a founder profile and select one of the available starting industries.
+- The selected industry persists after save/load and controls the initial catalog and available roles.
+- Player can enter the office, move the avatar, and interact with at least one object/NPC.
+- Player can open management screens and manage the company without needing to move the avatar for every routine action.
+- Player can rent/start with an office, recruit employees, and see payroll affect finances.
+- Player can create and complete an industry-appropriate product/project.
+- Project outcomes visibly respond to team fit, scope, budget/time, quality, and marketing.
+- Revenue, costs, and profit are understandable and update through time simulation.
+- At least two industry loops have distinct mechanics rather than only different labels.
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
-- Core game loop works offline.
-- Android interaction is usable in landscape orientation.
+- Core game loop works offline and is usable in landscape on Android.
 
 ## 13. Current prototype implementation (0.3.0)
+
+The existing 0.3.0 prototype is a technical baseline, not the final starting-business design.
 
 Implemented:
 - Godot project scaffold and landscape main scene.
 - Dashboard and lightweight player identity form.
-- Schematic Nova City map with three interactive storefronts.
+- Schematic Nova City map with three selectable storefront properties.
 - Tap-to-move avatar marker and property selection.
 - Property deposit and one-property-at-a-time rental flow.
-- Restaurant setup after rental.
-- Location demand multiplier and daily property rent in the economy calculation.
-- Starter employee roster with four candidates.
+- Restaurant setup and restaurant-specific economy.
+- Starter employee roster with four hospitality roles.
 - Candidate recruitment with hiring fees and employee capacity.
-- Daily employee payroll and capped staff productivity effect on revenue.
-- Daily revenue, operating costs, rent, salary, and profit summary.
+- Daily payroll, staff productivity effect, revenue, operating costs, rent, and profit summary.
 - Version 3 local JSON save with previous-save backup and basic 0.1.0 save migration.
 - GitHub Actions headless validation workflow.
+
+These restaurant-specific elements should be treated as legacy prototype content. Do not extend the restaurant loop as the main MVP path. Reuse generic components where appropriate (property interaction, cash validation, employee persistence, time simulation, UI patterns, save recovery); replace restaurant-specific setup, roles, data, and economy assumptions with technology-startup systems.
 
 Not yet verified:
 - Godot editor/runtime startup after the latest employee changes.
 - Android export, install, and real-device input/layout.
 - Save recovery and employee persistence on an actual device.
 
-## 14. Next development milestones
+## 14. Revised implementation roadmap
 
-1. Validate project through GitHub Actions and correct any parser/runtime errors.
-2. Add employee training, promotion, and salary management.
-3. Add menus, inventory, stock, and customer satisfaction to the restaurant loop.
-4. Add more spatial city detail, character sprite, camera, and building interactions.
-5. Build the game studio and advertising agency gameplay loops.
-6. Add generated opportunities, career unlocks, and simple competitors.
-7. Add Android export configuration and verify APK on a physical device.
+### Phase 0 — Design and architecture pivot
+- Update GDD, architecture, README, and changelog.
+- Define industry identifiers, shared company schema, product/project schema, and industry catalogs.
+- Audit existing restaurant-specific code and mark reusable versus replaceable components.
+- Keep current Draft PR unmerged until the pivot implementation is tested.
+
+### Phase 1 — Startup foundation
+- Add new-game industry selection and persist the selected industry.
+- Introduce a generic company model and startup setup flow.
+- Replace restaurant storefront assumptions with startup office properties.
+- Add shared finance ledger, time simulation, company reputation, and employee capacity.
+- Keep migration/recovery safe for existing version 3 saves; old restaurant saves should either migrate as a clearly labeled legacy company or be safely preserved without corrupting new-game flow.
+
+### Phase 2 — Hybrid office and city
+- Add a compact office interior as the first hub.
+- Make the founder avatar controllable by tap-to-move.
+- Add contextual interactions for desk, computer, meeting area, office upgrade, and NPC.
+- Keep dashboard and management screens accessible from navigation at all times.
+- Reuse the city/property map where practical, replacing restaurant-specific property labels and balancing.
+
+### Phase 3 — Shared project and product engine
+- Create projects with scope, budget, duration, assigned staff, and status.
+- Simulate progress and operating costs independently from UI.
+- Calculate quality/outcomes from skill fit, scope, budget/time, testing, marketing, and market conditions.
+- Add launch/delivery, revenue, reputation, and post-launch/support states.
+
+### Phase 4 — Industry modules
+- Implement Game Development as the first fully featured product module.
+- Implement Software House as a contrasting client-project module.
+- Keep AI & Automation, Digital Media, and Hardware & IoT as selectable industry definitions with clearly disclosed limited MVP depth until their modules are implemented.
+- Do not claim all five industries are fully playable until each has a distinct tested loop.
+
+### Phase 5 — Growth and opportunity
+- Add clients, investors, contracts, partnerships, and generated opportunities.
+- Add marketing, market trends, competitors, and career unlocks.
+- Add office upgrades, larger properties, and additional teams.
+
+### Phase 6 — Android validation and polish
+- Run automated Godot import/startup and simulation smoke tests.
+- Configure Android export and build an APK.
+- Verify the APK artifact before sharing it.
+- Test touch targets, safe areas, layout, performance, save/load, and offline behavior on a physical device.
 
 ## 15. Deferred scope
 
-Marriage, infidelity, children, inheritance, holding-company operations, full city simulation, and advanced competitor AI are intentionally outside the current prototype slice. The architecture should keep these systems separable so they can be introduced without turning the game into a daily household-management simulator.
+Multi-company holding operations, advanced competitor AI, acquisitions, marriage, infidelity, children, inheritance, and succession remain post-MVP. The architecture should keep these systems modular so they can be introduced without turning the game into a daily household-management simulator.
