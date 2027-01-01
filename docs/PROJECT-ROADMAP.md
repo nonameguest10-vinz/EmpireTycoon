@@ -1,0 +1,170 @@
+# Empire Tycoon — Project Roadmap & Progress Checklist
+
+**Current implementation target:** MVP prototype  
+**Current project version:** 0.4.0 (Game Studio gameplay slice in progress)  
+**Engine:** Godot 4.3.0  
+**Platform priority:** Android, landscape, offline-first  
+**Last progress review:** 2027-01-01
+
+> Progress percentages are manual milestone estimates, not automated test coverage. A feature is marked complete only when the implementation exists; where automated validation is available, the test must pass. A passing headless CI run does not mean the feature has been verified on an Android device.
+
+## Overall progress
+
+| Scope | Current estimate | Meaning |
+|---|---:|---|
+| MVP prototype | **40%** | Core startup and first project loop exist; office gameplay, deeper industry systems, and Android device validation remain. |
+| Full long-term game vision | **20%** | The multi-industry and family-business direction is designed, but most portfolio, relationship, and sector gameplay is not implemented. |
+
+The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
+
+## Status legend
+
+- [x] Implemented and validated in the current repository/CI.
+- [~] Partially implemented or implemented only as a basic prototype.
+- [ ] Not implemented yet.
+
+## 1. Product direction and technical foundation — 100%
+
+- [x] Define the Technology Startup starting direction.
+- [x] Define five starting industries: Game Development, Software House, AI & Automation, Digital Media, and Hardware & IoT.
+- [x] Define Hybrid gameplay: founder avatar plus management menus.
+- [x] Define long-term cross-industry expansion and opportunity-driven entry.
+- [x] Define family-business ownership and playable-household architecture as post-MVP.
+- [x] Document the GDD and technical architecture.
+- [x] Establish feature-branch and Draft-PR workflow.
+
+## 2. New Game and startup foundation — 80%
+
+- [x] Founder name and basic profile input.
+- [x] Initial industry selection.
+- [x] Company naming and industry-compatible startup office selection.
+- [x] Starting capital, office deposit, setup cost, rent, and capacity.
+- [x] Generic startup company record with explicit founder ownership and management appointment.
+- [x] Industry-filtered candidate pools and basic recruitment.
+- [x] Version 4 startup save schema.
+- [x] Preserve version 3 restaurant saves in legacy mode, including after version 4 re-save.
+- [ ] Automated full save/load round-trip tests for startup, employee, and project state.
+- [ ] Unified finance ledger with categorized transactions and richer reporting.
+- [ ] New-game difficulty and optional starting-condition settings.
+
+## 3. Hybrid office and city — 20%
+
+- [x] Schematic Nova City map.
+- [x] Tap-to-move avatar marker and basic property selection.
+- [~] Startup office locations shown on the city map.
+- [ ] Playable office interior with readable navigation.
+- [ ] Contextual interactions for desk, computer, meeting room, and office upgrades.
+- [ ] NPC interactions for recruitment, clients, investors, and opportunities.
+- [ ] Founder appearance customization and improved character movement.
+- [ ] Android touch layout and safe-area verification on physical devices.
+
+## 4. Shared project and simulation engine — 65%
+
+- [x] Data-driven starter project templates for all five starting industries.
+- [x] Project creation and persistence in the company record.
+- [x] Assign hired employees based on project roles.
+- [x] Daily progress based on assigned team productivity and experience.
+- [x] Charge project operating cost, office rent, and payroll while a project advances.
+- [x] Calculate a basic quality score and completion revenue.
+- [x] Add a dedicated Game Studio QA and launch transition.
+- [ ] Project scope, milestones, budget allocation, and change requests.
+- [ ] Dedicated QA/rework mechanics for non-game industries.
+- [ ] Marketing spend, market conditions, and demand forecasting.
+- [ ] Recurring revenue, post-launch support, and repeatable project contracts.
+- [ ] Comprehensive project persistence and save-recovery tests.
+
+## 5. Industry-specific gameplay — 15%
+
+### Game Development / Game Studio — first playable module
+
+- [x] Game concept setup: genre, theme, platform, and target audience.
+- [x] Scope selection: Small, Standard, or Ambitious, with cost/time/revenue trade-offs.
+- [x] Game-specific development progression.
+- [x] Role-aware studio staffing, including programmer, designer, artist, producer, sound, marketing, and QA candidates.
+- [x] QA phase with bug count and bug-fixing progression.
+- [x] Launch action and quality/reputation-based launch revenue.
+- [ ] Player reviews, ratings, and review-driven sales impact.
+- [ ] Launch sales curve and unit/price breakdown.
+- [ ] Marketing campaigns, publishers, and platform negotiations.
+- [ ] Updates, patches, DLC, sequel, and franchise lifecycle.
+
+### Software House — second module
+
+- [~] Starter client-application project template and candidate roles.
+- [ ] Client leads and requirements brief.
+- [ ] Project estimation, pricing, deadline, and acceptance criteria.
+- [ ] Scope changes, late delivery, client satisfaction, and penalties.
+- [ ] Delivery milestone and recurring maintenance contracts.
+
+### AI & Automation
+
+- [~] Starter automation-project template and candidate roles.
+- [ ] Use-case discovery, data readiness, prototype, and validation.
+- [ ] Accuracy, adoption, compute costs, deployment, and recurring subscriptions.
+
+### Digital Media
+
+- [~] Starter content-channel template and candidate roles.
+- [ ] Content calendar, publishing cadence, audience growth, and engagement.
+- [ ] Advertising, sponsorship, licensing, and subscriptions.
+
+### Hardware & IoT
+
+- [~] Starter device-prototype template and candidate roles.
+- [ ] Bill of materials, suppliers, inventory, manufacturing capacity, and defect rates.
+- [ ] Unit sales, warranty, returns, and service revenue.
+
+## 6. Business growth and multi-industry empire — 5%
+
+- [x] Define long-term business-sector catalog (including education, healthcare, hospitality, retail, property, logistics, industrial/energy, professional services, and finance).
+- [x] Define company ownership and management-appointment records.
+- [ ] Add clients, investors, contracts, and generated opportunities.
+- [ ] Add marketing, market trends, competitor companies, and career progression.
+- [ ] Add new ventures in unrelated industries.
+- [ ] Add portfolio view across independent companies.
+- [ ] Add holding company, subsidiaries, board roles, and delegated CEOs.
+- [ ] Add investment, acquisitions, partnerships, and joint ventures.
+- [ ] Add sector requirements such as licenses, qualified staff, and facilities.
+
+## 7. Family business and playable household — post-MVP, 0%
+
+- [x] Define separation of marriage/family links from company ownership.
+- [x] Define separate character, relationship, ownership, appointment, and family-business-link records in architecture.
+- [ ] Implement relationship progression and business introductions.
+- [ ] Implement spouse-owned family businesses.
+- [ ] Implement explicit management appointments and authority.
+- [ ] Implement switching between founder and spouse as playable characters.
+- [ ] Continue operating non-active companies through appointed managers.
+- [ ] Add optional succession, inheritance, separation, and family-conflict events.
+
+## 8. Android validation and release readiness — 10%
+
+- [x] Godot 4.3.0 headless import/startup in GitHub Actions.
+- [x] Automated economy, startup-catalog, legacy-save detection, and project-simulation checks.
+- [ ] Configure and verify Android export templates/settings.
+- [ ] Build a debug APK.
+- [ ] Verify APK artifact exists and installs.
+- [ ] Test on a physical Android device for UI scaling, touch input, save/load, performance, and offline behavior.
+- [ ] Produce a release APK only after successful build and artifact verification.
+
+## Current implementation milestone
+
+**0.5 target — Game Studio first playable release**
+
+1. Game concept and scope selection.
+2. Role-aware studio team assignment.
+3. Development progress and daily operating cost.
+4. QA phase and bug fixing.
+5. Launch decision and revenue calculation.
+6. Automated tests for concept validation, scope trade-offs, development, QA, and launch.
+
+After this milestone, the recommended next feature is a player-review and launch-sales system for Game Studio. Then build Software House as a contrasting client-contract loop.
+
+## Release and review gates
+
+- Keep all implementation on `feature/mvp-foundation` until user testing and approval.
+- Keep PR #1 as Draft; never merge without explicit approval.
+- Every version bump must include a changelog entry.
+- A successful headless CI run is not an Android APK build.
+- Share an APK only after the build succeeds and the exact artifact is verified.
+- Review this checklist whenever a milestone is completed; distinguish implemented, CI-validated, and Android-device-verified features.
