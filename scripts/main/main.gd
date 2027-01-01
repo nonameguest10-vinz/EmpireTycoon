@@ -539,6 +539,7 @@ func _show_startup_projects() -> void:
 				else:
 					project_box.add_child(_make_label("Sales period completed.", 12, COLOR_ACCENT, true))
 				_add_publisher_contract_controls(project, project_box)
+				_add_post_launch_update_controls(project, project_box)
 			elif stage == "sales_ended":
 				project_box.add_child(_make_label(
 					"FINAL MARKET RESULTS\nPlayer rating: %.1f/10 (%s reviews)\nPositive: %s · Neutral: %s · Negative: %s\nUnits sold: %s · Gross sales: %s\nStore: %s · Platform fees paid: %s · Listing fee: %s\nPublisher advance: %s · Unrecouped: %s\nRoyalties accrued: %s · Recouped: %s · Cash payout: %s\nStudio net sales revenue: %s\nMarketing spend: %s" % [
@@ -562,6 +563,7 @@ func _show_startup_projects() -> void:
 					], 12, COLOR_ACCENT, true
 				))
 				_add_publisher_contract_controls(project, project_box)
+				_add_post_launch_update_controls(project, project_box)
 		else:
 			if completed:
 				project_box.add_child(_make_label(
@@ -974,6 +976,72 @@ func _add_publisher_contract_controls(project: Dictionary, parent: VBoxContainer
 				),
 				12, COLOR_MUTED, false
 			))
+
+
+func _add_post_launch_update_controls(project: Dictionary, parent: VBoxContainer) -> void:
+	var project_id := str(project.get("project_id", ""))
+	var active_update: Dictionary = project.get("post_launch_update_active", {})
+	var history: Array = project.get("post_launch_update_history", [])
+	var panel := _make_card()
+	parent.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	box.add_child(_make_label("POST-LAUNCH SUPPORT", 11, COLOR_ACCENT, true))
+	box.add_child(_make_label("Quality: %.0f/100 · Player rating: %.1f/10 · Total update spend: %s" % [
+		float(project.get("quality_score", 0.0)), float(project.get("review_score", 0.0)),
+		_format_currency(int(project.get("post_launch_update_total_costs", 0)))
+	], 12, COLOR_MUTED, false))
+	if active_update.is_empty():
+		var options: Array = GameState.get_game_market_options().get("post_launch_updates", [])
+		var selector := OptionButton.new()
+		selector.custom_minimum_size.y = 42
+		selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var minimum_cost := 0
+		for option in options:
+			var duration := maxi(1, int(option.get("duration_days", 1)))
+			var cost := maxi(0, int(option.get("upfront_cost", 0))) + maxi(0, int(option.get("daily_cost", 0))) * duration
+			if minimum_cost == 0 or cost < minimum_cost:
+				minimum_cost = cost
+			selector.add_item("%s · %d days · %s" % [str(option.get("name", "Update")), duration, _format_currency(cost)])
+			selector.set_item_metadata(selector.item_count - 1, str(option.get("id", "")))
+		if selector.item_count > 0:
+			selector.select(0)
+		box.add_child(selector)
+		var start_button := _make_button("Start Post-Launch Update", true)
+		start_button.disabled = selector.item_count == 0 or GameState.cash < minimum_cost
+		start_button.pressed.connect(_on_start_post_launch_update_pressed.bind(project_id, selector))
+		box.add_child(start_button)
+	else:
+		box.add_child(_make_label("UPDATE IN PROGRESS · %s\nRemaining: %d/%d days · Prepaid cost: %s" % [
+			str(active_update.get("name", "Update")), int(active_update.get("days_remaining", 0)),
+			int(active_update.get("duration_days", 1)), _format_currency(int(active_update.get("total_cost", 0)))
+		], 12, COLOR_ACCENT, true))
+		var progress := ProgressBar.new()
+		progress.min_value = 0.0
+		progress.max_value = 100.0
+		progress.value = 100.0 * float(active_update.get("days_elapsed", 0)) / float(maxi(1, int(active_update.get("duration_days", 1))))
+		progress.custom_minimum_size.y = 18
+		box.add_child(progress)
+	if not history.is_empty():
+		box.add_child(_make_label("UPDATE HISTORY & IMPACT", 11, COLOR_ACCENT, true))
+		for index in range(maxi(0, history.size() - 3), history.size()):
+			var record: Dictionary = history[index]
+			box.add_child(_make_label("%s · Day %d–%d · Cost %s\nQuality %+.1f · Rating %+.1f · Reputation %+.1f\nSales during update: %s units · %s gross" % [
+				str(record.get("name", "Update")), int(record.get("started_day", 0)), int(record.get("completed_day", 0)),
+				_format_currency(int(record.get("total_cost", 0))), float(record.get("quality_delta", 0.0)),
+				float(record.get("rating_delta", 0.0)), float(record.get("reputation_delta", 0.0)),
+				_format_integer(int(record.get("sales_units_during_update", 0))),
+				_format_currency(int(record.get("gross_sales_during_update", 0)))
+			], 11, COLOR_MUTED, false))
+
+
+func _on_start_post_launch_update_pressed(project_id: String, selector: OptionButton) -> void:
+	if not is_instance_valid(selector) or selector.item_count == 0:
+		return
+	var update_id := str(selector.get_item_metadata(selector.selected))
+	if GameState.start_post_launch_update(project_id, update_id):
+		_show_startup_projects()
 
 
 func _on_terminate_publisher_contract_pressed(project_id: String) -> void:
