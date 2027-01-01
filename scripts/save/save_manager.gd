@@ -6,14 +6,17 @@ const BACKUP_PATH := "user://empire_tycoon_save.backup.json"
 
 
 static func save_data(data: Dictionary) -> bool:
-	# Keep the previous valid save as a recovery copy before overwriting it.
+	# Only replace the backup with a readable dictionary save.
 	if FileAccess.file_exists(SAVE_PATH):
 		var previous_content := FileAccess.get_file_as_string(SAVE_PATH)
 		if not previous_content.is_empty():
-			var backup_file := FileAccess.open(BACKUP_PATH, FileAccess.WRITE)
-			if backup_file != null:
-				backup_file.store_string(previous_content)
-				backup_file.flush()
+			var previous_parser := JSON.new()
+			if previous_parser.parse(previous_content) == OK and previous_parser.data is Dictionary:
+				var backup_file := FileAccess.open(BACKUP_PATH, FileAccess.WRITE)
+				if backup_file != null:
+					backup_file.store_string(previous_content)
+					backup_file.flush()
+					backup_file.close()
 
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -22,7 +25,9 @@ static func save_data(data: Dictionary) -> bool:
 
 	file.store_string(JSON.stringify(data, "\t"))
 	file.flush()
-	return file.get_error() == OK
+	var write_succeeded := file.get_error() == OK
+	file.close()
+	return write_succeeded
 
 
 static func load_data() -> Dictionary:
