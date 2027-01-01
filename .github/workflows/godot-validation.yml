@@ -31,3 +31,6 @@ jobs:
 
       - name: Run project headlessly
         run: godot --headless --path . --quit-after 3
+
+      - name: Run economy and data smoke tests
+        run: godot --headless --path . --script tests/economy_smoke_test.gd
