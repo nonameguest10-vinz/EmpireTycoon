@@ -163,12 +163,27 @@ static func _build_launch_metrics(
 	var campaign := _find_option(market_options.get("marketing_campaigns", []), campaign_id)
 	var publisher := _find_option(market_options.get("publishers", []), publisher_id)
 	var distribution := _find_option(market_options.get("distribution_stores", []), distribution_id)
+	var contract_terms_id := str(launch_config.get("contract_terms_id", "standard"))
+	var contract_terms := _find_option(market_options.get("publisher_contract_terms", []), contract_terms_id)
 	var game_platform_id := str(project.get("game_concept", {}).get("platform_id", ""))
 	var supported_platforms: Variant = distribution.get("supported_platforms", [])
-	if campaign.is_empty() or publisher.is_empty() or distribution.is_empty():
+	if campaign.is_empty() or publisher.is_empty() or distribution.is_empty() or contract_terms.is_empty():
 		return {}
 	if not supported_platforms is Array or not supported_platforms.has(game_platform_id):
 		return {}
+	var negotiated_publisher := publisher.duplicate(true)
+	negotiated_publisher["revenue_share"] = clampf(
+		float(publisher.get("revenue_share", 0.0)) * float(contract_terms.get("share_multiplier", 1.0)), 0.0, 0.80
+	)
+	negotiated_publisher["advance"] = maxi(
+		0, int(round(float(publisher.get("advance", 0)) * float(contract_terms.get("advance_multiplier", 1.0))))
+	)
+	negotiated_publisher["visibility_multiplier"] = maxf(
+		0.1, float(publisher.get("visibility_multiplier", 1.0)) * float(contract_terms.get("visibility_multiplier", 1.0))
+	)
+	negotiated_publisher["contract_term_days"] = maxi(
+		0, int(round(float(publisher.get("contract_term_days", 0)) * float(contract_terms.get("term_multiplier", 1.0))))
+	)
 
 	var quality := clampf(float(project.get("quality_score", 50.0)), 0.0, 100.0)
 	var review_score := clampf(1.60 + quality * 0.075 + clampf(company_reputation, 0.0, 100.0) * 0.015, 1.0, 10.0)
@@ -176,7 +191,7 @@ static func _build_launch_metrics(
 	var reference_price := maxi(1, int(pricing.get("reference_price", 69000)))
 	var elasticity := maxf(0.0, float(pricing.get("price_elasticity", 0.72)))
 	var price_multiplier := clampf(pow(float(reference_price) / float(price), elasticity), 0.45, 1.80)
-	var publisher_visibility := float(publisher.get("visibility_multiplier", 1.0))
+	var publisher_visibility := float(negotiated_publisher.get("visibility_multiplier", 1.0))
 	var store_visibility := float(distribution.get("visibility_multiplier", 1.0))
 	var campaign_demand_multiplier := maxf(0.0, float(campaign.get("demand_multiplier", 1.0)))
 	var organic_demand_multiplier := review_multiplier * price_multiplier * publisher_visibility * store_visibility
@@ -202,9 +217,9 @@ static func _build_launch_metrics(
 	var platform_fee_rate := clampf(float(distribution.get("platform_fee_rate", 0.0)), 0.0, 0.50)
 	var estimated_platform_fee := int(round(float(gross_forecast) * platform_fee_rate))
 	var estimated_store_net := gross_forecast - estimated_platform_fee
-	var publisher_share := clampf(float(publisher.get("revenue_share", 0.0)), 0.0, 0.80)
+	var publisher_share := clampf(float(negotiated_publisher.get("revenue_share", 0.0)), 0.0, 0.80)
 	var publisher_share_accrued := int(round(float(estimated_store_net) * publisher_share))
-	var publisher_advance := maxi(0, int(publisher.get("advance", 0)))
+	var publisher_advance := maxi(0, int(negotiated_publisher.get("advance", 0)))
 	var advance_recoupable := bool(publisher.get("advance_recoupable", false))
 	var projected_advance_recouped := mini(publisher_advance, publisher_share_accrued) if advance_recoupable else 0
 	var projected_publisher_cash_paid := publisher_share_accrued - projected_advance_recouped
@@ -233,11 +248,13 @@ static func _build_launch_metrics(
 		"estimated_cost_per_incremental_unit": estimated_cost_per_incremental_unit,
 		"publisher_id": publisher_id,
 		"publisher_name": str(publisher.get("name", "")),
+		"contract_terms_id": contract_terms_id,
+		"contract_terms_name": str(contract_terms.get("name", "")),
 		"publisher_share": publisher_share,
 		"publisher_visibility_multiplier": float(publisher.get("visibility_multiplier", 1.0)),
 		"distribution_visibility_multiplier": store_visibility,
 		"publisher_advance": publisher_advance,
-		"publisher_contract_term_days": maxi(0, int(publisher.get("contract_term_days", 0))),
+		"publisher_contract_term_days": maxi(0, int(negotiated_publisher.get("contract_term_days", 0))),
 		"publisher_advance_recoupable": advance_recoupable,
 		"review_score": snappedf(review_score, 0.1),
 		"estimated_review_count": estimated_review_count,
@@ -287,6 +304,8 @@ static func launch_game_project(
 	updated["marketing_cost_per_incremental_unit"] = 0.0
 	updated["publisher_id"] = str(forecast["publisher_id"])
 	updated["publisher_name"] = str(forecast["publisher_name"])
+	updated["publisher_contract_terms_id"] = str(forecast.get("contract_terms_id", "standard"))
+	updated["publisher_contract_terms_name"] = str(forecast.get("contract_terms_name", "Standard Offer"))
 	updated["publisher_revenue_share"] = float(forecast["publisher_share"])
 	updated["publisher_advance_received"] = int(forecast.get("publisher_advance", 0))
 	updated["publisher_advance_remaining"] = int(forecast.get("publisher_advance", 0)) if bool(forecast.get("publisher_advance_recoupable", false)) else 0
