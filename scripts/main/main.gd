@@ -85,7 +85,7 @@ func _build_shell() -> void:
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("MANAGEMENT", 11, COLOR_MUTED, true))
 	_add_navigation_button(navigation, "Business · Soon", "dashboard", false)
-	_add_navigation_button(navigation, "Employees · Soon", "dashboard", false)
+	_add_navigation_button(navigation, "Employees", "employees")
 	_add_navigation_button(navigation, "Finance · Soon", "dashboard", false)
 	_add_navigation_button(navigation, "Career · Soon", "dashboard", false)
 	navigation.add_child(_make_spacer(false))
@@ -114,7 +114,7 @@ func _add_navigation_button(parent: VBoxContainer, title: String, screen: String
 func _update_navigation_styles() -> void:
 	for title in nav_buttons.keys():
 		var button: Button = nav_buttons[title]
-		var active := (title == "Nova City" and current_screen == "city") or (title == "Dashboard" and current_screen == "dashboard")
+		var active := (title == "Nova City" and current_screen == "city") or (title == "Dashboard" and current_screen == "dashboard") or (title == "Employees" and current_screen == "employees")
 		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
 		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
 		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
@@ -124,18 +124,24 @@ func _update_navigation_styles() -> void:
 
 
 func _on_navigation_pressed(screen: String) -> void:
-	if screen == "city":
-		_show_city()
-	else:
-		_show_dashboard()
+	match screen:
+		"city":
+			_show_city()
+		"employees":
+			_show_employees()
+		_:
+			_show_dashboard()
 
 
 func _on_game_state_changed() -> void:
 	_refresh_header()
-	if current_screen == "city":
-		_show_city()
-	else:
-		_show_dashboard()
+	match current_screen:
+		"city":
+			_show_city()
+		"employees":
+			_show_employees()
+		_:
+			_show_dashboard()
 
 
 func _refresh_header() -> void:
@@ -215,9 +221,11 @@ func _show_dashboard() -> void:
 		]
 	if GameState.business_active:
 		business_heading = GameState.business_name
-		business_description = "Restaurant operating in %s. Reputation: %d/100." % [
+		business_description = "Restaurant operating in %s. Reputation: %d/100. Team: %d/%d." % [
 			str(GameState.get_rented_property().get("name", "Nova City")),
-			int(round(GameState.business_reputation))
+			int(round(GameState.business_reputation)),
+			GameState.hired_employees.size(),
+			GameState.get_employee_capacity()
 		]
 
 	business_box.add_child(_make_label(business_heading, 21, COLOR_TEXT, true))
@@ -256,6 +264,13 @@ func _show_dashboard() -> void:
 			],
 			12, COLOR_MUTED, false
 		))
+		operations_box.add_child(_make_label(
+			"Payroll: %s/day  ·  Staff productivity bonus: +%d%%" % [
+				_format_currency(GameState.get_daily_salary_cost()),
+				int(round((GameState.get_staff_productivity_multiplier() - 1.0) * 100.0))
+			],
+			12, COLOR_MUTED, false
+		))
 		var advance_button := _make_button("Advance one day", true)
 		advance_button.pressed.connect(_on_advance_day_pressed)
 		operations_box.add_child(advance_button)
@@ -266,9 +281,136 @@ func _show_dashboard() -> void:
 		))
 
 	screen_host.add_child(_make_label(
-		"Prototype 0.2.0 · City exploration, location selection, property rental, and restaurant economics.",
+		"Prototype 0.3.0 · Nova City, property rental, restaurant economics, and employee hiring.",
 		10, COLOR_MUTED, false
 	))
+
+
+func _show_employees() -> void:
+	current_screen = "employees"
+	_update_navigation_styles()
+	_clear_screen()
+
+	screen_host.add_child(_make_label("EMPLOYEES", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Build a reliable team. Staff increase restaurant productivity, but their salaries are paid every in-game day.",
+		13, COLOR_MUTED, false
+	))
+
+	if not GameState.business_active:
+		var locked_panel := _make_card()
+		screen_host.add_child(locked_panel)
+		var locked_box := VBoxContainer.new()
+		locked_box.add_theme_constant_override("separation", 10)
+		locked_panel.add_child(locked_box)
+		locked_box.add_child(_make_label("Open your first business to start hiring", 20, COLOR_TEXT, true))
+		locked_box.add_child(_make_label(
+			"Once your restaurant is operating, you can recruit service crew, kitchen staff, a cashier, and a shift supervisor.",
+			13, COLOR_MUTED, false
+		))
+		var city_button := _make_button("Go to Nova City", true)
+		city_button.pressed.connect(_show_city)
+		locked_box.add_child(city_button)
+		return
+
+	var team_panel := _make_card()
+	screen_host.add_child(team_panel)
+	var team_box := VBoxContainer.new()
+	team_box.add_theme_constant_override("separation", 8)
+	team_panel.add_child(team_box)
+	team_box.add_child(_make_label(
+		"YOUR TEAM  ·  %d / %d" % [GameState.hired_employees.size(), GameState.get_employee_capacity()],
+		11, COLOR_ACCENT, true
+	))
+
+	if GameState.hired_employees.is_empty():
+		team_box.add_child(_make_label(
+			"No employees hired yet. Consider hiring a service crew member or kitchen staff before expanding operations.",
+			13, COLOR_MUTED, false
+		))
+	else:
+		for employee in GameState.hired_employees:
+			var employee_row := HBoxContainer.new()
+			employee_row.add_theme_constant_override("separation", 10)
+			team_box.add_child(employee_row)
+			var employee_info := VBoxContainer.new()
+			employee_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			employee_info.add_child(_make_label(
+				str(employee.get("name", "Employee")) + "  ·  " + str(employee.get("role", "Staff")),
+				14, COLOR_TEXT, true
+			))
+			employee_info.add_child(_make_label(
+				"%s/day  ·  Productivity %.2fx  ·  Loyalty %d%%" % [
+					_format_currency(int(employee.get("salary_per_day", 0))),
+					float(employee.get("productivity", 1.0)),
+					int(employee.get("loyalty", 0))
+				],
+				11, COLOR_MUTED, false
+			))
+			employee_row.add_child(employee_info)
+
+	screen_host.add_child(_make_label(
+		"TEAM PAYROLL: %s per in-game day  ·  Productivity bonus: +%d%%" % [
+			_format_currency(GameState.get_daily_salary_cost()),
+			int(round((GameState.get_staff_productivity_multiplier() - 1.0) * 100.0))
+		],
+		12, COLOR_ACCENT, true
+	))
+
+	var candidates_panel := _make_card()
+	screen_host.add_child(candidates_panel)
+	var candidates_box := VBoxContainer.new()
+	candidates_box.add_theme_constant_override("separation", 8)
+	candidates_panel.add_child(candidates_box)
+	candidates_box.add_child(_make_label("AVAILABLE CANDIDATES", 11, COLOR_ACCENT, true))
+
+	var candidates: Array = GameState.get_available_candidates()
+	if candidates.is_empty():
+		candidates_box.add_child(_make_label(
+			"No candidates currently available. You have reviewed the starter roster.",
+			13, COLOR_MUTED, false
+		))
+	else:
+		for candidate in candidates:
+			var candidate_row := HBoxContainer.new()
+			candidate_row.add_theme_constant_override("separation", 10)
+			candidates_box.add_child(candidate_row)
+
+			var candidate_info := VBoxContainer.new()
+			candidate_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			candidate_info.add_child(_make_label(
+				str(candidate.get("name", "Candidate")) + "  ·  " + str(candidate.get("role", "Staff")),
+				13, COLOR_TEXT, true
+			))
+			candidate_info.add_child(_make_label(
+				"%s  ·  %s/day  ·  Productivity %.2fx  ·  %d years experience" % [
+					str(candidate.get("specialty", "General operations")),
+					_format_currency(int(candidate.get("salary_per_day", 0))),
+					float(candidate.get("productivity", 1.0)),
+					int(candidate.get("experience_years", 0))
+				],
+				10, COLOR_MUTED, false
+			))
+			candidate_row.add_child(candidate_info)
+
+			var candidate_id := str(candidate.get("id", ""))
+			var hire_fee := int(candidate.get("hiring_fee", 0))
+			var hire_button := _make_button("Hire · %s" % _format_currency(hire_fee), false)
+			hire_button.custom_minimum_size.x = 165
+			hire_button.disabled = not GameState.can_hire_employee(candidate_id)
+			hire_button.pressed.connect(_on_hire_employee_pressed.bind(candidate_id))
+			candidate_row.add_child(hire_button)
+
+	var employee_note := _make_label(
+		"Hiring fee is a one-time cost. Salary is deducted from daily operating costs. Team capacity for this starter restaurant is %d." % GameState.get_employee_capacity(),
+		10, COLOR_MUTED, false
+	)
+	employee_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	screen_host.add_child(employee_note)
+
+
+func _on_hire_employee_pressed(candidate_id: String) -> void:
+	GameState.hire_employee(candidate_id)
 
 
 func _show_city() -> void:
