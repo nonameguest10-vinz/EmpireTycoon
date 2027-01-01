@@ -5,6 +5,10 @@ All notable project changes are documented here.
 ## [Unreleased] — Technology startup, hybrid gameplay, and empire expansion
 
 ### Added
+- Data-driven catalog for five starting technology industries, including role pools, startup capital, office type, project template, and revenue streams.
+- Long-term business-sector catalog and three startup office property definitions.
+- Generic company model with explicit industry, cash, project/staff/property references, ownership shares, and management appointments.
+- Startup foundation smoke test for catalog validity, business-sector definitions, office options, and company ownership integrity.
 - Long-term cross-industry expansion path covering education, healthcare, hospitality, retail, property, logistics, manufacturing, and energy.
 - Optional family-business paths where a spouse's family company remains independently owned unless explicit business decisions change ownership.
 - Planned playable-household character switching, with separate character careers, management appointments, and permissions.
