@@ -16,7 +16,7 @@ Start a technology company in Nova City. At the beginning of a new game, choose 
 
 Move the founder avatar around the office and city, interact with people and locations, and manage the company through dedicated screens for projects, employees, finance, and expansion.
 
-The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics.
+The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
 ## Current prototype baseline — 0.3.0
 
