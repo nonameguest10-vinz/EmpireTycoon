@@ -442,6 +442,7 @@ func _load_game() -> void:
 			rented_property_id = ""
 		employee_catalog = legacy_employee_catalog.duplicate(true)
 
+	business_reputation = clampf(float(data.get("business_reputation", business_reputation)), 0.0, 100.0)
 	business_base_daily_revenue = int(data.get("business_base_daily_revenue", business_base_daily_revenue))
 	business_base_daily_costs = int(data.get("business_base_daily_costs", business_base_daily_costs))
 	business_location_demand = float(data.get("business_location_demand", business_location_demand))
