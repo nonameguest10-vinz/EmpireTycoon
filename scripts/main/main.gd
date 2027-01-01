@@ -1,90 +1,169 @@
 extends Control
 
-const COLOR_BACKGROUND := Color("#f4f1ea")
-const COLOR_PANEL := Color("#fffdf8")
-const COLOR_TEXT := Color("#263238")
-const COLOR_MUTED := Color("#718096")
+const CityMapScript = preload("res://scripts/world/city_map.gd")
+
+const COLOR_BACKGROUND := Color("#f2f2ec")
+const COLOR_PANEL := Color("#fffefa")
+const COLOR_TEXT := Color("#263a34")
+const COLOR_MUTED := Color("#718078")
 const COLOR_ACCENT := Color("#315c54")
 const COLOR_ACCENT_DARK := Color("#24463f")
-const COLOR_BORDER := Color("#e3ded3")
+const COLOR_BORDER := Color("#dce3dc")
+const COLOR_SOFT_GREEN := Color("#e7eee8")
+
+var current_screen := "dashboard"
+var selected_property_id := "cedar_shop"
 
 var day_label: Label
 var cash_label: Label
+var screen_host: VBoxContainer
+var nav_buttons: Dictionary = {}
+
 var profile_name_input: LineEdit
 var gender_option: OptionButton
-var business_status_label: Label
-var business_stats_label: Label
-var result_label: Label
-var start_business_button: Button
-var advance_day_button: Button
+
+var city_map: Control
+var property_title_label: Label
+var property_detail_label: Label
+var property_status_label: Label
+var property_action_button: Button
 
 
 func _ready() -> void:
-	_build_interface()
-	GameState.state_changed.connect(_refresh_dashboard)
-	_refresh_dashboard()
+	_build_shell()
+	GameState.state_changed.connect(_on_game_state_changed)
+	_refresh_header()
+	_show_dashboard()
 
 
-func _build_interface() -> void:
-	var root := VBoxContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 16)
-	root.add_theme_stylebox_override("panel", _panel_style(COLOR_BACKGROUND, 0))
-	add_child(root)
+func _build_shell() -> void:
+	var background := ColorRect.new()
+	background.color = COLOR_BACKGROUND
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+
+	var outer := MarginContainer.new()
+	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	outer.add_theme_constant_override("margin_left", 22)
+	outer.add_theme_constant_override("margin_right", 22)
+	outer.add_theme_constant_override("margin_top", 16)
+	outer.add_theme_constant_override("margin_bottom", 16)
+	add_child(outer)
+
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 14)
+	outer.add_child(page)
 
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 18)
-	root.add_child(header)
-
+	page.add_child(header)
 	var brand := _make_label("EMPIRE TYCOON", 25, COLOR_TEXT, true)
 	header.add_child(brand)
-	header.add_spacer(false)
-
-	day_label = _make_label("DAY 01", 17, COLOR_MUTED, true)
+	header.add_child(_make_spacer(true))
+	day_label = _make_label("DAY 01", 16, COLOR_MUTED, true)
 	header.add_child(day_label)
 	cash_label = _make_label("Rp 25.000.000", 19, COLOR_ACCENT, true)
 	header.add_child(cash_label)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 16)
-	root.add_child(body)
+	body.add_theme_constant_override("separation", 14)
+	page.add_child(body)
 
 	var sidebar := PanelContainer.new()
-	sidebar.custom_minimum_size = Vector2(210, 0)
-	sidebar.add_theme_stylebox_override("panel", _panel_style(COLOR_PANEL, 1))
+	sidebar.custom_minimum_size = Vector2(184, 0)
+	sidebar.add_theme_stylebox_override("panel", _panel_style(COLOR_PANEL, 14))
 	body.add_child(sidebar)
 
-	var nav := VBoxContainer.new()
-	nav.add_theme_constant_override("separation", 10)
-	sidebar.add_child(nav)
-	nav.add_child(_make_label("MANAGEMENT", 12, COLOR_MUTED, true))
-	_add_nav_item(nav, "Dashboard", true)
-	_add_nav_item(nav, "City", false)
-	_add_nav_item(nav, "Business", false)
-	_add_nav_item(nav, "Employees", false)
-	_add_nav_item(nav, "Finance", false)
-	_add_nav_item(nav, "Career", false)
-	nav.add_spacer(false)
-	nav.add_child(_make_label("Prototype 0.1.0", 11, COLOR_MUTED, false))
+	var navigation := VBoxContainer.new()
+	navigation.add_theme_constant_override("separation", 8)
+	sidebar.add_child(navigation)
+	navigation.add_child(_make_label("COMPANY", 11, COLOR_MUTED, true))
+	_add_navigation_button(navigation, "Dashboard", "dashboard")
+	_add_navigation_button(navigation, "Nova City", "city")
+	navigation.add_child(_make_spacer(false))
+	navigation.add_child(_make_label("MANAGEMENT", 11, COLOR_MUTED, true))
+	_add_navigation_button(navigation, "Business", "dashboard")
+	_add_navigation_button(navigation, "Employees", "dashboard")
+	_add_navigation_button(navigation, "Finance", "dashboard")
+	_add_navigation_button(navigation, "Career", "dashboard")
+	navigation.add_child(_make_spacer(false))
+	navigation.add_child(_make_label("Prototype 0.2.0", 10, COLOR_MUTED, false))
 
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 14)
-	body.add_child(content)
+	screen_host = VBoxContainer.new()
+	screen_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	screen_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	screen_host.add_theme_constant_override("separation", 12)
+	body.add_child(screen_host)
 
-	content.add_child(_make_label("Build your first venture", 29, COLOR_TEXT, true))
-	content.add_child(_make_label(
-		"Start with a small business, learn the market, and grow your company one day at a time.",
-		14, COLOR_MUTED, false
+
+func _add_navigation_button(parent: VBoxContainer, title: String, screen: String) -> void:
+	var button := Button.new()
+	button.text = title
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size.y = 42
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(_on_navigation_pressed.bind(screen))
+	parent.add_child(button)
+	nav_buttons[title] = button
+
+
+func _update_navigation_styles() -> void:
+	for title in nav_buttons.keys():
+		var button: Button = nav_buttons[title]
+		var active := (title == "Nova City" and current_screen == "city") or (title == "Dashboard" and current_screen == "dashboard")
+		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
+		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
+		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
+		button.add_theme_color_override("font_color", COLOR_ACCENT if active else COLOR_MUTED)
+
+
+func _on_navigation_pressed(screen: String) -> void:
+	if screen == "city":
+		_show_city()
+	else:
+		_show_dashboard()
+
+
+func _on_game_state_changed() -> void:
+	_refresh_header()
+	if current_screen == "city":
+		_show_city()
+	else:
+		_show_dashboard()
+
+
+func _refresh_header() -> void:
+	if is_instance_valid(day_label):
+		day_label.text = "DAY %02d" % GameState.current_day
+	if is_instance_valid(cash_label):
+		cash_label.text = _format_currency(GameState.cash)
+
+
+func _clear_screen() -> void:
+	for child in screen_host.get_children():
+		screen_host.remove_child(child)
+		child.queue_free()
+
+
+func _show_dashboard() -> void:
+	current_screen = "dashboard"
+	_update_navigation_styles()
+	_clear_screen()
+
+	screen_host.add_child(_make_label("Build your first venture", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Choose a location, open your first company, and turn daily operations into long-term growth.",
+		13, COLOR_MUTED, false
 	))
 
-	var profile_panel := _make_panel()
-	content.add_child(profile_panel)
+	var profile_panel := _make_card()
+	screen_host.add_child(profile_panel)
 	var profile_box := VBoxContainer.new()
 	profile_box.add_theme_constant_override("separation", 9)
 	profile_panel.add_child(profile_box)
-	profile_box.add_child(_make_label("YOUR BUSINESS PROFILE", 12, COLOR_ACCENT, true))
+	profile_box.add_child(_make_label("FOUNDER PROFILE", 11, COLOR_ACCENT, true))
 	var profile_row := HBoxContainer.new()
 	profile_row.add_theme_constant_override("separation", 10)
 	profile_box.add_child(profile_row)
@@ -93,11 +172,11 @@ func _build_interface() -> void:
 	profile_name_input.placeholder_text = "Owner name"
 	profile_name_input.text = GameState.player_name
 	profile_name_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	profile_name_input.custom_minimum_size.y = 44
+	profile_name_input.custom_minimum_size.y = 42
 	profile_row.add_child(profile_name_input)
 
 	gender_option = OptionButton.new()
-	gender_option.custom_minimum_size = Vector2(150, 44)
+	gender_option.custom_minimum_size = Vector2(142, 42)
 	gender_option.add_item("Not set")
 	gender_option.add_item("Male")
 	gender_option.add_item("Female")
@@ -114,66 +193,236 @@ func _build_interface() -> void:
 	profile_button.pressed.connect(_on_save_profile_pressed)
 	profile_box.add_child(profile_button)
 
-	var business_panel := _make_panel()
-	content.add_child(business_panel)
+	var business_panel := _make_card()
+	screen_host.add_child(business_panel)
 	var business_box := VBoxContainer.new()
-	business_box.add_theme_constant_override("separation", 10)
+	business_box.add_theme_constant_override("separation", 9)
 	business_panel.add_child(business_box)
-	business_box.add_child(_make_label("BUSINESS OVERVIEW", 12, COLOR_ACCENT, true))
-	business_status_label = _make_label("No active business yet", 21, COLOR_TEXT, true)
-	business_box.add_child(business_status_label)
-	business_stats_label = _make_label(
-		"Starting capital: Rp 25.000.000\nFirst business setup: Rp 8.000.000",
-		14, COLOR_MUTED, false
+	business_box.add_child(_make_label("BUSINESS OVERVIEW", 11, COLOR_ACCENT, true))
+
+	var business_heading := "No company yet"
+	var business_description := "Your starting capital is ready. Explore Nova City and rent a storefront that fits your budget."
+	if not GameState.rented_property_id.is_empty():
+		var rented := GameState.get_rented_property()
+		business_heading = str(rented.get("name", "Rented Property"))
+		business_description = "Deposit paid: %s  ·  Daily rent: %s" % [
+			_format_currency(int(rented.get("deposit", 0))),
+			_format_currency(int(rented.get("daily_rent", 0)))
+		]
+	if GameState.business_active:
+		business_heading = GameState.business_name
+		business_description = "Restaurant operating in %s. Reputation: %d/100." % [
+			str(GameState.get_rented_property().get("name", "Nova City")),
+			int(round(GameState.business_reputation))
+		]
+
+	business_box.add_child(_make_label(business_heading, 21, COLOR_TEXT, true))
+	var business_description_label := _make_label(business_description, 13, COLOR_MUTED, false)
+	business_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	business_box.add_child(business_description_label)
+
+	var business_action := _make_button(
+		"Restaurant is operating" if GameState.business_active else ("Open restaurant" if not GameState.rented_property_id.is_empty() else "Explore Nova City"),
+		true
 	)
-	business_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	business_box.add_child(business_stats_label)
+	business_action.disabled = GameState.business_active
+	business_action.pressed.connect(_on_dashboard_business_action)
+	business_box.add_child(business_action)
 
-	start_business_button = _make_button("Open a restaurant  ·  Rp 8.000.000", true)
-	start_business_button.pressed.connect(_on_start_business_pressed)
-	business_box.add_child(start_business_button)
-
-	var operations_panel := _make_panel()
-	content.add_child(operations_panel)
+	var operations_panel := _make_card()
+	screen_host.add_child(operations_panel)
 	var operations_box := VBoxContainer.new()
-	operations_box.add_theme_constant_override("separation", 10)
+	operations_box.add_theme_constant_override("separation", 9)
 	operations_panel.add_child(operations_box)
-	operations_box.add_child(_make_label("DAILY OPERATIONS", 12, COLOR_ACCENT, true))
-	result_label = _make_label(
-		"Your business has not opened yet. Start a business to begin the daily simulation.",
-		14, COLOR_MUTED, false
-	)
-	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	operations_box.add_child(result_label)
-	advance_day_button = _make_button("Advance one day", true)
-	advance_day_button.disabled = true
-	advance_day_button.pressed.connect(_on_advance_day_pressed)
-	operations_box.add_child(advance_day_button)
+	operations_box.add_child(_make_label("DAILY OPERATIONS", 11, COLOR_ACCENT, true))
 
-	content.add_spacer(false)
-	content.add_child(_make_label(
-		"Early prototype: business simulation and local save/load foundation. More city and industry systems will follow.",
+	if GameState.business_active:
+		var finance_text := "Last day: revenue %s  ·  costs %s  ·  profit %s" % [
+			_format_currency(GameState.last_daily_revenue),
+			_format_currency(GameState.last_daily_costs),
+			_format_currency(GameState.last_daily_profit)
+		]
+		var finance_label := _make_label(finance_text, 13, COLOR_MUTED, false)
+		finance_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		operations_box.add_child(finance_label)
+		operations_box.add_child(_make_label(
+			"Lifetime revenue: %s  ·  Lifetime costs: %s" % [
+				_format_currency(GameState.lifetime_revenue),
+				_format_currency(GameState.lifetime_costs)
+			],
+			12, COLOR_MUTED, false
+		))
+		var advance_button := _make_button("Advance one day", true)
+		advance_button.pressed.connect(_on_advance_day_pressed)
+		operations_box.add_child(advance_button)
+	else:
+		operations_box.add_child(_make_label(
+			"Your business does not generate income until it is opened. Property deposits and daily rent are shown before you commit.",
+			13, COLOR_MUTED, false
+		))
+
+	screen_host.add_child(_make_label(
+		"Prototype 0.2.0 · City exploration, location selection, property rental, and restaurant economics.",
+		10, COLOR_MUTED, false
+	))
+
+
+func _show_city() -> void:
+	current_screen = "city"
+	_update_navigation_styles()
+	_clear_screen()
+
+	screen_host.add_child(_make_label("NOVA CITY", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Tap a storefront to inspect it, or tap an open street to move your avatar.",
+		13, COLOR_MUTED, false
+	))
+
+	var city_content := HBoxContainer.new()
+	city_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	city_content.add_theme_constant_override("separation", 12)
+	screen_host.add_child(city_content)
+
+	var map_panel := _make_card()
+	map_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	city_content.add_child(map_panel)
+
+	city_map = CityMapScript.new()
+	city_map.custom_minimum_size = Vector2(650, 475)
+	city_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	city_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	city_map.property_selected.connect(_on_property_selected)
+	city_map.set_selected_property(selected_property_id)
+	map_panel.add_child(city_map)
+
+	var detail_panel := _make_card()
+	detail_panel.custom_minimum_size = Vector2(276, 0)
+	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	city_content.add_child(detail_panel)
+
+	var detail_box := VBoxContainer.new()
+	detail_box.add_theme_constant_override("separation", 10)
+	detail_panel.add_child(detail_box)
+	detail_box.add_child(_make_label("PROPERTY DETAILS", 11, COLOR_ACCENT, true))
+	property_title_label = _make_label("Select a location", 20, COLOR_TEXT, true)
+	property_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail_box.add_child(property_title_label)
+
+	property_status_label = _make_label("Available for rent", 11, COLOR_ACCENT, true)
+	detail_box.add_child(property_status_label)
+
+	property_detail_label = _make_label("Choose one of the highlighted buildings on the map.", 13, COLOR_MUTED, false)
+	property_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail_box.add_child(property_detail_label)
+
+	property_action_button = _make_button("Select a property", true)
+	property_action_button.disabled = true
+	property_action_button.pressed.connect(_on_property_action_pressed)
+	detail_box.add_child(property_action_button)
+
+	detail_box.add_child(_make_spacer(false))
+	var note := _make_label(
+		"Location affects demand and daily rent. The deposit is paid once and is not treated as a daily operating cost.",
 		11, COLOR_MUTED, false
+	)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail_box.add_child(note)
+
+	screen_host.add_child(_make_label(
+		"City map is a schematic prototype. District layouts, building art, NPC traffic, and interiors will be expanded in later milestones.",
+		10, COLOR_MUTED, false
 	))
+	_refresh_property_details()
 
 
-func _add_nav_item(parent: VBoxContainer, title: String, active: bool) -> void:
-	var button := Button.new()
-	button.text = title
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size.y = 42
-	button.disabled = not active
-	button.add_theme_color_override("font_color", COLOR_ACCENT if active else COLOR_MUTED)
-	button.add_theme_stylebox_override("normal", _panel_style(
-		Color("#e7eee9") if active else COLOR_PANEL, 8
-	))
-	button.add_theme_stylebox_override("disabled", _panel_style(COLOR_PANEL, 8))
-	parent.add_child(button)
+func _refresh_property_details() -> void:
+	if not is_instance_valid(property_title_label):
+		return
+
+	var property_data := GameState.get_property(selected_property_id)
+	if property_data.is_empty():
+		property_title_label.text = "Select a location"
+		property_detail_label.text = "Choose one of the highlighted buildings on the map."
+		property_status_label.text = "No location selected"
+		property_action_button.text = "Select a property"
+		property_action_button.disabled = true
+		return
+
+	var deposit := int(property_data.get("deposit", 0))
+	var daily_rent := int(property_data.get("daily_rent", 0))
+	var demand := float(property_data.get("demand_multiplier", 1.0))
+	property_title_label.text = str(property_data.get("name", "Property"))
+	property_detail_label.text = "%s\n\nDeposit: %s\nDaily rent: %s\nDemand index: %.2fx\n\n%s" % [
+		str(property_data.get("district", "Nova City")),
+		_format_currency(deposit),
+		_format_currency(daily_rent),
+		demand,
+		str(property_data.get("description", ""))
+	]
+
+	if GameState.business_active and GameState.rented_property_id == selected_property_id:
+		property_status_label.text = "YOUR ACTIVE BUSINESS"
+		property_action_button.text = "View business dashboard"
+		property_action_button.disabled = false
+	elif GameState.rented_property_id == selected_property_id:
+		property_status_label.text = "RENTED BY YOU"
+		var startup_cost := int(property_data.get("business_startup_cost", GameState.RESTAURANT_STARTUP_COST))
+		property_action_button.text = "Open restaurant · %s" % _format_currency(startup_cost)
+		property_action_button.disabled = GameState.cash < startup_cost
+	elif not GameState.rented_property_id.is_empty():
+		property_status_label.text = "ANOTHER PROPERTY IS RENTED"
+		property_action_button.text = "Already renting a property"
+		property_action_button.disabled = true
+	else:
+		property_status_label.text = "AVAILABLE FOR RENT"
+		property_action_button.text = "Rent property · %s" % _format_currency(deposit)
+		property_action_button.disabled = GameState.cash < deposit
 
 
-func _make_panel() -> PanelContainer:
+func _on_property_selected(property_id: String) -> void:
+	selected_property_id = property_id
+	if is_instance_valid(city_map):
+		city_map.set_selected_property(property_id)
+	_refresh_property_details()
+
+
+func _on_property_action_pressed() -> void:
+	if GameState.business_active and GameState.rented_property_id == selected_property_id:
+		_show_dashboard()
+		return
+
+	if GameState.rented_property_id == selected_property_id:
+		GameState.start_restaurant()
+		return
+
+	if GameState.rented_property_id.is_empty():
+		GameState.rent_property(selected_property_id)
+
+
+func _on_dashboard_business_action() -> void:
+	if not GameState.rented_property_id.is_empty() and not GameState.business_active:
+		GameState.start_restaurant()
+	else:
+		_show_city()
+
+
+func _on_save_profile_pressed() -> void:
+	var gender_value := "Not set"
+	if gender_option.selected == 1:
+		gender_value = "Male"
+	elif gender_option.selected == 2:
+		gender_value = "Female"
+	GameState.set_player_identity(profile_name_input.text, gender_value)
+
+
+func _on_advance_day_pressed() -> void:
+	GameState.advance_day()
+
+
+func _make_card() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style(COLOR_PANEL, 14))
+	panel.add_theme_stylebox_override("panel", _panel_style(COLOR_PANEL, 13))
 	return panel
 
 
@@ -181,94 +430,46 @@ func _panel_style(background: Color, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
 	style.border_color = COLOR_BORDER
-	style.set_border_width_all(1 if radius > 0 else 0)
+	style.set_border_width_all(1)
 	style.set_corner_radius_all(radius)
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 13
-	style.content_margin_bottom = 13
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
 	return style
 
 
-func _make_label(value: String, size: int, color: Color, bold: bool) -> Label:
+func _make_label(value: String, font_size: int, color: Color, _bold: bool) -> Label:
 	var label := Label.new()
 	label.text = value
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
-	if bold:
-		label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	return label
 
 
 func _make_button(value: String, primary: bool) -> Button:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size.y = 46
-	button.add_theme_stylebox_override(
-		"normal",
-		_panel_style(COLOR_ACCENT if primary else Color("#e7eee9"), 10)
-	)
-	button.add_theme_stylebox_override(
-		"hover",
-		_panel_style(COLOR_ACCENT_DARK if primary else Color("#dce7e0"), 10)
-	)
-	button.add_theme_stylebox_override(
-		"pressed",
-		_panel_style(COLOR_ACCENT_DARK, 10)
-	)
+	button.custom_minimum_size.y = 44
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_stylebox_override("normal", _panel_style(COLOR_ACCENT if primary else COLOR_SOFT_GREEN, 9))
+	button.add_theme_stylebox_override("hover", _panel_style(COLOR_ACCENT_DARK if primary else Color("#dce8df"), 9))
+	button.add_theme_stylebox_override("pressed", _panel_style(COLOR_ACCENT_DARK, 9))
+	button.add_theme_stylebox_override("disabled", _panel_style(Color("#e5e8e3"), 9))
 	button.add_theme_color_override("font_color", Color.WHITE if primary else COLOR_ACCENT)
 	button.add_theme_color_override("font_hover_color", Color.WHITE if primary else COLOR_ACCENT_DARK)
+	button.add_theme_color_override("font_disabled_color", COLOR_MUTED)
 	return button
 
 
-func _refresh_dashboard() -> void:
-	day_label.text = "DAY %02d" % GameState.current_day
-	cash_label.text = _format_currency(GameState.cash)
-	profile_name_input.text = GameState.player_name
-
-	if GameState.business_active:
-		business_status_label.text = GameState.business_name
-		business_stats_label.text = "Type: Restaurant\nLifetime revenue: %s\nLifetime costs: %s" % [
-			_format_currency(GameState.lifetime_revenue),
-			_format_currency(GameState.lifetime_costs)
-		]
-		start_business_button.disabled = true
-		start_business_button.text = "Your first business is open"
-		advance_day_button.disabled = false
-		result_label.text = "Last day: revenue %s  ·  costs %s  ·  profit %s" % [
-			_format_currency(GameState.last_daily_revenue),
-			_format_currency(GameState.last_daily_costs),
-			_format_currency(GameState.last_daily_profit)
-		]
+func _make_spacer(vertical: bool) -> Control:
+	var spacer := Control.new()
+	if vertical:
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
-		business_status_label.text = "No active business yet"
-		business_stats_label.text = "Starting capital: %s\nFirst business setup: %s" % [
-			_format_currency(GameState.cash),
-			_format_currency(GameState.RESTAURANT_STARTUP_COST)
-		]
-		start_business_button.disabled = GameState.cash < GameState.RESTAURANT_STARTUP_COST
-		start_business_button.text = "Open a restaurant  ·  %s" % _format_currency(GameState.RESTAURANT_STARTUP_COST)
-		advance_day_button.disabled = true
-		result_label.text = "Open your first business to begin the daily simulation."
-
-
-func _on_save_profile_pressed() -> void:
-	var gender_index := gender_option.selected
-	var gender_value := "Not set"
-	if gender_index == 1:
-		gender_value = "Male"
-	elif gender_index == 2:
-		gender_value = "Female"
-	GameState.set_player_identity(profile_name_input.text, gender_value)
-
-
-func _on_start_business_pressed() -> void:
-	if GameState.start_restaurant("Corner Bistro"):
-		result_label.text = "Corner Bistro is now open. Advance the day to see your first business results."
-
-
-func _on_advance_day_pressed() -> void:
-	GameState.advance_day()
+		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return spacer
 
 
 func _format_currency(amount: int) -> String:
