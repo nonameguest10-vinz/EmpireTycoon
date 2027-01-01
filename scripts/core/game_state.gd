@@ -264,6 +264,7 @@ func create_project(template_id: String, project_name: String) -> bool:
 		return false
 
 	cash -= setup_cost
+	lifetime_costs += setup_cost
 	project_ids.append(project_id)
 	startup_company["project_ids"] = project_ids
 	var projects: Array = startup_company.get("projects", [])
