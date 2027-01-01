@@ -17,6 +17,7 @@ const STARTUP_OFFICE_DATA_PATH := "res://data/properties/startup_offices.json"
 const STARTING_INDUSTRIES_PATH := "res://data/industries/starting_industries.json"
 const PROJECT_TEMPLATE_DATA_PATH := "res://data/projects/industry_project_templates.json"
 const GAME_DESIGN_OPTIONS_PATH := "res://data/game_development/game_design_options.json"
+const GAME_MARKET_OPTIONS_PATH := "res://data/game_development/market_options.json"
 const STARTING_CASH := 25000000
 const RESTAURANT_STARTUP_COST := 4500000
 const CURRENT_SAVE_VERSION := 4
@@ -54,6 +55,7 @@ var starting_industry_catalog: Array = []
 var startup_office_catalog: Array = []
 var project_template_catalog: Array = []
 var game_design_options: Dictionary = {}
+var game_market_options: Dictionary = {}
 var technology_employee_catalog: Array = []
 var employee_catalog: Array = []
 var available_candidate_ids: Array = []
@@ -75,6 +77,7 @@ func _load_catalogs() -> void:
 	startup_office_catalog = _load_array_file(STARTUP_OFFICE_DATA_PATH)
 	project_template_catalog = _load_array_file(PROJECT_TEMPLATE_DATA_PATH)
 	game_design_options = GameDevelopmentSimulationScript.get_design_options(GAME_DESIGN_OPTIONS_PATH)
+	game_market_options = GameDevelopmentSimulationScript.get_market_options(GAME_MARKET_OPTIONS_PATH)
 	legacy_employee_catalog = _load_array_file(LEGACY_EMPLOYEE_DATA_PATH)
 	technology_employee_catalog = _load_array_file(TECHNOLOGY_EMPLOYEE_DATA_PATH)
 
@@ -292,7 +295,25 @@ func get_game_design_options() -> Dictionary:
 	return game_design_options.duplicate(true)
 
 
-func launch_game_project(project_id: String) -> bool:
+func get_game_market_options() -> Dictionary:
+	return game_market_options.duplicate(true)
+
+
+func get_game_launch_forecast(project_id: String, launch_config: Dictionary) -> Dictionary:
+	if not has_new_startup or selected_industry_id != "game_dev":
+		return {}
+	for project in get_projects():
+		if str(project.get("project_id", "")) == project_id:
+			return GameDevelopmentSimulationScript.get_launch_forecast(
+				project,
+				business_reputation,
+				launch_config,
+				game_market_options
+			)
+	return {}
+
+
+func launch_game_project(project_id: String, launch_config: Dictionary) -> bool:
 	if not has_new_startup or selected_industry_id != "game_dev":
 		return false
 	var projects: Array = startup_company.get("projects", [])
@@ -302,18 +323,22 @@ func launch_game_project(project_id: String) -> bool:
 		var result := GameDevelopmentSimulationScript.launch_game_project(
 			projects[index],
 			business_reputation,
-			current_day
+			current_day,
+			launch_config,
+			game_market_options
 		)
 		if result.is_empty():
 			return false
+		var marketing_cost := int(result.get("marketing_cost", 0))
+		if cash < marketing_cost:
+			return false
 		projects[index] = result.get("project", projects[index])
-		var revenue := int(result.get("revenue", 0))
-		cash += revenue
-		lifetime_revenue += revenue
-		last_daily_revenue = revenue
-		last_daily_costs = 0
-		last_daily_profit = revenue
-		business_reputation = minf(100.0, business_reputation + 1.5)
+		cash -= marketing_cost
+		lifetime_costs += marketing_cost
+		last_daily_revenue = 0
+		last_daily_costs = marketing_cost
+		last_daily_profit = -marketing_cost
+		business_reputation = minf(100.0, business_reputation + 0.15)
 		startup_company["projects"] = projects
 		startup_company["cash"] = cash
 		startup_company["reputation"] = business_reputation
@@ -467,48 +492,53 @@ func advance_day() -> void:
 		return
 
 	if has_new_startup:
-		var active_index := -1
 		var projects: Array = startup_company.get("projects", [])
-		for index in range(projects.size()):
-			if str(projects[index].get("status", "")) == "in_progress":
-				active_index = index
-				break
-		if active_index < 0:
-			return
-		if str(projects[active_index].get("stage", "")) == "ready_to_launch":
+		var day_number := current_day + 1
+		var has_daily_activity := false
+		var project_daily_costs := 0
+		var daily_revenue := 0
+		var updated_projects := projects.duplicate(true)
+
+		for index in range(updated_projects.size()):
+			var project: Dictionary = updated_projects[index]
+			var status := str(project.get("status", ""))
+			var stage := str(project.get("stage", ""))
+			var industry_id := str(project.get("industry_id", ""))
+			var should_advance := false
+			if status == "in_progress" and (industry_id != "game_dev" or stage in ["development", "qa"]):
+				should_advance = true
+			elif industry_id == "game_dev" and stage == "launched" and int(project.get("sales_days_remaining", 0)) > 0:
+				should_advance = true
+			if not should_advance:
+				continue
+
+			var project_result: Dictionary = ProjectSimulationScript.advance_project(project, hired_employees, day_number)
+			updated_projects[index] = project_result.get("project", project)
+			project_daily_costs += int(project_result.get("daily_cost", 0))
+			daily_revenue += int(project_result.get("revenue", 0))
+			has_daily_activity = true
+
+		if not has_daily_activity:
 			return
 
-		current_day += 1
-		var project_result: Dictionary = ProjectSimulationScript.advance_project(
-			projects[active_index],
-			hired_employees,
-			current_day
-		)
-		projects[active_index] = project_result.get("project", projects[active_index])
-		startup_company["projects"] = projects
-
+		current_day = day_number
 		var office := get_startup_office(startup_office_id)
 		last_daily_rent = int(office.get("daily_rent", 0))
 		last_daily_salary_cost = get_daily_salary_cost()
-		var project_cost := int(project_result.get("daily_cost", 0))
-		last_daily_revenue = int(project_result.get("revenue", 0))
-		last_daily_costs = last_daily_rent + last_daily_salary_cost + project_cost
+		last_daily_revenue = daily_revenue
+		last_daily_costs = last_daily_rent + last_daily_salary_cost + project_daily_costs
 		last_daily_profit = last_daily_revenue - last_daily_costs
 		lifetime_revenue += last_daily_revenue
 		lifetime_costs += last_daily_costs
 		business_days_operated += 1
 		cash += last_daily_profit
-
 		if last_daily_revenue > 0:
-			var completed_project: Dictionary = projects[active_index]
-			var quality := float(completed_project.get("quality_score", 50.0))
-			business_reputation = minf(100.0, business_reputation + 0.25 + maxf(0.0, quality - 65.0) * 0.01)
+			business_reputation = minf(100.0, business_reputation + 0.03)
 		else:
-			business_reputation = maxf(0.0, business_reputation - 0.05)
-
+			business_reputation = maxf(0.0, business_reputation - 0.02)
 		startup_company["cash"] = cash
 		startup_company["reputation"] = business_reputation
-		startup_company["projects"] = projects
+		startup_company["projects"] = updated_projects
 		_save_game()
 		state_changed.emit()
 		return
