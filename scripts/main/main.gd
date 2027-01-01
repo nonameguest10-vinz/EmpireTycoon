@@ -911,7 +911,13 @@ func _on_launch_game_pressed(project_id: String) -> void:
 
 func _add_publisher_contract_controls(project: Dictionary, parent: VBoxContainer) -> void:
 	var publisher_id := str(project.get("publisher_id", ""))
-	var contract_status := str(project.get("publisher_contract_status", "none"))
+	var contract_status := str(project.get("publisher_contract_status", ""))
+	if contract_status.is_empty():
+		contract_status = (
+			"active"
+			if int(project.get("publisher_contract_term_days", 0)) > 0 and publisher_id != "self_publish"
+			else "none"
+		)
 	if publisher_id.is_empty() or publisher_id == "self_publish" or contract_status == "none":
 		return
 	var project_id := str(project.get("project_id", ""))
@@ -950,6 +956,8 @@ func _add_publisher_contract_controls(project: Dictionary, parent: VBoxContainer
 				for option in terms:
 					renewal_terms_option.add_item(str(option.get("name", "Renewal terms")))
 					renewal_terms_option.set_item_metadata(renewal_terms_option.item_count - 1, str(option.get("id", "standard")))
+			if renewal_terms_option.item_count > 0:
+				renewal_terms_option.select(0)
 			box.add_child(renewal_terms_option)
 			var renew_button := _make_button("Renew Publisher Contract", true)
 			renew_button.disabled = renewal_terms_option.item_count == 0
