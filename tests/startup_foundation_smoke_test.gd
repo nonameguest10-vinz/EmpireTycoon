@@ -2,6 +2,7 @@ extends SceneTree
 
 const IndustryCatalog = preload("res://scripts/core/industry_catalog.gd")
 const CompanyModel = preload("res://scripts/core/company_model.gd")
+const GameStateScript = preload("res://scripts/core/game_state.gd")
 
 const SECTORS_PATH := "res://data/business_sectors/business_sectors.json"
 const OFFICES_PATH := "res://data/properties/startup_offices.json"
@@ -15,6 +16,28 @@ func _init() -> void:
 	var offices: Variant = _load_json(OFFICES_PATH)
 	var candidates: Variant = _load_json(CANDIDATES_PATH)
 	var checks_passed := industry_errors.is_empty()
+	var legacy_v3 := {
+		"save_version": 3,
+		"business_active": true,
+		"rented_property_id": "cedar_shop"
+	}
+	var legacy_resaved_v4 := {
+		"save_version": 4,
+		"legacy_mode": true,
+		"business_active": true,
+		"rented_property_id": "cedar_shop"
+	}
+	var new_startup_v4 := {
+		"save_version": 4,
+		"legacy_mode": false,
+		"startup_company": {"company_id": "new_company"}
+	}
+	if not GameStateScript.is_legacy_save_data(legacy_v3):
+		checks_passed = false
+	if not GameStateScript.is_legacy_save_data(legacy_resaved_v4):
+		checks_passed = false
+	if GameStateScript.is_legacy_save_data(new_startup_v4):
+		checks_passed = false
 
 	if industries.size() != 5:
 		checks_passed = false
