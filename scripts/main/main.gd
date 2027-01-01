@@ -398,8 +398,10 @@ func _show_startup_projects() -> void:
 		project_panel.add_child(project_box)
 		var project_industry_id := str(project.get("industry_id", ""))
 		var completed := str(project.get("status", "")) == "completed"
+		var project_stage := str(project.get("stage", ""))
+		var project_card_status := "GAME RELEASED" if project_stage == "launched" else "SALES COMPLETE" if project_stage == "sales_ended" else "COMPLETED PROJECT" if completed else "ACTIVE PROJECT"
 		project_box.add_child(_make_label(
-			"COMPLETED PROJECT" if completed else "ACTIVE PROJECT",
+			project_card_status,
 			11, COLOR_ACCENT, true
 		))
 		project_box.add_child(_make_label(str(project.get("name", "Project")), 20, COLOR_TEXT, true))
@@ -425,7 +427,7 @@ func _show_startup_projects() -> void:
 			concept_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			project_box.add_child(concept_label)
 
-			var stage := str(project.get("stage", "development"))
+			var stage := project_stage
 			if stage == "development":
 				var progress_bar := ProgressBar.new()
 				progress_bar.min_value = 0.0
