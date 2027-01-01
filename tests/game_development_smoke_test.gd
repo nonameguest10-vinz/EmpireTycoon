@@ -8,15 +8,13 @@ const TEMPLATE_PATH := "res://data/projects/industry_project_templates.json"
 func _init() -> void:
 	var options := GameDevelopmentSimulation.get_design_options()
 	var market_options := GameDevelopmentSimulation.get_market_options()
-	if market_options.is_empty():
-		checks_passed = false
 	var templates: Variant = _load_json(TEMPLATE_PATH)
 	var game_template: Dictionary = {}
 	if templates is Array:
 		for template in templates:
 			if str(template.get("industry_id", "")) == "game_dev":
 				game_template = template
-	var checks_passed: bool = not options.is_empty() and not game_template.is_empty()
+	var checks_passed: bool = not options.is_empty() and not game_template.is_empty() and not market_options.is_empty()
 
 	var concept := {
 		"genre": "adventure",
