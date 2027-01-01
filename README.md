@@ -26,10 +26,14 @@ The new-game flow now lets the player:
 - Name the company and choose an office compatible with the selected industry.
 - Start with industry-specific capital and an office whose deposit, setup cost, rent, and capacity are shown before confirmation.
 - Recruit candidates from the selected industry's starter role pool.
+- Start the industry's first project using a data-driven template.
+- View project setup cost, duration, daily operating cost, expected completion revenue, progress, and quality.
+- Hire specialists whose roles match the project to improve development speed and quality.
+- Advance project days; office rent, payroll, and project costs are charged, and revenue is earned on completion.
 - Explore the Nova City startup office map and view company/finance summaries.
-- Save the selected industry and company using save schema version 4.
+- Save the selected industry, company, team, and project using save schema version 4.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. The current startup build does not yet include product/project simulation or final Android APK validation.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Industry project mechanics currently use starter templates and simplified balancing; deeper QA, marketing, market conditions, and recurring revenue remain future work. Final Android APK/device validation has not been completed.
 
 ## Retained prototype baseline — 0.3.0
 
