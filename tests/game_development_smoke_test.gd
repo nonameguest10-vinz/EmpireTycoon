@@ -117,10 +117,18 @@ func _init() -> void:
 	var organic_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 69000, "campaign_id": "organic", "distribution_id": "indie_pc_store", "publisher_id": "indie_publisher"
 	}, market_options)
+	var lower_royalty_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
+		"price": 69000, "campaign_id": "community_push", "distribution_id": "indie_pc_store",
+		"publisher_id": "indie_publisher", "contract_terms_id": "lower_royalty"
+	}, market_options)
+	var marketing_support_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
+		"price": 69000, "campaign_id": "community_push", "distribution_id": "indie_pc_store",
+		"publisher_id": "indie_publisher", "contract_terms_id": "marketing_support"
+	}, market_options)
 	var major_publisher_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 69000, "campaign_id": "community_push", "distribution_id": "indie_pc_store", "publisher_id": "major_publisher"
 	}, market_options)
-	if cheaper_forecast.is_empty() or major_campaign_forecast.is_empty() or self_publish_forecast.is_empty() or major_publisher_forecast.is_empty() or organic_forecast.is_empty():
+	if cheaper_forecast.is_empty() or major_campaign_forecast.is_empty() or self_publish_forecast.is_empty() or major_publisher_forecast.is_empty() or organic_forecast.is_empty() or lower_royalty_forecast.is_empty() or marketing_support_forecast.is_empty():
 		checks_passed = false
 	else:
 		if int(cheaper_forecast.get("target_units", 0)) <= int(forecast.get("target_units", 0)):
@@ -136,6 +144,20 @@ func _init() -> void:
 		if int(major_publisher_forecast.get("publisher_advance", 0)) != 5000000:
 			checks_passed = false
 		if int(major_publisher_forecast.get("publisher_contract_term_days", 0)) != 365:
+			checks_passed = false
+		if float(lower_royalty_forecast.get("publisher_share", 1.0)) >= float(forecast.get("publisher_share", 0.0)):
+			checks_passed = false
+		if int(lower_royalty_forecast.get("publisher_advance", -1)) >= int(forecast.get("publisher_advance", 0)):
+			checks_passed = false
+		if float(marketing_support_forecast.get("publisher_share", 0.0)) <= float(forecast.get("publisher_share", 1.0)):
+			checks_passed = false
+		if int(marketing_support_forecast.get("publisher_advance", 0)) <= int(forecast.get("publisher_advance", 0)):
+			checks_passed = false
+		if float(marketing_support_forecast.get("publisher_visibility_multiplier", 0.0)) <= float(forecast.get("publisher_visibility_multiplier", 1.0)):
+			checks_passed = false
+		if int(marketing_support_forecast.get("publisher_contract_term_days", 0)) <= int(forecast.get("publisher_contract_term_days", 0)):
+			checks_passed = false
+		if str(lower_royalty_forecast.get("contract_terms_id", "")) != "lower_royalty":
 			checks_passed = false
 		if int(forecast.get("campaign_cost", 0)) <= 0:
 			checks_passed = false
@@ -187,6 +209,8 @@ func _init() -> void:
 		if float(game_project.get("platform_fee_rate", 0.0)) != 0.12:
 			checks_passed = false
 		if int(launch_result.get("publisher_advance", 0)) != 1500000:
+			checks_passed = false
+		if str(game_project.get("publisher_contract_terms_id", "")) != "standard":
 			checks_passed = false
 		if int(game_project.get("publisher_advance_remaining", 0)) != 1500000:
 			checks_passed = false
@@ -298,7 +322,7 @@ func _init() -> void:
 		push_error("Game Development gameplay smoke tests failed.")
 		quit(1)
 		return
-	print("Game Development tests passed: concept, QA, live review sentiment, rating-driven sales, recoupable publisher advances, pricing, marketing, and 30-day sales.")
+	print("Game Development tests passed: concept, QA, live review sentiment, rating-driven sales, negotiated publisher terms, recoupable advances, pricing, marketing, and 30-day sales.")
 	quit(0)
 
 
