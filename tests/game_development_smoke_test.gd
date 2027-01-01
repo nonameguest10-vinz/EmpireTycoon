@@ -108,7 +108,7 @@ func _init() -> void:
 			checks_passed = false
 
 	var cheaper_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
-		"price": 49000, "campaign_id": "community_push", "publisher_id": "indie_publisher"
+		"price": 49000, "campaign_id": "community_push", "distribution_id": "indie_pc_store", "publisher_id": "indie_publisher"
 	}, market_options)
 	var major_campaign_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 69000, "campaign_id": "major_campaign", "distribution_id": "indie_pc_store", "publisher_id": "indie_publisher"
