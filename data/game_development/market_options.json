@@ -137,6 +137,11 @@
       "The concept is interesting, though the execution needs work."
     ]
   },
+  "post_launch_updates": [
+    {"id":"hotfix","name":"Critical Bug Fix","duration_days":2,"upfront_cost":250000,"daily_cost":50000,"quality_delta":3.0,"review_score_delta":0.25,"reputation_delta":0.35,"description":"Resolve critical issues and improve the immediate player experience."},
+    {"id":"stability_patch","name":"Quality & Stability Patch","duration_days":4,"upfront_cost":500000,"daily_cost":75000,"quality_delta":8.0,"review_score_delta":0.6,"reputation_delta":0.8,"description":"Fix reported bugs, improve stability, and rebuild player confidence."},
+    {"id":"major_update","name":"Major Post-Launch Update","duration_days":7,"upfront_cost":1200000,"daily_cost":100000,"quality_delta":12.0,"review_score_delta":1.0,"reputation_delta":1.2,"description":"A larger quality and feature update with a longer development cycle."}
+  ],
   "distribution_stores": [
     {
       "id": "direct_distribution",
