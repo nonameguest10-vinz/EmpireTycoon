@@ -25,7 +25,7 @@ The architecture must support multiple industries without embedding industry rul
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
 - `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
 - `ProjectSimulation`: shared project creation, matching-role team assignment input, progress, daily operating cost, quality, completion, and outcome for starter projects.
-- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, price elasticity, review generation/sentiment, review-driven sales weighting, publisher advance/royalty recoupment, and daily sales allocation.
+- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, price elasticity, review generation/sentiment, review-driven sales weighting, publisher advance/royalty recoupment, daily sales allocation, contract countdown/expiry, negotiated renewal, and advance-buyout termination.
 - `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, acquisition, and expansion opportunities.
 - `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
 - `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
