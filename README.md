@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.8.0
+## Current prototype — 0.9.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -30,14 +30,14 @@ The new-game flow now lets the player:
 - For Game Development, configure genre, theme, platform, audience, and project scope.
 - Hire specialists whose roles match the project to improve development speed and quality.
 - Advance development, run a separate QA/bug-fixing stage, and manually launch the game after QA passes.
-- Set the game price, choose an organic/community/paid marketing campaign, and decide whether to self-publish or use a publisher.
-- Compare forecasts for review rating, review count, expected units, gross sales, publisher royalties, royalty payout after advance recoupment, net studio sales, publisher advance, and campaign spend.
+- Set the game price, choose an organic/community/paid marketing campaign, select a platform-compatible store, and decide whether to self-publish or use a publisher.
+- Compare forecasts for review rating, review count, expected units, gross sales, store fees, listing fee, publisher royalties, royalty payout after advance recoupment, net studio sales, publisher advance, and campaign spend.
 - Receive generated positive, neutral, and negative player review samples; live sentiment updates the rating and influences subsequent sales days and company reputation.
 - Choose publishers with fixed contract terms and recoupable advances; royalty accrual first offsets the outstanding advance, then cash royalty payouts are made.
-- Run a 30-day sales curve with daily units, sales revenue, publisher royalty accrual, recoupment, and actual cash payout.
+- Run a 30-day sales curve with daily units, sales revenue, platform fees, publisher royalty accrual, recoupment, and actual cash payout.
 - Compare each paid campaign's forecast incremental units and gross sales against an organic baseline.
 - Track campaign-attributed incremental units, incremental gross sales, realized ROI, and cost per incremental unit throughout the sales window.
-- View final market results and marketing performance after the sales window.
+- View final market results and marketing performance after the sales window, with store fees separated from publisher royalties.
 - For other industries, use the shared starter project loop while their deeper specialized mechanics are still planned.
 - Advance project days; office rent, payroll, and project costs are charged.
 - Explore the Nova City startup office map and view company/finance summaries.
