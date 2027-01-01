@@ -79,6 +79,35 @@
       "description": "Receive a Rp5.000.000 recoupable advance, with 28% of gross sales allocated to the publisher until the advance is recouped."
     }
   ],
+  "publisher_contract_terms": [
+    {
+      "id": "standard",
+      "name": "Standard Offer",
+      "share_multiplier": 1.0,
+      "advance_multiplier": 1.0,
+      "visibility_multiplier": 1.0,
+      "term_multiplier": 1.0,
+      "description": "Keep the publisher's advertised terms."
+    },
+    {
+      "id": "lower_royalty",
+      "name": "Negotiate Lower Royalty",
+      "share_multiplier": 0.75,
+      "advance_multiplier": 0.75,
+      "visibility_multiplier": 0.95,
+      "term_multiplier": 1.0,
+      "description": "Reduce the publisher's revenue share and advance in exchange for slightly less promotion."
+    },
+    {
+      "id": "marketing_support",
+      "name": "Request More Marketing Support",
+      "share_multiplier": 1.15,
+      "advance_multiplier": 1.35,
+      "visibility_multiplier": 1.20,
+      "term_multiplier": 1.25,
+      "description": "Increase publisher funding and store visibility for a higher royalty share and longer contract."
+    }
+  ],
   "reviews": {
     "reviews_per_unit": 0.018,
     "positive_ratio_base": 0.42,
