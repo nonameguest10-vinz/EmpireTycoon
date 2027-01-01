@@ -1,10 +1,12 @@
 {
   "id": "restaurant_basic",
-  "name": "Corner Bistro",
+  "name": "Small Restaurant",
   "type": "restaurant",
   "category": "hospitality",
-  "startup_cost": 8000000,
-  "base_daily_revenue": 1250000,
-  "base_daily_costs": 650000,
-  "description": "A small neighborhood restaurant and the first available business in the prototype."
+  "startup_cost": 4500000,
+  "base_daily_revenue": 1350000,
+  "base_daily_costs": 600000,
+  "employee_capacity": 5,
+  "base_reputation": 5,
+  "description": "A neighborhood restaurant. Location demand and daily rent come from the property selected in Nova City."
 }
