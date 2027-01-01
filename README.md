@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.11.0
+## Current prototype — 0.12.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -39,6 +39,9 @@ The new-game flow now lets the player:
 - Track publisher contract days independently of the sales window, with automatic expiry, negotiated renewal, and early termination/expiry settlement of any outstanding advance.
 - Compare each paid campaign's forecast incremental units and gross sales against an organic baseline.
 - Track campaign-attributed incremental units, incremental gross sales, realized ROI, and cost per incremental unit throughout the sales window.
+- Start post-launch hotfixes, quality patches, and major updates with transparent upfront/per-day costs and development time.
+- Keep released-game sales running while updates are being developed; completed updates improve quality, player rating, reputation, and remaining sales demand.
+- Review update history and impact, including cost, duration, quality/rating/reputation changes, and sales earned during update work.
 - View final market results and marketing performance after the sales window, with store fees separated from publisher royalties.
 - For other industries, use the shared starter project loop while their deeper specialized mechanics are still planned.
 - Advance project days; office rent, payroll, and project costs are charged.
