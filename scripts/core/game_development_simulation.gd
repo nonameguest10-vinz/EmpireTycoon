@@ -182,7 +182,12 @@ static func _build_launch_metrics(
 	var target_units := clampi(int(round(base_units * demand_multiplier)), minimum_units, maximum_units)
 	var gross_forecast := target_units * price
 	var publisher_share := clampf(float(publisher.get("revenue_share", 0.0)), 0.0, 0.80)
-	var net_forecast := int(round(float(gross_forecast) * (1.0 - publisher_share)))
+	var publisher_share_accrued := int(round(float(gross_forecast) * publisher_share))
+	var publisher_advance := maxi(0, int(publisher.get("advance", 0)))
+	var advance_recoupable := bool(publisher.get("advance_recoupable", false))
+	var projected_advance_recouped := mini(publisher_advance, publisher_share_accrued) if advance_recoupable else 0
+	var projected_publisher_cash_paid := publisher_share_accrued - projected_advance_recouped
+	var net_forecast := gross_forecast - projected_publisher_cash_paid
 	var campaign_cost := maxi(0, int(campaign.get("cost", 0)))
 	var estimated_review_count := maxi(3, int(round(float(target_units) * 0.08 * float(campaign.get("review_count_multiplier", 1.0)))))
 
@@ -195,14 +200,19 @@ static func _build_launch_metrics(
 		"publisher_name": str(publisher.get("name", "")),
 		"publisher_share": publisher_share,
 		"publisher_visibility_multiplier": float(publisher.get("visibility_multiplier", 1.0)),
-		"publisher_advance": maxi(0, int(publisher.get("advance", 0))),
+		"publisher_advance": publisher_advance,
 		"publisher_contract_term_days": maxi(0, int(publisher.get("contract_term_days", 0))),
-		"publisher_advance_recoupable": bool(publisher.get("advance_recoupable", false)),
+		"publisher_advance_recoupable": advance_recoupable,
+		"estimated_advance_recouped": projected_advance_recouped,
+		"estimated_publisher_cash_paid": projected_publisher_cash_paid,
 		"review_score": snappedf(review_score, 0.1),
 		"estimated_review_count": estimated_review_count,
 		"target_units": target_units,
 		"estimated_gross_revenue": gross_forecast,
-		"estimated_publisher_share": gross_forecast - net_forecast,
+		"estimated_publisher_share": publisher_share_accrued,
+		"estimated_publisher_cash_paid": projected_publisher_cash_paid,
+		"estimated_advance_recouped": projected_advance_recouped,
+		"estimated_publisher_advance_remaining": publisher_advance - projected_advance_recouped,
 		"estimated_net_revenue": net_forecast,
 		"sales_duration_days": maxi(1, int(sales.get("duration_days", 30))),
 		"daily_decay_rate": clampf(float(sales.get("daily_decay_rate", 0.90)), 0.01, 0.999)
