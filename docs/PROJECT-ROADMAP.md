@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.4.0 (Game Studio gameplay slice in progress)  
+**Current project version:** 0.5.0 (Game Studio first playable loop)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-01
@@ -12,8 +12,8 @@
 
 | Scope | Current estimate | Meaning |
 |---|---:|---|
-| MVP prototype | **40%** | Core startup and first project loop exist; office gameplay, deeper industry systems, and Android device validation remain. |
-| Full long-term game vision | **20%** | The multi-industry and family-business direction is designed, but most portfolio, relationship, and sector gameplay is not implemented. |
+| MVP prototype | **45%** | Startup creation, a shared project loop, and the first distinct Game Studio loop exist; office gameplay, deeper industry systems, and Android device validation remain. |
+| Full long-term game vision | **22%** | The initial business foundation and first distinct industry loop exist; most sector, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
 
@@ -67,7 +67,8 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Charge project operating cost, office rent, and payroll while a project advances.
 - [x] Calculate a basic quality score and completion revenue.
 - [x] Add a dedicated Game Studio QA and launch transition.
-- [ ] Project scope, milestones, budget allocation, and change requests.
+- [x] Add project scope choices with development duration, setup cost, daily cost, and launch revenue trade-offs for Game Studio.
+- [ ] Project milestones, budget allocation, and change requests.
 - [ ] Dedicated QA/rework mechanics for non-game industries.
 - [ ] Marketing spend, market conditions, and demand forecasting.
 - [ ] Recurring revenue, post-launch support, and repeatable project contracts.
