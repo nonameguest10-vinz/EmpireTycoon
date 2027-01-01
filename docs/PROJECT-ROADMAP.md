@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.6.0 (Game Studio market and sales simulation)  
+**Current project version:** 0.7.0 (Live player reviews and publisher contracts)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-01
@@ -12,8 +12,8 @@
 
 | Scope | Current estimate | Meaning |
 |---|---:|---|
-| MVP prototype | **50%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop exist; office gameplay, deeper industry systems, and Android device validation remain. |
-| Full long-term game vision | **24%** | The first industry now includes a launch market/sales loop; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
+| MVP prototype | **52%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop now include live review sentiment and publisher advance accounting; office gameplay, deeper industry systems, and Android device validation remain. |
+| Full long-term game vision | **25%** | The first industry now includes live market feedback and publisher financing/royalty recoupment; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
 
@@ -58,7 +58,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [ ] Founder appearance customization and improved character movement.
 - [ ] Android touch layout and safe-area verification on physical devices.
 
-## 4. Shared project and simulation engine — 75%
+## 4. Shared project and simulation engine — 78%
 
 - [x] Data-driven starter project templates for all five starting industries.
 - [x] Project creation and persistence in the company record.
@@ -71,11 +71,15 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [ ] Project milestones, budget allocation, and change requests.
 - [ ] Dedicated QA/rework mechanics for non-game industries.
 - [x] Game Studio launch pricing, marketing spend, publisher visibility/revenue share, and unit/revenue forecast.
+- [x] Live player review sentiment, rolling rating, review samples, and review-driven reputation/sales effects.
+- [x] Fixed publisher contract terms with upfront recoupable advances.
+- [x] Separate royalty accrual, advance recoupment, outstanding balance, and actual publisher cash payout.
+- [x] Forecast net sales reconciled against recoupable advance terms.
 - [ ] Cross-industry market conditions and dynamic demand forecasting.
 - [ ] Recurring revenue, post-launch support, and repeatable project contracts.
 - [ ] Comprehensive project persistence and save-recovery tests.
 
-## 5. Industry-specific gameplay — 25%
+## 5. Industry-specific gameplay — 30%
 
 ### Game Development / Game Studio — first playable module
 
@@ -88,7 +92,10 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Player rating estimate and review-volume forecast influence launch demand.
 - [x] Launch sales curve and unit/price breakdown.
 - [x] Marketing campaigns and publisher distribution/revenue-share choices.
-- [ ] Written player reviews, sentiment changes, publisher contract clauses, and platform negotiations.
+- [x] Generated written review samples and positive/neutral/negative sentiment counts.
+- [x] Review score and sentiment affect future sales demand and company reputation.
+- [x] Fixed publisher contract terms, advances, and recoupment of royalty share.
+- [ ] Reviewer identities/profiles, broader review feed, sentiment trend analytics, negotiated contract clauses, and platform negotiations.
 - [ ] Campaign performance analytics and marketing optimization.
 - [ ] Updates, patches, DLC, sequel, and franchise lifecycle.
 
