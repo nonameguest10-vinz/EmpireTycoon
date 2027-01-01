@@ -81,7 +81,7 @@ func _init() -> void:
 	else:
 		if float(forecast.get("review_score", 0.0)) < 1.0 or float(forecast.get("review_score", 0.0)) > 10.0:
 			checks_passed = false
-		if int(forecast.get("review_count", 0)) <= 0:
+		if int(forecast.get("estimated_review_count", 0)) <= 0:
 			checks_passed = false
 		if int(forecast.get("target_units", 0)) <= 0:
 			checks_passed = false
