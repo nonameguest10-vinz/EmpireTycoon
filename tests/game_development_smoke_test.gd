@@ -73,6 +73,7 @@ func _init() -> void:
 	var launch_config := {
 		"price": 69000,
 		"campaign_id": "community_push",
+		"distribution_id": "indie_pc_store",
 		"publisher_id": "indie_publisher"
 	}
 	var forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, launch_config, market_options)
@@ -107,16 +108,16 @@ func _init() -> void:
 		"price": 49000, "campaign_id": "community_push", "publisher_id": "indie_publisher"
 	}, market_options)
 	var major_campaign_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
-		"price": 69000, "campaign_id": "major_campaign", "publisher_id": "indie_publisher"
+		"price": 69000, "campaign_id": "major_campaign", "distribution_id": "indie_pc_store", "publisher_id": "indie_publisher"
 	}, market_options)
 	var self_publish_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
-		"price": 69000, "campaign_id": "community_push", "publisher_id": "self_publish"
+		"price": 69000, "campaign_id": "community_push", "distribution_id": "indie_pc_store", "publisher_id": "self_publish"
 	}, market_options)
 	var organic_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
-		"price": 69000, "campaign_id": "organic", "publisher_id": "indie_publisher"
+		"price": 69000, "campaign_id": "organic", "distribution_id": "indie_pc_store", "publisher_id": "indie_publisher"
 	}, market_options)
 	var major_publisher_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
-		"price": 69000, "campaign_id": "community_push", "publisher_id": "major_publisher"
+		"price": 69000, "campaign_id": "community_push", "distribution_id": "indie_pc_store", "publisher_id": "major_publisher"
 	}, market_options)
 	if cheaper_forecast.is_empty() or major_campaign_forecast.is_empty() or self_publish_forecast.is_empty() or major_publisher_forecast.is_empty() or organic_forecast.is_empty():
 		checks_passed = false
@@ -137,6 +138,14 @@ func _init() -> void:
 			checks_passed = false
 		if int(forecast.get("campaign_cost", 0)) <= 0:
 			checks_passed = false
+		if str(forecast.get("distribution_id", "")) != "indie_pc_store":
+			checks_passed = false
+		if int(forecast.get("listing_fee", 0)) != 250000:
+			checks_passed = false
+		if int(forecast.get("estimated_platform_fee", 0)) <= 0:
+			checks_passed = false
+		if int(forecast.get("total_launch_cost", 0)) != int(forecast.get("campaign_cost", 0)) + 250000:
+			checks_passed = false
 		if int(forecast.get("organic_target_units", 0)) != int(organic_forecast.get("target_units", -1)):
 			checks_passed = false
 		if int(forecast.get("campaign_incremental_units", 0)) != (
@@ -151,7 +160,11 @@ func _init() -> void:
 			checks_passed = false
 
 	if not GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
-		"price": 0, "campaign_id": "organic", "publisher_id": "self_publish"
+		"price": 0, "campaign_id": "organic", "distribution_id": "indie_pc_store", "publisher_id": "self_publish"
+	}, market_options).is_empty():
+		checks_passed = false
+	if not GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
+		"price": 69000, "campaign_id": "organic", "distribution_id": "mobile_app_store", "publisher_id": "self_publish"
 	}, market_options).is_empty():
 		checks_passed = false
 
@@ -165,6 +178,12 @@ func _init() -> void:
 		if int(game_project.get("launch_revenue", -1)) != 0:
 			checks_passed = false
 		if int(launch_result.get("marketing_cost", 0)) != int(forecast.get("campaign_cost", -1)):
+			checks_passed = false
+		if int(launch_result.get("distribution_listing_fee", 0)) != 250000:
+			checks_passed = false
+		if int(launch_result.get("total_launch_cost", 0)) != int(forecast.get("total_launch_cost", -1)):
+			checks_passed = false
+		if float(game_project.get("platform_fee_rate", 0.0)) != 0.12:
 			checks_passed = false
 		if int(launch_result.get("publisher_advance", 0)) != 1500000:
 			checks_passed = false
@@ -189,7 +208,9 @@ func _init() -> void:
 			checks_passed = false
 		if sales_total_revenue != int(game_project.get("sales_net_revenue", 0)):
 			checks_passed = false
-		if int(game_project.get("sales_gross_revenue", 0)) - sales_total_revenue != int(game_project.get("sales_publisher_cash_paid", -1)):
+		if int(game_project.get("sales_gross_revenue", 0)) - int(game_project.get("sales_platform_fee_paid", 0)) - sales_total_revenue != int(game_project.get("sales_publisher_cash_paid", -1)):
+			checks_passed = false
+		if int(game_project.get("sales_platform_fee_paid", 0)) <= 0:
 			checks_passed = false
 		if int(game_project.get("sales_publisher_share_accrued", 0)) != (
 			int(game_project.get("sales_publisher_share_recouped", 0)) +
