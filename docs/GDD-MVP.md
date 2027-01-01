@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.4.0
+**Current prototype version:** 0.5.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
@@ -119,7 +119,7 @@ All industries use a common company model:
 
 | Industry | Main loop | Distinctive mechanics |
 |---|---|---|
-| Game Development | Concept → team assignment → development → QA → launch → post-launch | Genre, theme, platform, production scope, quality, reviews, sales curve, updates and DLC |
+| Game Development | Concept → team assignment → development → QA/bug fixing → launch | Genre, theme, platform, audience, scope, team fit, QA quality, and launch revenue; reviews, sales curve, updates, and DLC are planned next |
 | Software House | Lead → proposal → estimate → development → QA → delivery → support | Client requirements, scope, deadline, project fee, change requests, client satisfaction |
 | AI & Automation | Use case → prototype → validation → deployment → recurring support | Data readiness, model/solution quality, compute/operating cost, accuracy, adoption, subscription |
 | Digital Media | Plan → produce → publish → audience growth → monetize | Content category, consistency, reach, engagement, advertiser fit, subscription |
@@ -239,24 +239,22 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.4.0)
+## 13. Current prototype implementation (0.5.0)
 
-The 0.4.0 slice moves the new-game path to a selectable technology startup and introduces a first playable project lifecycle. Each industry has one starter project template, with setup cost, development duration, daily operating cost, role recommendations, quality, and completion revenue. This is a foundation loop rather than the full depth of each industry.
+The 0.5.0 slice adds the first industry-specific gameplay module: Game Development. The other four industries still use the shared starter project loop and should not yet be considered fully distinct, playable business systems.
 
-Implemented in 0.4.0:
-- New Game screen with founder name, gender, starting-industry, company-name, and compatible-office selection.
-- Five data-driven starting industries with different starting capital, office requirements, role pools, starter project templates, and revenue streams.
-- Three startup office options with deposits, setup costs, daily rent, and employee capacity.
-- Generic startup company creation with explicit founder ownership and founder/CEO management appointment.
-- Industry-specific starter employee candidate pools and hiring eligibility checks.
-- Industry-specific starter project templates and a shared project simulation.
-- Project creation, automatic assignment of available matching-role staff, daily progress, operating costs, quality calculation, completion revenue, and project history.
-- Project management screen with progress indicator and day-advance action.
-- Generic startup dashboard, employee hiring screen, project screen, and startup-office view on the Nova City map.
-- Save schema version 4 storing selected industry, startup office, company record, cash, employees, and candidate availability.
-- Legacy save handling that retains version 3 restaurant saves in their original restaurant mode rather than silently converting them.
-- Scrollable main content area for mobile-height screens.
-- Headless smoke tests for industry, office, sector, candidate, and company ownership definitions.
+Implemented in 0.5.0:
+- All 0.4.0 New Game, startup company, office, candidate recruitment, and version 4 save features.
+- Five industry-specific starter project templates and shared project simulation.
+- Game Studio concept setup: genre, theme, target platform, target audience, and project scope.
+- Small, Standard, and Ambitious scope trade-offs affecting setup cost, duration, ongoing project costs, and launch revenue potential.
+- Game Studio-specific development stage with team-influenced progress and quality.
+- Dedicated QA phase with remaining QA days and open bug count.
+- QA specialists reduce more bugs per QA day and contribute to quality.
+- Manual Launch Game action after QA passes.
+- Launch revenue calculated from the configured game concept, scope, quality, and company reputation.
+- Project UI for concept selection, development progress, QA, and launch outcome.
+- Automated Game Development smoke tests for concept validation, scope trade-offs, development, QA, bug fixing, and launch revenue.
 
 Retained from the 0.3.0 baseline:
 - Godot landscape project scaffold and dashboard/navigation patterns.
@@ -267,14 +265,15 @@ Retained from the 0.3.0 baseline:
 Validated in CI:
 - Godot 4.3.0 project import and headless startup.
 - Existing economy/data smoke test.
-- Startup foundation smoke test for all five industries, compatible offices, candidate roles, business sectors, and company ownership.
-- Project simulation smoke test for all five industry templates, including progress, costs, quality, and completion revenue.
+- Startup foundation smoke test, including version 3 legacy-save detection and version 4 legacy-mode persistence.
+- Shared project simulation smoke test for all five starting industries.
+- Game Development gameplay smoke test for concept validation, scope trade-offs, development, QA/bug fixing, and launch revenue.
 
 Not yet implemented or verified:
-- Deep industry-specific mechanics beyond the shared starter project lifecycle (for example game reviews/sales curves, client change requests, AI accuracy, media audience analytics, and hardware production/inventory).
-- Dedicated QA milestones, rework, scope/budget controls, marketing, market trends, recurring revenue, and post-launch support.
+- Game reviews/player ratings, launch sales curve, unit/price analytics, publishers, marketing campaigns, updates, DLC, and sequels.
+- Fully distinct gameplay loops for Software House, AI & Automation, Digital Media, and Hardware & IoT.
 - A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
-- Automated save/load round-trip and legacy-save recovery tests on the live state model.
+- Automated full live GameState save/load round-trip and legacy-save recovery tests.
 - Android export, APK artifact verification, installation, and physical-device testing.
 
 ## 14. Revised implementation roadmap
@@ -311,11 +310,15 @@ Not yet implemented or verified:
 - [x] Calculate initial progress and quality modifiers from assigned employee productivity and experience.
 - [x] Add project management UI for starting projects, viewing progress, and advancing a project day.
 - [x] Add project lifecycle smoke tests for all five starting industries.
-- [ ] Expand project choices with scope, budget, milestones, QA/rework, marketing, and market conditions.
-- [ ] Add post-launch updates, recurring revenue, client support, and repeat projects.
+- [x] Add game-specific scope choices with cost/time/revenue trade-offs.
+- [x] Add Game Studio QA and bug fixing as a distinct stage before launch.
+- [x] Add a launch action and quality/reputation-based initial launch revenue.
+- [ ] Expand project choices with budget allocation, milestones, QA/rework depth, marketing, and market conditions.
+- [ ] Add player reviews, sales curves, post-launch updates, DLC, recurring revenue, client support, and repeat projects.
 
 ### Phase 4 — Industry modules
-- Implement Game Development as the first fully featured product module.
+- [x] Implement the first Game Development loop: concept, scope, development, QA/bug fixing, and launch revenue.
+- [ ] Expand Game Development with reviews, sales curve, marketing, publishers, post-launch support, updates, DLC, and sequels.
 - Implement Software House as a contrasting client-project module.
 - Keep AI & Automation, Digital Media, and Hardware & IoT as selectable industry definitions with clearly disclosed limited MVP depth until their modules are implemented.
 - Do not claim all five industries are fully playable until each has a distinct tested loop.
