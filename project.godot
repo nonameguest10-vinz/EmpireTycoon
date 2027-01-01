@@ -1,13 +1,13 @@
 ; Engine configuration file.
-; Empire Tycoon - Android-first business management prototype.
+; Empire Tycoon - Android-first hybrid technology startup and business empire simulator.
 
 config_version=5
 
 [application]
 
 config/name="Empire Tycoon"
-config/description="Build and manage a growing business empire in Nova City."
-config/version="0.3.0"
+config/description="Start a technology company, build products, and grow a cross-industry business empire in Nova City."
+config/version="0.4.0"
 run/main_scene="res://scenes/main/main.tscn"
 
 [autoload]
