@@ -84,10 +84,10 @@ func _build_shell() -> void:
 	_add_navigation_button(navigation, "Nova City", "city")
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("MANAGEMENT", 11, COLOR_MUTED, true))
-	_add_navigation_button(navigation, "Business", "dashboard")
-	_add_navigation_button(navigation, "Employees", "dashboard")
-	_add_navigation_button(navigation, "Finance", "dashboard")
-	_add_navigation_button(navigation, "Career", "dashboard")
+	_add_navigation_button(navigation, "Business · Soon", "dashboard", false)
+	_add_navigation_button(navigation, "Employees · Soon", "dashboard", false)
+	_add_navigation_button(navigation, "Finance · Soon", "dashboard", false)
+	_add_navigation_button(navigation, "Career · Soon", "dashboard", false)
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("Prototype 0.2.0", 10, COLOR_MUTED, false))
 
@@ -98,13 +98,15 @@ func _build_shell() -> void:
 	body.add_child(screen_host)
 
 
-func _add_navigation_button(parent: VBoxContainer, title: String, screen: String) -> void:
+func _add_navigation_button(parent: VBoxContainer, title: String, screen: String, enabled: bool = true) -> void:
 	var button := Button.new()
 	button.text = title
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.custom_minimum_size.y = 42
 	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(_on_navigation_pressed.bind(screen))
+	button.disabled = not enabled
+	if enabled:
+		button.pressed.connect(_on_navigation_pressed.bind(screen))
 	parent.add_child(button)
 	nav_buttons[title] = button
 
@@ -116,7 +118,9 @@ func _update_navigation_styles() -> void:
 		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
 		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
 		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
+		button.add_theme_stylebox_override("disabled", _panel_style(COLOR_PANEL, 9))
 		button.add_theme_color_override("font_color", COLOR_ACCENT if active else COLOR_MUTED)
+		button.add_theme_color_override("font_disabled_color", COLOR_MUTED)
 
 
 func _on_navigation_pressed(screen: String) -> void:
