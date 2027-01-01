@@ -112,10 +112,13 @@ func _init() -> void:
 	var self_publish_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 69000, "campaign_id": "community_push", "publisher_id": "self_publish"
 	}, market_options)
+	var organic_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
+		"price": 69000, "campaign_id": "organic", "publisher_id": "indie_publisher"
+	}, market_options)
 	var major_publisher_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 69000, "campaign_id": "community_push", "publisher_id": "major_publisher"
 	}, market_options)
-	if cheaper_forecast.is_empty() or major_campaign_forecast.is_empty() or self_publish_forecast.is_empty() or major_publisher_forecast.is_empty():
+	if cheaper_forecast.is_empty() or major_campaign_forecast.is_empty() or self_publish_forecast.is_empty() or major_publisher_forecast.is_empty() or organic_forecast.is_empty():
 		checks_passed = false
 	else:
 		if int(cheaper_forecast.get("target_units", 0)) <= int(forecast.get("target_units", 0)):
@@ -133,6 +136,18 @@ func _init() -> void:
 		if int(major_publisher_forecast.get("publisher_contract_term_days", 0)) != 365:
 			checks_passed = false
 		if int(forecast.get("campaign_cost", 0)) <= 0:
+			checks_passed = false
+		if int(forecast.get("organic_target_units", 0)) != int(organic_forecast.get("target_units", -1)):
+			checks_passed = false
+		if int(forecast.get("campaign_incremental_units", 0)) != (
+			int(forecast.get("target_units", 0)) - int(forecast.get("organic_target_units", 0))
+		):
+			checks_passed = false
+		if int(forecast.get("campaign_incremental_units", 0)) <= 0:
+			checks_passed = false
+		if int(forecast.get("estimated_incremental_gross_revenue", 0)) != (
+			int(forecast.get("campaign_incremental_units", 0)) * int(forecast.get("price", 0))
+		):
 			checks_passed = false
 
 	if not GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
@@ -158,6 +173,8 @@ func _init() -> void:
 		if int(game_project.get("review_count", -1)) != 0:
 			checks_passed = false
 		if int(game_project.get("estimated_review_count", 0)) <= 0:
+			checks_passed = false
+		if int(game_project.get("marketing_incremental_units_forecast", -1)) != int(forecast.get("campaign_incremental_units", -2)):
 			checks_passed = false
 		var sales_total_units := 0
 		var sales_total_revenue := 0
@@ -194,6 +211,16 @@ func _init() -> void:
 		if float(game_project.get("review_score", 0.0)) <= 0.0 or float(game_project.get("review_score", 0.0)) > 10.0:
 			checks_passed = false
 		if int(game_project.get("sales_days_remaining", -1)) != 0:
+			checks_passed = false
+		if game_project.get("marketing_campaign_daily_history", []).size() != 30:
+			checks_passed = false
+		if int(game_project.get("marketing_incremental_units_attributed", 0)) <= 0:
+			checks_passed = false
+		if int(game_project.get("marketing_incremental_gross_revenue_attributed", 0)) <= 0:
+			checks_passed = false
+		if float(game_project.get("marketing_campaign_roi", -99.0)) <= -1.0:
+			checks_passed = false
+		if float(game_project.get("marketing_cost_per_incremental_unit", 0.0)) <= 0.0:
 			checks_passed = false
 
 	var high_review_project: Dictionary = game_project.duplicate(true)
