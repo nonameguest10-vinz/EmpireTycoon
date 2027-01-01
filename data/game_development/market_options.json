@@ -53,6 +53,9 @@
       "name": "Self-publish",
       "revenue_share": 0,
       "visibility_multiplier": 1,
+      "advance": 0,
+      "contract_term_days": 0,
+      "advance_recoupable": false,
       "description": "Keep full sales revenue and manage distribution yourself."
     },
     {
@@ -60,14 +63,49 @@
       "name": "Indie Publisher",
       "revenue_share": 0.12,
       "visibility_multiplier": 1.22,
-      "description": "Gain distribution and store visibility in exchange for 12% of gross sales."
+      "advance": 1500000,
+      "contract_term_days": 180,
+      "advance_recoupable": true,
+      "description": "Receive a Rp1.500.000 recoupable advance, with 12% of gross sales allocated to the publisher until the advance is recouped."
     },
     {
       "id": "major_publisher",
       "name": "Major Publisher",
       "revenue_share": 0.28,
       "visibility_multiplier": 1.62,
-      "description": "Reach a much larger audience, but share 28% of gross sales."
+      "advance": 5000000,
+      "contract_term_days": 365,
+      "advance_recoupable": true,
+      "description": "Receive a Rp5.000.000 recoupable advance, with 28% of gross sales allocated to the publisher until the advance is recouped."
     }
-  ]
+  ],
+  "reviews": {
+    "reviews_per_unit": 0.018,
+    "positive_ratio_base": 0.42,
+    "positive_quality_sensitivity": 0.009,
+    "negative_ratio_base": 0.28,
+    "negative_quality_sensitivity": 0.007,
+    "sales_rating_sensitivity": 0.08,
+    "positive_star_rating": 4.5,
+    "neutral_star_rating": 3,
+    "negative_star_rating": 1.8,
+    "positive_phrases": [
+      "A polished and enjoyable experience.",
+      "A great game with satisfying gameplay.",
+      "The presentation and gameplay work really well.",
+      "I would happily recommend this to other players."
+    ],
+    "neutral_phrases": [
+      "A promising game, although some parts could be better.",
+      "Enjoyable in places, but the experience feels uneven.",
+      "A decent concept that still has room to improve.",
+      "There are good ideas here, mixed with a few rough edges."
+    ],
+    "negative_phrases": [
+      "The experience needs more polish before it feels worth the price.",
+      "I wanted to enjoy it, but several parts felt disappointing.",
+      "The game has potential, but the current experience is frustrating.",
+      "The concept is interesting, though the execution needs work."
+    ]
+  }
 }
