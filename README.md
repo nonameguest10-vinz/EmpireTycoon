@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.9.0
+## Current prototype — 0.10.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -33,7 +33,8 @@ The new-game flow now lets the player:
 - Set the game price, choose an organic/community/paid marketing campaign, select a platform-compatible store, and decide whether to self-publish or use a publisher.
 - Compare forecasts for review rating, review count, expected units, gross sales, store fees, listing fee, publisher royalties, royalty payout after advance recoupment, net studio sales, publisher advance, and campaign spend.
 - Receive generated positive, neutral, and negative player review samples; live sentiment updates the rating and influences subsequent sales days and company reputation.
-- Choose publishers with fixed contract terms and recoupable advances; royalty accrual first offsets the outstanding advance, then cash royalty payouts are made.
+- Choose a publisher and negotiate Standard Offer, Lower Royalty, or Marketing Support terms; each package changes royalty share, advance, visibility, and contract duration.
+- Receive a recoupable publisher advance at launch; accrued royalties first offset the outstanding advance, then cash royalty payouts are made.
 - Run a 30-day sales curve with daily units, sales revenue, platform fees, publisher royalty accrual, recoupment, and actual cash payout.
 - Compare each paid campaign's forecast incremental units and gross sales against an organic baseline.
 - Track campaign-attributed incremental units, incremental gross sales, realized ROI, and cost per incremental unit throughout the sales window.
@@ -43,7 +44,7 @@ The new-game flow now lets the player:
 - Explore the Nova City startup office map and view company/finance summaries.
 - Save the selected industry, company, team, and project using save schema version 4.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing choices, and recoupable publisher advances. Reviewer profiles, campaign analytics, platform negotiations, DLC, and sequel mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing choices, and recoupable publisher advances. Reviewer profiles, contract renewal/termination, deeper store negotiations, DLC, and sequel mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
 
 ## Retained prototype baseline — 0.3.0
 
