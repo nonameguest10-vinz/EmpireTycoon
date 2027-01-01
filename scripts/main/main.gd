@@ -32,10 +32,6 @@ var project_template_option: OptionButton
 var project_name_input: LineEdit
 var project_template_description_label: Label
 var project_feedback_label: Label
-var project_template_option: OptionButton
-var project_name_input: LineEdit
-var project_template_description_label: Label
-var project_feedback_label: Label
 
 var city_map: Control
 var property_title_label: Label
