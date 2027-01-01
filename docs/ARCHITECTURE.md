@@ -24,7 +24,8 @@ The architecture must support multiple industries without embedding industry rul
 - `TimeSimulation`: advances day/week and dispatches scheduled simulation steps.
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
 - `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
-- `ProjectSimulation`: shared project creation, matching-role team assignment input, progress, daily operating cost, quality, completion, and outcome. Current templates provide one starter project for each of the five starting technology industries.
+- `ProjectSimulation`: shared project creation, matching-role team assignment input, progress, daily operating cost, quality, completion, and outcome for starter projects.
+- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, and launch revenue.
 - `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, acquisition, and expansion opportunities.
 - `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
 - `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
@@ -50,12 +51,13 @@ The first data-only implementation slice defines:
 - `data/business_sectors/business_sectors.json`: technology plus future expansion families including education, healthcare, hospitality, retail, property, transport, industrial/energy, professional services, and finance/investment.
 - `data/properties/startup_offices.json`: initial office choices with deposit, rent, setup cost, capacity, and office type.
 - `data/projects/industry_project_templates.json`: one starter project template per starting industry.
-- `data/employees/technology_candidates.json`: role-tagged candidate pools for the five starting industries.
+- `data/employees/technology_candidates.json`: role-tagged candidate pools for the five starting industries, including dedicated Game Studio QA, production, marketing, and sound roles.
+- `data/game_development/game_design_options.json`: genre, theme, platform, audience, and scope options for the Game Studio concept screen.
 - `IndustryCatalog`: loads and validates starting industry definitions.
 - `CompanyModel`: creates and validates a generic startup company record with explicit ownership and management appointment data.
 - `ProjectSimulation`: calculates project progress, daily operating costs, team-driven speed/quality, and completion revenue.
 
-The catalogs are loaded by the live `GameState`. The New Game UI creates a generic startup from the selected industry and compatible office, and employee candidates are filtered by the selected industry's role pool. The project template catalog is also loaded at runtime. The shared `ProjectSimulation` creates a project record, assigns hired specialists whose role IDs match the template, advances progress from productivity/experience, applies daily project cost, calculates quality, and pays completion revenue. The project list and creation screen are part of the main UI. Full multi-company runtime state and detailed business-sector modules remain future work.
+The catalogs are loaded by the live `GameState`. The New Game UI creates a generic startup from the selected industry and compatible office, and employee candidates are filtered by the selected industry's role pool. The project template catalog is also loaded at runtime. The shared `ProjectSimulation` creates a project record, assigns hired specialists whose role IDs match the template, advances progress from productivity/experience, applies daily project cost, calculates quality, and pays completion revenue for the four non-game starter loops. Game Development is delegated to `GameDevelopmentSimulation`, which adds concept/scope data, a dedicated development stage, QA and bug fixing, and a launch transition with quality/reputation-based revenue. The project UI exposes these actions. Full multi-company runtime state and detailed business-sector modules remain future work.
 
 ## Data model direction
 
@@ -150,7 +152,7 @@ Migration policy:
 
 ## Current implementation status
 
-The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation adds the startup new-game flow, five industry selections, startup offices, the generic company record, industry-filtered candidate hiring, startup dashboard/city/project views, five starter project templates, a shared project lifecycle, and save schema version 4. The original restaurant path remains available only for legacy saves. Save/load round-trip and legacy-save recovery tests on the live state model remain outstanding.
+The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation added the startup new-game flow, five industry selections, startup offices, generic company record, industry-filtered candidate hiring, five starter project templates, shared project lifecycle, and save schema version 4. The 0.5.0 implementation adds Game Studio concept and scope selection, a dedicated development/QA/bug-fixing flow, and a launch/revenue action. The original restaurant path remains available only for legacy saves. Full live GameState save/load round-trip and legacy-save recovery tests remain outstanding.
 
 ## Cross-industry portfolio and family-business architecture
 
