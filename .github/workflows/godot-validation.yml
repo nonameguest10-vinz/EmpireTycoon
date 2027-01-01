@@ -1,20 +1,34 @@
 name: Godot Validation
 
 on:
+  # Keep feature-branch validation on pull_request only to avoid duplicate
+  # push + pull_request runs for the same commit.
   push:
     branches:
       - main
-      - "feature/**"
   pull_request:
     branches:
       - main
+  # Allows a manual retry from the Actions tab when runner dispatch recovers.
+  workflow_dispatch:
+
+# Only the newest validation for a given branch/PR should occupy a runner.
+concurrency:
+  group: godot-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   validate-project:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Install Godot 4.3.0
         uses: chickensoft-games/setup-godot@v2.4.3
