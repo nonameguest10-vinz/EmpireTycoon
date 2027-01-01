@@ -2,29 +2,25 @@
 
 All notable project changes are documented here.
 
-## [Unreleased] — Technology startup, hybrid gameplay, and empire expansion
+## [0.4.0] - 2027-01-01
 
 ### Added
-- Data-driven catalog for five starting technology industries, including role pools, startup capital, office type, project template, and revenue streams.
-- Long-term business-sector catalog and three startup office property definitions.
-- Generic company model with explicit industry, cash, project/staff/property references, ownership shares, and management appointments.
-- Startup foundation smoke test for catalog validity, business-sector definitions, office options, and company ownership integrity.
-- Long-term cross-industry expansion path covering education, healthcare, hospitality, retail, property, logistics, manufacturing, and energy.
-- Optional family-business paths where a spouse's family company remains independently owned unless explicit business decisions change ownership.
-- Planned playable-household character switching, with separate character careers, management appointments, and permissions.
-- Portfolio architecture for multiple independent companies, subsidiaries, ownership shares, and delegated executives.
+- New Game flow for founder profile, five starting technology industries, company name, and compatible startup office selection.
+- Data-driven industry setup with starting capital, eligible employee roles, office type, starter project template, and revenue streams.
+- Three startup offices with deposit, setup cost, daily rent, and employee capacity.
+- Generic startup company state with founder ownership and founder/CEO management appointment.
+- Industry-specific starter employee candidates and role eligibility checks.
+- Startup dashboard, employee hiring screen, and startup office view on Nova City.
+- Save schema version 4 with selected industry, startup office, generic company record, and employee state.
+- Legacy mode for version 3 restaurant saves, preventing automatic reinterpretation as technology startups.
+- Scrollable main content area for mobile screens.
+- Expanded startup smoke test for all five industries, office compatibility, candidate pools, sector catalog, and company ownership.
 
 ### Changed
-- Clarified that the starting technology industry is the first company, not a permanent restriction on the player's future business portfolio.
-- Expanded family gameplay from relationship-only events to optional business alliances and character-specific company management.
-
-### Changed
-- Reframed the game start from a restaurant business to a technology startup.
-- Added player choice of initial industry: Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT.
-- Defined hybrid gameplay combining founder avatar movement and contextual office/city interactions with management screens.
-- Reworked the GDD and technical architecture around a shared company/finance/employee/project foundation and modular industry systems.
-- Replaced the restaurant-first implementation roadmap with startup foundation, hybrid office, shared project engine, industry modules, growth, and Android validation phases.
-- Clarified that the 0.3.0 restaurant prototype is a technical baseline, not the intended final starting-business loop.
+- New games now start as a selectable technology startup instead of the restaurant-first flow.
+- Project version updated to 0.4.0; every new-game choice is persisted in the local save.
+- Restaurant setup remains only for legacy version 3 saves.
+- GDD, architecture, and README reflect the implemented startup foundation and the remaining project-simulation work.
 
 ## [0.3.0] - 2027-01-01
 
