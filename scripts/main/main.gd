@@ -37,6 +37,7 @@ var game_launch_price_input: SpinBox
 var game_launch_campaign_option: OptionButton
 var game_launch_distribution_option: OptionButton
 var game_launch_publisher_option: OptionButton
+var game_launch_contract_terms_option: OptionButton
 var game_launch_forecast_label: Label
 var game_launch_project_id: String = ""
 var game_launch_button: Button
@@ -493,6 +494,7 @@ func _show_startup_projects() -> void:
 						str(project.get("publisher_name", "Self-publish")),
 						int(round(float(project.get("publisher_revenue_share", 0.0)) * 100.0)),
 						int(project.get("publisher_contract_term_days", 0)),
+						str(project.get("publisher_contract_terms_name", "Standard Offer")),
 						_format_currency(int(project.get("publisher_advance_received", 0))),
 						_format_currency(int(project.get("publisher_advance_remaining", 0))),
 						_format_currency(int(project.get("sales_publisher_share_accrued", 0))),
@@ -801,6 +803,23 @@ func _add_game_launch_controls(project: Dictionary, parent: VBoxContainer) -> vo
 				]
 			)
 			game_launch_publisher_option.set_item_metadata(game_launch_publisher_option.item_count - 1, str(publisher.get("id", "")))
+	box.add_child(_make_label("PUBLISHER CONTRACT NEGOTIATION", 11, COLOR_ACCENT, true))
+	game_launch_contract_terms_option = OptionButton.new()
+	game_launch_contract_terms_option.custom_minimum_size.y = 42
+	game_launch_contract_terms_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var contract_terms: Variant = market_options.get("publisher_contract_terms", [])
+	if contract_terms is Array:
+		for terms in contract_terms:
+			game_launch_contract_terms_option.add_item(str(terms.get("name", "Contract terms")))
+			game_launch_contract_terms_option.set_item_metadata(
+				game_launch_contract_terms_option.item_count - 1,
+				str(terms.get("id", "standard"))
+			)
+	box.add_child(game_launch_contract_terms_option)
+	box.add_child(_make_label(
+		"Choose how to negotiate the publisher's royalty, advance, promotion, and contract duration. Terms are applied to the selected publisher's offer.",
+		11, COLOR_MUTED, false
+	))
 	game_launch_forecast_label = _make_label("", 12, COLOR_MUTED, false)
 	game_launch_forecast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(game_launch_forecast_label)
@@ -809,6 +828,7 @@ func _add_game_launch_controls(project: Dictionary, parent: VBoxContainer) -> vo
 	game_launch_campaign_option.item_selected.connect(_on_game_launch_setting_changed)
 	game_launch_distribution_option.item_selected.connect(_on_game_launch_setting_changed)
 	game_launch_publisher_option.item_selected.connect(_on_game_launch_setting_changed)
+	game_launch_contract_terms_option.item_selected.connect(_on_game_launch_setting_changed)
 	game_launch_button = _make_button("Launch Game", true)
 	game_launch_button.pressed.connect(_on_launch_game_pressed.bind(game_launch_project_id))
 	box.add_child(game_launch_button)
@@ -825,11 +845,15 @@ func _get_game_launch_config() -> Dictionary:
 		distribution_id = str(game_launch_distribution_option.get_item_metadata(game_launch_distribution_option.selected))
 	if is_instance_valid(game_launch_publisher_option) and game_launch_publisher_option.item_count > 0:
 		publisher_id = str(game_launch_publisher_option.get_item_metadata(game_launch_publisher_option.selected))
+	var contract_terms_id := "standard"
+	if is_instance_valid(game_launch_contract_terms_option) and game_launch_contract_terms_option.item_count > 0:
+		contract_terms_id = str(game_launch_contract_terms_option.get_item_metadata(game_launch_contract_terms_option.selected))
 	return {
 		"price": int(game_launch_price_input.value) if is_instance_valid(game_launch_price_input) else 69000,
 		"campaign_id": campaign_id,
 		"distribution_id": distribution_id,
-		"publisher_id": publisher_id
+		"publisher_id": publisher_id,
+		"contract_terms_id": contract_terms_id
 	}
 
 
@@ -866,6 +890,7 @@ func _refresh_game_launch_forecast() -> void:
 		_format_currency(int(forecast.get("publisher_advance", 0))),
 		_format_currency(int(forecast.get("estimated_publisher_advance_remaining", 0))),
 		_format_integer(int(forecast.get("publisher_contract_term_days", 0))),
+		str(forecast.get("contract_terms_name", "Standard Offer")),
 		_format_currency(campaign_cost),
 		_format_currency(total_launch_cost),
 		_format_currency(GameState.cash + int(forecast.get("publisher_advance", 0)) - total_launch_cost)
