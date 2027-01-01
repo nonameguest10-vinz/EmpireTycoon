@@ -170,17 +170,28 @@ static func _build_launch_metrics(
 	var reference_price := maxi(1, int(pricing.get("reference_price", 69000)))
 	var elasticity := maxf(0.0, float(pricing.get("price_elasticity", 0.72)))
 	var price_multiplier := clampf(pow(float(reference_price) / float(price), elasticity), 0.45, 1.80)
-	var demand_multiplier := (
-		review_multiplier *
-		price_multiplier *
-		float(campaign.get("demand_multiplier", 1.0)) *
-		float(publisher.get("visibility_multiplier", 1.0))
-	)
+	var publisher_visibility := float(publisher.get("visibility_multiplier", 1.0))
+	var campaign_demand_multiplier := maxf(0.0, float(campaign.get("demand_multiplier", 1.0)))
+	var organic_demand_multiplier := review_multiplier * price_multiplier * publisher_visibility
+	var demand_multiplier := organic_demand_multiplier * campaign_demand_multiplier
 	var base_units := float(project.get("base_completion_revenue", 0)) / float(reference_price)
 	var maximum_units := maxi(1, int(sales.get("maximum_target_units", 12000)))
 	var minimum_units := maxi(1, int(sales.get("minimum_target_units", 12)))
+	var organic_target_units := clampi(int(round(base_units * organic_demand_multiplier)), minimum_units, maximum_units)
 	var target_units := clampi(int(round(base_units * demand_multiplier)), minimum_units, maximum_units)
+	var campaign_incremental_units := maxi(0, target_units - organic_target_units)
 	var gross_forecast := target_units * price
+	var estimated_incremental_gross_revenue := campaign_incremental_units * price
+	var campaign_cost := maxi(0, int(campaign.get("cost", 0)))
+	var estimated_campaign_net_lift := estimated_incremental_gross_revenue - campaign_cost
+	var estimated_campaign_roi := (
+		float(estimated_campaign_net_lift) / float(campaign_cost)
+		if campaign_cost > 0 else 0.0
+	)
+	var estimated_cost_per_incremental_unit := (
+		float(campaign_cost) / float(campaign_incremental_units)
+		if campaign_incremental_units > 0 else 0.0
+	)
 	var publisher_share := clampf(float(publisher.get("revenue_share", 0.0)), 0.0, 0.80)
 	var publisher_share_accrued := int(round(float(gross_forecast) * publisher_share))
 	var publisher_advance := maxi(0, int(publisher.get("advance", 0)))
@@ -188,7 +199,6 @@ static func _build_launch_metrics(
 	var projected_advance_recouped := mini(publisher_advance, publisher_share_accrued) if advance_recoupable else 0
 	var projected_publisher_cash_paid := publisher_share_accrued - projected_advance_recouped
 	var net_forecast := gross_forecast - projected_publisher_cash_paid
-	var campaign_cost := maxi(0, int(campaign.get("cost", 0)))
 	var estimated_review_count := maxi(3, int(round(float(target_units) * 0.08 * float(campaign.get("review_count_multiplier", 1.0)))))
 
 	return {
@@ -196,6 +206,13 @@ static func _build_launch_metrics(
 		"campaign_id": campaign_id,
 		"campaign_name": str(campaign.get("name", "")),
 		"campaign_cost": campaign_cost,
+		"campaign_demand_multiplier": campaign_demand_multiplier,
+		"organic_target_units": organic_target_units,
+		"campaign_incremental_units": campaign_incremental_units,
+		"estimated_incremental_gross_revenue": estimated_incremental_gross_revenue,
+		"estimated_campaign_net_lift": estimated_campaign_net_lift,
+		"estimated_campaign_roi": estimated_campaign_roi,
+		"estimated_cost_per_incremental_unit": estimated_cost_per_incremental_unit,
 		"publisher_id": publisher_id,
 		"publisher_name": str(publisher.get("name", "")),
 		"publisher_share": publisher_share,
@@ -236,6 +253,14 @@ static func launch_game_project(
 	updated["marketing_campaign_id"] = str(forecast["campaign_id"])
 	updated["marketing_campaign_name"] = str(forecast["campaign_name"])
 	updated["marketing_campaign_cost"] = int(forecast["campaign_cost"])
+	updated["marketing_campaign_demand_multiplier"] = float(forecast.get("campaign_demand_multiplier", 1.0))
+	updated["marketing_organic_target_units"] = int(forecast.get("organic_target_units", forecast["target_units"]))
+	updated["marketing_incremental_units_forecast"] = int(forecast.get("campaign_incremental_units", 0))
+	updated["marketing_incremental_units_attributed"] = 0
+	updated["marketing_incremental_gross_revenue_attributed"] = 0
+	updated["marketing_campaign_daily_history"] = []
+	updated["marketing_campaign_roi"] = 0.0
+	updated["marketing_cost_per_incremental_unit"] = 0.0
 	updated["publisher_id"] = str(forecast["publisher_id"])
 	updated["publisher_name"] = str(forecast["publisher_name"])
 	updated["publisher_revenue_share"] = float(forecast["publisher_share"])
@@ -263,6 +288,8 @@ static func launch_game_project(
 	updated["last_daily_units_sold"] = 0
 	updated["last_daily_gross_revenue"] = 0
 	updated["last_daily_net_revenue"] = 0
+	updated["last_daily_campaign_incremental_units"] = 0
+	updated["last_daily_campaign_incremental_revenue"] = 0
 	updated["launch_revenue"] = 0
 	updated["completion_revenue"] = 0
 	updated["sales_daily_decay_rate"] = float(forecast["daily_decay_rate"])
@@ -328,6 +355,39 @@ static func advance_sales_day(project: Dictionary, market_options: Dictionary = 
 	updated["last_daily_units_sold"] = units_sold
 	updated["last_daily_gross_revenue"] = gross_revenue
 	updated["last_daily_net_revenue"] = net_revenue
+	var incremental_forecast := maxi(0, int(updated.get("marketing_incremental_units_forecast", 0)))
+	var target_forecast := maxi(1, int(updated.get("sales_target_units", 1)))
+	var incremental_units_today := mini(
+		units_sold,
+		int(round(float(units_sold) * float(incremental_forecast) / float(target_forecast)))
+	)
+	var incremental_gross_today := incremental_units_today * price
+	var attributed_units := int(updated.get("marketing_incremental_units_attributed", 0)) + incremental_units_today
+	var attributed_revenue := int(updated.get("marketing_incremental_gross_revenue_attributed", 0)) + incremental_gross_today
+	var campaign_cost_total := maxi(0, int(updated.get("marketing_campaign_cost", 0)))
+	var campaign_roi := (
+		float(attributed_revenue - campaign_cost_total) / float(campaign_cost_total)
+		if campaign_cost_total > 0 else 0.0
+	)
+	var campaign_history: Array = updated.get("marketing_campaign_daily_history", []).duplicate(true)
+	campaign_history.append({
+		"day": elapsed + 1,
+		"units_sold": units_sold,
+		"incremental_units_attributed": incremental_units_today,
+		"incremental_gross_revenue_attributed": incremental_gross_today,
+		"campaign_cost": campaign_cost_total if elapsed == 0 else 0,
+		"cumulative_campaign_roi": campaign_roi
+	})
+	updated["marketing_incremental_units_attributed"] = attributed_units
+	updated["marketing_incremental_gross_revenue_attributed"] = attributed_revenue
+	updated["marketing_campaign_roi"] = campaign_roi
+	updated["marketing_cost_per_incremental_unit"] = (
+		float(campaign_cost_total) / float(attributed_units)
+		if attributed_units > 0 else 0.0
+	)
+	updated["last_daily_campaign_incremental_units"] = incremental_units_today
+	updated["last_daily_campaign_incremental_revenue"] = incremental_gross_today
+	updated["marketing_campaign_daily_history"] = campaign_history
 
 	var review_result := _append_player_reviews(updated, units_sold, elapsed + 1, market_options)
 	updated = review_result.get("project", updated)
