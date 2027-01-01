@@ -212,6 +212,10 @@ func _init() -> void:
 			checks_passed = false
 		if str(game_project.get("publisher_contract_terms_id", "")) != "standard":
 			checks_passed = false
+		if str(game_project.get("publisher_contract_status", "")) != "active":
+			checks_passed = false
+		if int(game_project.get("publisher_contract_days_remaining", 0)) != 180:
+			checks_passed = false
 		if int(game_project.get("publisher_advance_remaining", 0)) != 1500000:
 			checks_passed = false
 		if int(game_project.get("review_count", -1)) != 0:
@@ -315,6 +319,64 @@ func _init() -> void:
 		if int(ambitious_project.get("base_completion_revenue", 0)) <= int(small_project.get("base_completion_revenue", 0)):
 			checks_passed = false
 
+	var contract_lifecycle_project: Dictionary = game_project.duplicate(true)
+	contract_lifecycle_project["stage"] = "launched"
+	contract_lifecycle_project["publisher_contract_status"] = "active"
+	contract_lifecycle_project["publisher_contract_days_remaining"] = 2
+	contract_lifecycle_project["publisher_contract_days_elapsed"] = 0
+	contract_lifecycle_project["sales_days_remaining"] = 0
+	contract_lifecycle_project["sales_days_elapsed"] = 30
+	var contract_day_one := GameDevelopmentSimulation.advance_game_project(contract_lifecycle_project, employees, 56, market_options)
+	var contract_day_two := GameDevelopmentSimulation.advance_game_project(contract_day_one.get("project", contract_lifecycle_project), employees, 57, market_options)
+	var expired_contract: Dictionary = contract_day_two.get("project", {})
+	if int(expired_contract.get("publisher_contract_days_remaining", -1)) != 0:
+		checks_passed = false
+	if str(expired_contract.get("publisher_contract_status", "")) != "expired":
+		checks_passed = false
+
+	var renewal_result := GameDevelopmentSimulation.renew_publisher_contract(expired_contract, "lower_royalty", market_options, 58)
+	var renewed_contract: Dictionary = renewal_result.get("project", {})
+	if renewed_contract.is_empty():
+		checks_passed = false
+	else:
+		if str(renewed_contract.get("publisher_contract_status", "")) != "active":
+			checks_passed = false
+		if int(renewed_contract.get("publisher_contract_days_remaining", 0)) != 180:
+			checks_passed = false
+		if float(renewed_contract.get("publisher_revenue_share", 1.0)) >= 0.12:
+			checks_passed = false
+		if int(renewed_contract.get("publisher_advance_received", -1)) != 1500000:
+			checks_passed = false
+		if int(renewed_contract.get("publisher_contract_renewal_count", 0)) != 1:
+			checks_passed = false
+	if not GameDevelopmentSimulation.renew_publisher_contract(contract_lifecycle_project, "standard", market_options, 59).is_empty():
+		checks_passed = false
+
+	var termination_project: Dictionary = game_project.duplicate(true)
+	termination_project["stage"] = "launched"
+	termination_project["publisher_contract_status"] = "active"
+	termination_project["publisher_contract_days_remaining"] = 100
+	termination_project["publisher_advance_remaining"] = 600000
+	termination_project["sales_days_remaining"] = 30
+	termination_project["sales_days_elapsed"] = 0
+	termination_project["sales_units_sold"] = 0
+	termination_project["sales_target_units"] = 1000
+	var termination_result := GameDevelopmentSimulation.terminate_publisher_contract(termination_project, 60)
+	var terminated_contract: Dictionary = termination_result.get("project", {})
+	if int(termination_result.get("termination_fee", -1)) != 600000:
+		checks_passed = false
+	if str(terminated_contract.get("publisher_contract_status", "")) != "terminated":
+		checks_passed = false
+	if int(terminated_contract.get("publisher_advance_remaining", -1)) != 0:
+		checks_passed = false
+	if int(terminated_contract.get("publisher_advance_buyout_paid", 0)) != 600000:
+		checks_passed = false
+	var post_termination_sales := GameDevelopmentSimulation.advance_sales_day(terminated_contract, market_options)
+	if int(post_termination_sales.get("publisher_share", -1)) != 0:
+		checks_passed = false
+	if not GameDevelopmentSimulation.terminate_publisher_contract(terminated_contract, 61).is_empty():
+		checks_passed = false
+
 	if daily_cost_total <= 0:
 		checks_passed = false
 
@@ -322,7 +384,7 @@ func _init() -> void:
 		push_error("Game Development gameplay smoke tests failed.")
 		quit(1)
 		return
-	print("Game Development tests passed: concept, QA, live review sentiment, rating-driven sales, negotiated publisher terms, recoupable advances, pricing, marketing, and 30-day sales.")
+	print("Game Development tests passed: concept, QA, live reviews, negotiated publisher terms, contract expiry/renewal/termination, advance buyout, pricing, marketing, and sales.")
 	quit(0)
 
 
