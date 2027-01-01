@@ -13,7 +13,7 @@
 | Scope | Current estimate | Meaning |
 |---|---:|---|
 | MVP prototype | **56%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop now include live review sentiment, publisher advance accounting, campaign analytics, and store distribution fees; office gameplay, deeper industry systems, and Android device validation remain. |
-| Full long-term game vision | **27%** | The first industry now includes live market feedback and publisher financing/royalty recoupment; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
+| Full long-term game vision | **27%** | The first industry now includes live market feedback, publisher financing/royalty recoupment, marketing attribution, and platform distribution economics; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
 
@@ -162,12 +162,12 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 **0.9 target — Platform/store distribution**
 
-1. Game concept and scope selection.
-2. Role-aware studio team assignment.
-3. Development progress and daily operating cost.
-4. QA phase and bug fixing.
-5. Launch decision and revenue calculation.
-6. Automated tests for concept validation, scope trade-offs, development, QA, and launch.
+1. Select a store compatible with the game's target platform.
+2. Compare store visibility, platform fee percentage, and listing fee.
+3. Include store fees and listing costs in the launch forecast.
+4. Deduct platform fees before calculating publisher royalties.
+5. Keep store fees, publisher royalty accrual, advance recoupment, and publisher cash payout separately reportable.
+6. Validate compatibility and revenue reconciliation with automated tests.
 
 The next Game Studio milestone is negotiated publisher contract clauses, renewal/termination, and more detailed platform/store negotiations. Follow with patches, post-launch updates, DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
 
