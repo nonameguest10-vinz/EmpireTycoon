@@ -6,7 +6,9 @@ const TEMPLATES_PATH := "res://data/projects/industry_project_templates.json"
 
 func _init() -> void:
 	var templates: Variant = _load_json(TEMPLATES_PATH)
-	var checks_passed := templates is Array and templates.size() == 5
+	var checks_passed: bool = false
+	if templates is Array:
+		checks_passed = templates.size() == 5
 	var seen_industries: Dictionary = {}
 	var employees: Array = [
 		{
