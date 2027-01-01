@@ -40,3 +40,6 @@ jobs:
 
       - name: Run project simulation smoke tests
         run: godot --headless --path . --script tests/project_simulation_smoke_test.gd
+
+      - name: Run Game Development gameplay smoke tests
+        run: godot --headless --path . --script tests/game_development_smoke_test.gd
