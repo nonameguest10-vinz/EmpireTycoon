@@ -6,9 +6,34 @@ on:
   push:
     branches:
       - main
+    paths:
+      - '**.gd'
+      - '**.json'
+      - '**.tscn'
+      - '**.tres'
+      - 'project.godot'
+      - '.github/workflows/godot-validation.yml'
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'data/**'
+      - 'tests/**'
+      - 'addons/**'
   pull_request:
     branches:
       - main
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '**.gd'
+      - '**.json'
+      - '**.tscn'
+      - '**.tres'
+      - 'project.godot'
+      - '.github/workflows/godot-validation.yml'
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'data/**'
+      - 'tests/**'
+      - 'addons/**'
   # Allows a manual retry from the Actions tab when runner dispatch recovers.
   workflow_dispatch:
 
