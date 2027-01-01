@@ -644,7 +644,7 @@ func _selected_game_concept() -> Dictionary:
 			continue
 		var control: OptionButton = game_design_controls[option_key]
 		if control.item_count > 0:
-			var concept_key := option_key.trim_suffix("s")
+			var concept_key: String = str(option_key).trim_suffix("s")
 			concept[concept_key] = str(control.get_item_metadata(control.selected))
 	return concept
 
