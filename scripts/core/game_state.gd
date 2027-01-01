@@ -520,12 +520,21 @@ func _save_game() -> void:
 		"last_daily_profit": last_daily_profit,
 		"hired_employees": hired_employees,
 		"available_candidate_ids": available_candidate_ids,
+		"legacy_mode": legacy_mode,
 		"selected_industry_id": selected_industry_id,
 		"startup_office_id": startup_office_id,
 		"startup_company": startup_company
 	}
 	if not Save.save_data(save_data):
 		push_warning("Game progress could not be saved.")
+
+
+static func is_legacy_save_data(data: Dictionary) -> bool:
+	if data.has("legacy_mode"):
+		return bool(data.get("legacy_mode", false))
+	var saved_version := int(data.get("save_version", 3))
+	var has_legacy_business := bool(data.get("business_active", false)) or not str(data.get("rented_property_id", "")).is_empty()
+	return saved_version <= 3 and has_legacy_business
 
 
 func _load_game() -> void:
@@ -562,7 +571,7 @@ func _load_game() -> void:
 		business_name = str(data.get("business_name", ""))
 		business_type = str(data.get("business_type", ""))
 		rented_property_id = str(data.get("rented_property_id", ""))
-		legacy_mode = int(data.get("save_version", 3)) <= 3 and (business_active or not rented_property_id.is_empty())
+		legacy_mode = is_legacy_save_data(data)
 		if business_active and rented_property_id.is_empty() and not get_property("cedar_shop").is_empty():
 			rented_property_id = "cedar_shop"
 		if not rented_property_id.is_empty() and get_property(rented_property_id).is_empty():
