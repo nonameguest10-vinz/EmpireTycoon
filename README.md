@@ -4,9 +4,9 @@
 
 Empire Tycoon is an Android-first, single-player business management simulator built with **Godot 4.x** and **GDScript**.
 
-## Current prototype — 0.2.0
+## Current prototype — 0.3.0
 
-The current playable foundation focuses on the first business loop:
+The current playable foundation covers the first business loop:
 
 - Set a founder name and gender.
 - Explore a schematic top-down Nova City map.
@@ -14,10 +14,12 @@ The current playable foundation focuses on the first business loop:
 - Tap a highlighted property to inspect its district, deposit, daily rent, and demand index.
 - Rent one of three storefronts.
 - Pay the setup cost and open a restaurant.
-- Advance days to simulate revenue, operating costs, rent, and profit.
+- Recruit staff from a starter candidate roster.
+- Compare employee role, salary, productivity, experience, and loyalty.
+- Advance days to simulate revenue, operating costs, payroll, rent, and profit.
 - Save progress locally, with a backup recovery attempt for invalid primary save data.
 
-Property locations have different economics. The lower-rent Cedar Street Shop is easier to start with, while Midtown and Riverside offer stronger demand at higher fixed costs.
+Property locations have different economics. The lower-rent Cedar Street Shop is easier to start with, while Midtown and Riverside offer stronger demand at higher fixed costs. Employees improve productivity but add daily payroll.
 
 ## Product direction
 
@@ -34,11 +36,11 @@ Property locations have different economics. The lower-rent Cedar Street Shop is
 2. **Game studio:** development teams, genre, quality, launch, and sales.
 3. **Advertising agency:** clients, campaigns, team assignment, delivery, and reputation.
 
-The restaurant is the first implemented business. The other two are follow-up development milestones.
+The restaurant is the first implemented business. The other two are follow-up development milestones and will have their own mechanics.
 
 ## Open the project
 
-1. Install Godot 4.x (the current CI validation image is Godot 4.3.0).
+1. Install Godot 4.x (the current CI validation uses Godot 4.3.0).
 2. Clone this repository.
 3. Import `project.godot` in Godot.
 4. Run the project. The game is configured for a 1280×720 landscape viewport.
@@ -46,9 +48,10 @@ The restaurant is the first implemented business. The other two are follow-up de
 ### Controls
 
 - Tap a property in Nova City to inspect it.
-- Tap an open street/area to move the avatar toward that point.
+- Tap an open street/area to move the owner avatar toward that point.
 - Use arrow keys or the configured UI direction keys when testing on desktop.
-- Use the Dashboard tab to view business results and advance an in-game day.
+- Use the Employees screen to recruit staff after opening the restaurant.
+- Use the Dashboard to view business results and advance an in-game day.
 
 ## Repository workflow
 
