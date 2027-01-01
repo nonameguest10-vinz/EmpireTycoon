@@ -43,6 +43,17 @@ Each industry module implements a narrow contract and owns its catalog and produ
 
 Industry modules must not directly manipulate scene nodes. They receive serializable inputs and return simulation results.
 
+## Initial data foundation
+
+The first data-only implementation slice defines:
+- `data/industries/starting_industries.json`: five selectable starting technology industries with starting capital, office profile, eligible roles, starter project template, and revenue streams.
+- `data/business_sectors/business_sectors.json`: technology plus future expansion families including education, healthcare, hospitality, retail, property, transport, industrial/energy, professional services, and finance/investment.
+- `data/properties/startup_offices.json`: initial office choices with deposit, rent, setup cost, capacity, and office type.
+- `IndustryCatalog`: loads and validates starting industry definitions.
+- `CompanyModel`: creates and validates a generic startup company record with explicit ownership and management appointment data.
+
+These definitions are currently a tested foundation and are not yet wired into the new-game UI or the live restaurant-first `GameState`.
+
 ## Data model direction
 
 Use stable string IDs rather than display labels.
