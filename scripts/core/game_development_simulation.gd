@@ -137,9 +137,13 @@ static func advance_post_launch_update_day(project: Dictionary, day_number: int)
 static func advance_game_project(project: Dictionary, employees: Array, day_number: int, market_options: Dictionary = {}) -> Dictionary:
 	var stage := str(project.get("stage", ""))
 	if stage in ["launched", "sales_ended"]:
-		var result := advance_sales_day(project, market_options) if stage == "launched" else {
-			"project": project.duplicate(true), "daily_cost": 0, "revenue": 0, "units_sold": 0
-		}
+		var result: Dictionary = {}
+		if stage == "launched":
+			result = advance_sales_day(project, market_options)
+		else:
+			result = {
+				"project": project.duplicate(true), "daily_cost": 0, "revenue": 0, "units_sold": 0
+			}
 		var update_result := advance_post_launch_update_day(result.get("project", project), day_number)
 		result["project"] = update_result.get("project", result.get("project", project))
 		result["reputation_delta"] = float(result.get("reputation_delta", 0.0)) + float(update_result.get("reputation_delta", 0.0))
