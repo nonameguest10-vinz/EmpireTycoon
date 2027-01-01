@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.3.0
+**Current prototype version:** 0.4.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
@@ -239,29 +239,34 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.3.0)
+## 13. Current prototype implementation (0.4.0)
 
-The existing 0.3.0 prototype is a technical baseline, not the final starting-business design.
+The 0.4.0 slice moves the new-game path to a selectable technology startup. It establishes startup data/state and basic management screens, but does not yet implement product/project simulation.
 
-Implemented:
-- Godot project scaffold and landscape main scene.
-- Dashboard and lightweight player identity form.
-- Schematic Nova City map with three selectable storefront properties.
-- Tap-to-move avatar marker and property selection.
-- Property deposit and one-property-at-a-time rental flow.
-- Restaurant setup and restaurant-specific economy.
-- Starter employee roster with four hospitality roles.
-- Candidate recruitment with hiring fees and employee capacity.
-- Daily payroll, staff productivity effect, revenue, operating costs, rent, and profit summary.
-- Version 3 local JSON save with previous-save backup and basic 0.1.0 save migration.
-- GitHub Actions headless validation workflow.
+Implemented in 0.4.0:
+- New Game screen with founder name, gender, starting-industry, company-name, and compatible-office selection.
+- Five data-driven starting industries with different starting capital, office requirements, role pools, starter project templates, and revenue streams.
+- Three startup office options with deposits, setup costs, daily rent, and employee capacity.
+- Generic startup company creation with explicit founder ownership and founder/CEO management appointment.
+- Industry-specific starter employee candidate pools and hiring eligibility checks.
+- Generic startup dashboard, employee hiring screen, and startup-office view on the Nova City map.
+- Save schema version 4 storing selected industry, startup office, company record, cash, employees, and candidate availability.
+- Legacy save handling that retains version 3 restaurant saves in their original restaurant mode rather than silently converting them.
+- Scrollable main content area for mobile-height screens.
+- Headless smoke tests for industry, office, sector, candidate, and company ownership definitions.
 
-These restaurant-specific elements should be treated as legacy prototype content. Do not extend the restaurant loop as the main MVP path. Reuse generic components where appropriate (property interaction, cash validation, employee persistence, time simulation, UI patterns, save recovery); replace restaurant-specific setup, roles, data, and economy assumptions with technology-startup systems.
+Retained from the 0.3.0 baseline:
+- Godot landscape project scaffold and dashboard/navigation patterns.
+- Tap-to-move avatar marker and schematic Nova City map interaction.
+- Local JSON save with backup recovery.
+- Restaurant economy and hospitality data for legacy-save compatibility only.
 
-Not yet verified:
-- Godot editor/runtime startup after the latest employee changes.
-- Android export, install, and real-device input/layout.
-- Save recovery and employee persistence on an actual device.
+Not yet implemented or verified:
+- Shared product/project creation, progress, QA, launch/delivery, and revenue generation.
+- A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
+- Industry-specific business loops beyond the initial setup and employee catalogs.
+- Automated save/load round-trip and legacy-save recovery tests on the live state model.
+- Android export, installation, and physical-device testing.
 
 ## 14. Revised implementation roadmap
 
@@ -276,11 +281,12 @@ Not yet verified:
 - [x] Define the long-term business-sector catalog and initial startup office options.
 - [x] Add a generic company model with explicit ownership and management appointment records.
 - [x] Add headless smoke coverage for catalog integrity and company ownership totals.
-- [ ] Add new-game industry selection and persist the selected industry.
-- [ ] Introduce the generic company model into the live GameState and startup setup flow.
-- Replace restaurant storefront assumptions with startup office properties.
-- Add shared finance ledger, time simulation, company reputation, and employee capacity.
-- Keep migration/recovery safe for existing version 3 saves; old restaurant saves should either migrate as a clearly labeled legacy company or be safely preserved without corrupting new-game flow.
+- [x] Add new-game industry selection and persist the selected industry.
+- [x] Introduce the generic company model into live GameState and startup setup flow.
+- [x] Replace the new-game restaurant storefront flow with startup office properties.
+- [x] Add industry-specific candidate pools and employee capacity checks.
+- [x] Keep version 3 restaurant saves in legacy mode without silently converting them.
+- [ ] Add a unified finance ledger and industry-aware day simulation.
 
 ### Phase 2 — Hybrid office and city
 - Add a compact office interior as the first hub.
