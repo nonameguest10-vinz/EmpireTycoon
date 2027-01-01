@@ -12,7 +12,7 @@
 
 ## 1. High concept
 
-Build a technology empire from a small startup in Nova City. At the beginning of a new game, the player chooses the startup's initial industry: Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT. The player then grows the company by creating products or delivering services, hiring specialists, managing finances, building reputation, and expanding into other industries.
+Build a business empire from a small technology startup in Nova City. At the beginning of a new game, the player chooses the startup's initial industry: Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT. Over time, the player can diversify into education, healthcare, hospitality, retail, property, logistics, manufacturing, energy, and other sectors through new ventures, investment, partnerships, acquisitions, and family-business connections. The endgame is a portfolio of companies—not a technology-only career.
 
 **Business management is the main game (approximately 80–90% of the experience), while character movement and city exploration provide context, discovery, and face-to-face interactions.** The avatar is a founder and business owner, not a character-needs simulator.
 
@@ -161,7 +161,23 @@ Not every role is available to every industry. The industry catalog determines r
 
 The game—not the player—generates opportunities based on reputation, wealth, industry, skills, relationships, city development, and progression.
 
-Potential sources include clients, investors, entrepreneurs, consultants, partners, universities, suppliers, and competitors. The player can accept or reject opportunities in the first iteration; negotiation, equity terms, and partnership structures are later extensions.
+Potential sources include clients, investors, entrepreneurs, consultants, partners, universities, suppliers, family-owned groups, and competitors. Opportunities can introduce businesses outside the founder's original technology industry. The player can accept or reject opportunities in the first iteration; negotiation, equity terms, joint ventures, and partnership structures are later extensions.
+
+### Long-term business sectors
+
+The business catalog is designed to grow beyond technology. Examples include:
+
+| Sector | Example businesses | Distinctive management focus |
+|---|---|---|
+| Education | School, university, vocational college, training center | Admissions, tuition, educators, curriculum, facilities, accreditation and reputation |
+| Healthcare | Clinic, hospital, laboratory, pharmacy network | Medical staff, capacity, equipment, service quality, compliance, patient trust and operating costs |
+| Hospitality & Lifestyle | Restaurant, cafe, bakery, hotel, resort, gym, salon | Menu/service mix, occupancy, inventory, staffing, customer satisfaction and location |
+| Retail & Commerce | Supermarket, fashion, electronics, e-commerce | Procurement, stock, pricing, logistics, sales channels and margins |
+| Property & Infrastructure | Property developer, rental portfolio, mall, construction | Land, projects, financing, occupancy, contractors and asset value |
+| Transport & Logistics | Courier, warehouse, taxi, airline, fleet services | Fleet, routes, utilization, maintenance, fuel and delivery performance |
+| Industrial & Energy | Manufacturing, technology hardware, energy services | Production capacity, raw materials, quality, supply chain and capital expenditure |
+
+These are long-term catalog families, not a promise that every business is playable in the first release. Each family should get its own focused loop while reusing finance, staff, property, reputation, time, and portfolio systems. The game should prefer opportunity-driven access over rigid level gates: capital, reputation, relevant expertise, licenses/requirements, and available partners determine whether an opportunity is viable.
 
 Opportunities should match the player's industry and current company capability. Cross-industry opportunities can become a path to expansion.
 
@@ -294,4 +310,44 @@ Not yet verified:
 
 ## 15. Deferred scope
 
-Multi-company holding operations, advanced competitor AI, acquisitions, marriage, infidelity, children, inheritance, and succession remain post-MVP. The architecture should keep these systems modular so they can be introduced without turning the game into a daily household-management simulator.
+Advanced multi-company holding operations, advanced competitor AI, acquisitions, marriage, infidelity, children, inheritance, and succession remain post-MVP. The architecture should keep these systems modular so they can be introduced without turning the game into a daily household-management simulator.
+
+## 16. Cross-industry expansion and business portfolio
+
+The player's starting industry is a beginning, not a permanent restriction. New business lines can be entered through:
+
+- Starting a new company with sufficient capital and suitable expertise.
+- An opportunity offered by an investor, client, supplier, consultant, or city contact.
+- Acquiring an existing company or taking a stake in it.
+- Forming a joint venture or strategic partnership.
+- A spouse or family connection introducing an independently owned family business.
+
+The player should be able to own several companies across unrelated sectors. A central portfolio/holding-company view summarizes subsidiaries, ownership shares, appointed executives, cash flow, valuation, and risks. Each company retains its own operating team and industry-specific management loop. The player should be able to delegate daily operations to managers/CEOs and intervene in strategic decisions.
+
+Expansion should be paced by readiness rather than arbitrary level locks. Relevant factors include available capital, cash flow, reputation, management capacity, staff expertise, property/facility needs, sector-specific prerequisites, and partner relationships. Some sectors—especially healthcare, education, transport, and energy—can require additional compliance, licenses, qualified personnel, or infrastructure as game mechanics.
+
+## 17. Relationships, family businesses, and playable household
+
+Marriage and family are optional long-term systems. They can create personal storylines and business relationships, but they must not be mandatory for reaching the business endgame.
+
+### Family business relationships
+
+A potential spouse may come from a family that owns one or more businesses, such as a hospital group, restaurant chain, hotel, school, or property company. Relationship progression can create introductions and opportunities to collaborate. Marriage does not automatically transfer ownership. The family business remains a separate legal/ownership entity unless the story and explicit business decisions establish shares, inheritance, a merger, or a management appointment.
+
+Possible roles for the founder include external technology partner, investor, board member, minority shareholder, co-owner, appointed director, or temporary operator. The spouse may also join the founder's company, lead a family company, or pursue an independent career.
+
+### Playable household characters
+
+A later milestone may allow the player to switch control between the founder and an eligible spouse (and, much later, adult heirs). Each playable character has their own:
+
+- Identity, appearance, skills, experience, relationships, and reputation.
+- Career, current position, employer/company affiliation, and management authority.
+- Active location and current task/context.
+
+Switching characters changes whose avatar and direct-management perspective the player controls. It does not silently transfer company ownership, cash, employee contracts, or authority. Actions available to a character depend on their role, shares, board authority, family agreements, and company permissions. For example, the founder may manage the technology group while the spouse manages the family hospital group; the player can switch between them and oversee both businesses through the portfolio screen.
+
+Character switching should be an optional strategic feature, not a requirement to keep every business alive. Appointed managers and CEOs continue normal operations while a character is focused elsewhere.
+
+### Family conflict and legacy
+
+Optional systems may include trust, disagreements, separation, divorce, infidelity, succession, and inheritance. Consequences should be contextual and understandable. A relationship event must not automatically seize or destroy a company; ownership agreements, legal structures, family decisions, and succession plans determine business outcomes.
