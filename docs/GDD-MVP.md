@@ -272,8 +272,12 @@ Not yet verified:
 - Keep current Draft PR unmerged until the pivot implementation is tested.
 
 ### Phase 1 — Startup foundation
-- Add new-game industry selection and persist the selected industry.
-- Introduce a generic company model and startup setup flow.
+- [x] Define data-driven catalogs for five starting technology industries.
+- [x] Define the long-term business-sector catalog and initial startup office options.
+- [x] Add a generic company model with explicit ownership and management appointment records.
+- [x] Add headless smoke coverage for catalog integrity and company ownership totals.
+- [ ] Add new-game industry selection and persist the selected industry.
+- [ ] Introduce the generic company model into the live GameState and startup setup flow.
 - Replace restaurant storefront assumptions with startup office properties.
 - Add shared finance ledger, time simulation, company reputation, and employee capacity.
 - Keep migration/recovery safe for existing version 3 saves; old restaurant saves should either migrate as a clearly labeled legacy company or be safely preserved without corrupting new-game flow.
