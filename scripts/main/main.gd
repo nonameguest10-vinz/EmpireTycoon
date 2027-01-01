@@ -483,9 +483,13 @@ func _show_startup_projects() -> void:
 							], 11, COLOR_MUTED, false
 						))
 				project_box.add_child(_make_label(
-					"CONTRACT & SALES\nPrice: %s · Campaign: %s\nPublisher: %s · %d%% share · %d-day term\nAdvance received: %s · Unrecouped balance: %s\nRoyalties accrued: %s · Advance recouped: %s · Cash paid to publisher: %s" % [
+					"CONTRACT & SALES\nPrice: %s · Campaign: %s\nStore: %s · %d%% platform fee · Listing: %s\nPlatform fees paid so far: %s\nPublisher: %s · %d%% share · %d-day term\nAdvance received: %s · Unrecouped balance: %s\nRoyalties accrued: %s · Advance recouped: %s · Cash paid to publisher: %s" % [
 						_format_currency(int(project.get("launch_price", 0))),
 						str(project.get("marketing_campaign_name", "Organic")),
+						str(project.get("distribution_name", "Direct Distribution")),
+						int(round(float(project.get("platform_fee_rate", 0.0)) * 100.0)),
+						_format_currency(int(project.get("distribution_listing_fee", 0))),
+						_format_currency(int(project.get("sales_platform_fee_paid", 0))),
 						str(project.get("publisher_name", "Self-publish")),
 						int(round(float(project.get("publisher_revenue_share", 0.0)) * 100.0)),
 						int(project.get("publisher_contract_term_days", 0)),
@@ -519,6 +523,7 @@ func _show_startup_projects() -> void:
 						_format_integer(int(project.get("sales_units_sold", 0))),
 						_format_integer(int(project.get("sales_target_units", 0))),
 						_format_currency(int(project.get("sales_gross_revenue", 0))),
+						_format_currency(int(project.get("sales_platform_fee_paid", 0))),
 						_format_currency(int(project.get("sales_publisher_cash_paid", 0))),
 						_format_currency(int(project.get("sales_net_revenue", 0))),
 						int(project.get("last_daily_units_sold", 0)),
