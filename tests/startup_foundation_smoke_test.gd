@@ -25,19 +25,22 @@ func _init() -> void:
 	if not (candidates is Array) or candidates.size() < 10:
 		checks_passed = false
 
+	var office_list: Array = offices if offices is Array else []
+	var candidate_list: Array = candidates if candidates is Array else []
 	for industry in industries:
 		var industry_id := str(industry.get("id", ""))
 		var compatible_office_found := false
-		for office in offices if offices is Array else []:
+		for office in office_list:
 			if str(office.get("office_type", "")) == str(industry.get("office_type", "")):
 				compatible_office_found = true
 		if not compatible_office_found:
 			checks_passed = false
 
 		var matching_candidate_found := false
-		for candidate in candidates if candidates is Array else []:
-			if str(candidate.get("industry_id", "")) == industry_id:
-				if (industry.get("available_roles", []) as Array).has(str(candidate.get("role_id", ""))):
+		var available_roles: Variant = industry.get("available_roles", [])
+		for candidate in candidate_list:
+			if str(candidate.get("industry_id", "")) == industry_id and available_roles is Array:
+				if available_roles.has(str(candidate.get("role_id", ""))):
 					matching_candidate_found = true
 		if not matching_candidate_found:
 			checks_passed = false
