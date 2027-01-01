@@ -7,6 +7,7 @@ const Save = preload("res://scripts/save/save_manager.gd")
 const IndustryCatalogScript = preload("res://scripts/core/industry_catalog.gd")
 const CompanyModelScript = preload("res://scripts/core/company_model.gd")
 const ProjectSimulationScript = preload("res://scripts/core/project_simulation.gd")
+const GameDevelopmentSimulationScript = preload("res://scripts/core/game_development_simulation.gd")
 
 const PROPERTY_DATA_PATH := "res://data/properties/nova_city_properties.json"
 const BUSINESS_DATA_PATH := "res://data/businesses/restaurant_basic.json"
@@ -15,6 +16,7 @@ const TECHNOLOGY_EMPLOYEE_DATA_PATH := "res://data/employees/technology_candidat
 const STARTUP_OFFICE_DATA_PATH := "res://data/properties/startup_offices.json"
 const STARTING_INDUSTRIES_PATH := "res://data/industries/starting_industries.json"
 const PROJECT_TEMPLATE_DATA_PATH := "res://data/projects/industry_project_templates.json"
+const GAME_DESIGN_OPTIONS_PATH := "res://data/game_development/game_design_options.json"
 const STARTING_CASH := 25000000
 const RESTAURANT_STARTUP_COST := 4500000
 const CURRENT_SAVE_VERSION := 4
@@ -51,6 +53,7 @@ var last_daily_profit: int = 0
 var starting_industry_catalog: Array = []
 var startup_office_catalog: Array = []
 var project_template_catalog: Array = []
+var game_design_options: Dictionary = {}
 var technology_employee_catalog: Array = []
 var employee_catalog: Array = []
 var available_candidate_ids: Array = []
@@ -71,6 +74,7 @@ func _load_catalogs() -> void:
 	starting_industry_catalog = IndustryCatalogScript.load_starting_industries(STARTING_INDUSTRIES_PATH)
 	startup_office_catalog = _load_array_file(STARTUP_OFFICE_DATA_PATH)
 	project_template_catalog = _load_array_file(PROJECT_TEMPLATE_DATA_PATH)
+	game_design_options = GameDevelopmentSimulationScript.get_design_options(GAME_DESIGN_OPTIONS_PATH)
 	legacy_employee_catalog = _load_array_file(LEGACY_EMPLOYEE_DATA_PATH)
 	technology_employee_catalog = _load_array_file(TECHNOLOGY_EMPLOYEE_DATA_PATH)
 
@@ -230,7 +234,7 @@ func get_active_project() -> Dictionary:
 	return {}
 
 
-func create_project(template_id: String, project_name: String) -> bool:
+func create_project(template_id: String, project_name: String, game_concept: Dictionary = {}) -> bool:
 	if not has_new_startup or not get_active_project().is_empty():
 		return false
 	var template := get_project_template(template_id)
@@ -244,9 +248,11 @@ func create_project(template_id: String, project_name: String) -> bool:
 		return false
 
 	var required_roles: Array = template.get("required_roles", [])
+	var support_roles: Array = template.get("support_roles", [])
 	var assigned_employee_ids: Array = []
 	for employee in hired_employees:
-		if required_roles.has(str(employee.get("role_id", ""))):
+		var role_id := str(employee.get("role_id", ""))
+		if required_roles.has(role_id) or support_roles.has(role_id):
 			assigned_employee_ids.append(str(employee.get("id", "")))
 
 	var project_ids: Array = startup_company.get("project_ids", [])
@@ -262,6 +268,10 @@ func create_project(template_id: String, project_name: String) -> bool:
 	)
 	if project.is_empty():
 		return false
+	if selected_industry_id == "game_dev":
+		project = GameDevelopmentSimulationScript.apply_game_concept(project, game_concept, game_design_options)
+		if project.is_empty():
+			return false
 
 	cash -= setup_cost
 	lifetime_costs += setup_cost
@@ -274,6 +284,42 @@ func create_project(template_id: String, project_name: String) -> bool:
 	_save_game()
 	state_changed.emit()
 	return true
+
+
+
+func get_game_design_options() -> Dictionary:
+	return game_design_options.duplicate(true)
+
+
+func launch_game_project(project_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "game_dev":
+		return false
+	var projects: Array = startup_company.get("projects", [])
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) != project_id:
+			continue
+		var result := GameDevelopmentSimulationScript.launch_game_project(
+			projects[index],
+			business_reputation,
+			current_day
+		)
+		if result.is_empty():
+			return false
+		projects[index] = result.get("project", projects[index])
+		var revenue := int(result.get("revenue", 0))
+		cash += revenue
+		lifetime_revenue += revenue
+		last_daily_revenue = revenue
+		last_daily_costs = 0
+		last_daily_profit = revenue
+		business_reputation = minf(100.0, business_reputation + 1.5)
+		startup_company["projects"] = projects
+		startup_company["cash"] = cash
+		startup_company["reputation"] = business_reputation
+		_save_game()
+		state_changed.emit()
+		return true
+	return false
 
 
 func set_player_identity(name: String, gender: String) -> void:
@@ -427,6 +473,8 @@ func advance_day() -> void:
 				active_index = index
 				break
 		if active_index < 0:
+			return
+		if str(projects[active_index].get("stage", "")) == "ready_to_launch":
 			return
 
 		current_day += 1
