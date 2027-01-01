@@ -69,9 +69,9 @@ static func apply_game_concept(project: Dictionary, concept: Dictionary, options
 	return updated
 
 
-static func advance_game_project(project: Dictionary, employees: Array, day_number: int) -> Dictionary:
+static func advance_game_project(project: Dictionary, employees: Array, day_number: int, market_options: Dictionary = {}) -> Dictionary:
 	if str(project.get("stage", "")) == "launched":
-		return advance_sales_day(project)
+		return advance_sales_day(project, market_options)
 	var updated := project.duplicate(true)
 	if str(updated.get("status", "")) != "in_progress":
 		return {"project": updated, "daily_cost": 0, "revenue": 0}
@@ -195,8 +195,11 @@ static func _build_launch_metrics(
 		"publisher_name": str(publisher.get("name", "")),
 		"publisher_share": publisher_share,
 		"publisher_visibility_multiplier": float(publisher.get("visibility_multiplier", 1.0)),
+		"publisher_advance": maxi(0, int(publisher.get("advance", 0))),
+		"publisher_contract_term_days": maxi(0, int(publisher.get("contract_term_days", 0))),
+		"publisher_advance_recoupable": bool(publisher.get("advance_recoupable", false)),
 		"review_score": snappedf(review_score, 0.1),
-		"review_count": estimated_review_count,
+		"estimated_review_count": estimated_review_count,
 		"target_units": target_units,
 		"estimated_gross_revenue": gross_forecast,
 		"estimated_publisher_share": gross_forecast - net_forecast,
@@ -228,13 +231,25 @@ static func launch_game_project(
 	updated["publisher_id"] = str(forecast["publisher_id"])
 	updated["publisher_name"] = str(forecast["publisher_name"])
 	updated["publisher_revenue_share"] = float(forecast["publisher_share"])
+	updated["publisher_advance_received"] = int(forecast.get("publisher_advance", 0))
+	updated["publisher_advance_remaining"] = int(forecast.get("publisher_advance", 0)) if bool(forecast.get("publisher_advance_recoupable", false)) else 0
+	updated["publisher_advance_recoupable"] = bool(forecast.get("publisher_advance_recoupable", false))
+	updated["publisher_contract_term_days"] = int(forecast.get("publisher_contract_term_days", 0))
 	updated["review_score"] = float(forecast["review_score"])
-	updated["review_count"] = int(forecast["review_count"])
+	updated["estimated_review_count"] = int(forecast["estimated_review_count"])
+	updated["review_count"] = 0
+	updated["review_positive_count"] = 0
+	updated["review_neutral_count"] = 0
+	updated["review_negative_count"] = 0
+	updated["review_samples"] = []
 	updated["sales_target_units"] = int(forecast["target_units"])
 	updated["sales_units_sold"] = 0
 	updated["sales_days_elapsed"] = 0
 	updated["sales_days_remaining"] = int(forecast["sales_duration_days"])
 	updated["sales_gross_revenue"] = 0
+	updated["sales_publisher_share_accrued"] = 0
+	updated["sales_publisher_share_recouped"] = 0
+	updated["sales_publisher_cash_paid"] = 0
 	updated["sales_publisher_share_paid"] = 0
 	updated["sales_net_revenue"] = 0
 	updated["last_daily_units_sold"] = 0
@@ -243,10 +258,16 @@ static func launch_game_project(
 	updated["launch_revenue"] = 0
 	updated["completion_revenue"] = 0
 	updated["sales_daily_decay_rate"] = float(forecast["daily_decay_rate"])
-	return {"project": updated, "revenue": 0, "marketing_cost": int(forecast["campaign_cost"]), "forecast": forecast}
+	return {
+		"project": updated,
+		"revenue": 0,
+		"marketing_cost": int(forecast["campaign_cost"]),
+		"publisher_advance": int(forecast.get("publisher_advance", 0)),
+		"forecast": forecast
+	}
 
 
-static func advance_sales_day(project: Dictionary) -> Dictionary:
+static func advance_sales_day(project: Dictionary, market_options: Dictionary = {}) -> Dictionary:
 	var updated := project.duplicate(true)
 	if str(updated.get("stage", "")) != "launched":
 		return {"project": updated, "daily_cost": 0, "revenue": 0, "units_sold": 0}
@@ -260,30 +281,48 @@ static func advance_sales_day(project: Dictionary) -> Dictionary:
 		return {"project": updated, "daily_cost": 0, "revenue": 0, "units_sold": 0}
 
 	var decay := clampf(float(updated.get("sales_daily_decay_rate", 0.90)), 0.01, 0.999)
-	var remaining_weight := 0.0
-	for day_index in range(elapsed, duration):
+	var review_settings: Dictionary = market_options.get("reviews", {})
+	var review_sensitivity := float(review_settings.get("sales_rating_sensitivity", 0.08))
+	var review_sales_multiplier := clampf(
+		1.0 + (float(updated.get("review_score", 6.5)) - 7.0) * review_sensitivity,
+		0.70,
+		1.25
+	)
+	var current_weight := pow(decay, float(elapsed)) * review_sales_multiplier
+	var remaining_weight := current_weight
+	for day_index in range(elapsed + 1, duration):
 		remaining_weight += pow(decay, float(day_index))
-	var current_weight := pow(decay, float(elapsed))
 	var units_sold := remaining_units
 	if remaining_days > 1 and remaining_weight > 0.0:
 		units_sold = mini(remaining_units, maxi(0, int(floor(float(remaining_units) * current_weight / remaining_weight))))
+
 	var price := maxi(0, int(updated.get("launch_price", 0)))
 	var gross_revenue := units_sold * price
 	var share_rate := clampf(float(updated.get("publisher_revenue_share", 0.0)), 0.0, 0.80)
-	var publisher_share := int(round(float(gross_revenue) * share_rate))
-	var net_revenue := gross_revenue - publisher_share
+	var publisher_share_due := int(round(float(gross_revenue) * share_rate))
+	var advance_remaining := maxi(0, int(updated.get("publisher_advance_remaining", 0)))
+	var advance_recouped := mini(advance_remaining, publisher_share_due) if bool(updated.get("publisher_advance_recoupable", false)) else 0
+	var publisher_cash_paid := publisher_share_due - advance_recouped
+	var net_revenue := gross_revenue - publisher_cash_paid
 
 	updated["sales_units_sold"] = int(updated.get("sales_units_sold", 0)) + units_sold
 	updated["sales_days_elapsed"] = elapsed + 1
 	updated["sales_days_remaining"] = maxi(0, duration - elapsed - 1)
 	updated["sales_gross_revenue"] = int(updated.get("sales_gross_revenue", 0)) + gross_revenue
-	updated["sales_publisher_share_paid"] = int(updated.get("sales_publisher_share_paid", 0)) + publisher_share
+	updated["sales_publisher_share_accrued"] = int(updated.get("sales_publisher_share_accrued", 0)) + publisher_share_due
+	updated["sales_publisher_share_recouped"] = int(updated.get("sales_publisher_share_recouped", 0)) + advance_recouped
+	updated["publisher_advance_remaining"] = advance_remaining - advance_recouped
+	updated["sales_publisher_cash_paid"] = int(updated.get("sales_publisher_cash_paid", 0)) + publisher_cash_paid
+	updated["sales_publisher_share_paid"] = int(updated.get("sales_publisher_cash_paid", 0))
 	updated["sales_net_revenue"] = int(updated.get("sales_net_revenue", 0)) + net_revenue
 	updated["launch_revenue"] = int(updated.get("sales_net_revenue", 0))
 	updated["completion_revenue"] = int(updated.get("sales_net_revenue", 0))
 	updated["last_daily_units_sold"] = units_sold
 	updated["last_daily_gross_revenue"] = gross_revenue
 	updated["last_daily_net_revenue"] = net_revenue
+
+	var review_result := _append_player_reviews(updated, units_sold, elapsed + 1, market_options)
+	updated = review_result.get("project", updated)
 	if int(updated["sales_days_remaining"]) <= 0:
 		updated["stage"] = "sales_ended"
 		updated["sales_days_remaining"] = 0
@@ -292,10 +331,104 @@ static func advance_sales_day(project: Dictionary) -> Dictionary:
 		"daily_cost": 0,
 		"revenue": net_revenue,
 		"gross_revenue": gross_revenue,
-		"publisher_share": publisher_share,
-		"units_sold": units_sold
+		"publisher_share": publisher_share_due,
+		"publisher_cash_paid": publisher_cash_paid,
+		"advance_recouped": advance_recouped,
+		"units_sold": units_sold,
+		"reviews_added": int(review_result.get("reviews_added", 0)),
+		"positive_reviews": int(review_result.get("positive_reviews", 0)),
+		"negative_reviews": int(review_result.get("negative_reviews", 0)),
+		"reputation_delta": float(review_result.get("reputation_delta", 0.0))
 	}
 
+
+static func _append_player_reviews(
+	project: Dictionary,
+	units_sold: int,
+	sales_day: int,
+	market_options: Dictionary
+) -> Dictionary:
+	var updated := project.duplicate(true)
+	if units_sold <= 0:
+		return {"project": updated, "reviews_added": 0, "reputation_delta": 0.0}
+
+	var settings: Dictionary = market_options.get("reviews", {})
+	var total_reviews := maxi(1, int(round(float(units_sold) * maxf(0.0, float(settings.get("reviews_per_unit", 0.018))))))
+	var quality := clampf(float(updated.get("quality_score", 50.0)), 0.0, 100.0)
+	var positive_ratio := clampf(
+		float(settings.get("positive_ratio_base", 0.42)) +
+		(quality - 65.0) * float(settings.get("positive_quality_sensitivity", 0.009)),
+		0.05,
+		0.90
+	)
+	var negative_ratio := clampf(
+		float(settings.get("negative_ratio_base", 0.28)) -
+		(quality - 65.0) * float(settings.get("negative_quality_sensitivity", 0.007)),
+		0.05,
+		0.80
+	)
+	if positive_ratio + negative_ratio > 0.95:
+		negative_ratio = maxf(0.02, 0.95 - positive_ratio)
+	var positive_count := clampi(int(round(float(total_reviews) * positive_ratio)), 0, total_reviews)
+	var negative_count := clampi(int(round(float(total_reviews) * negative_ratio)), 0, total_reviews - positive_count)
+	var neutral_count := total_reviews - positive_count - negative_count
+
+	var positive_stars := float(settings.get("positive_star_rating", 4.5))
+	var neutral_stars := float(settings.get("neutral_star_rating", 3.0))
+	var negative_stars := float(settings.get("negative_star_rating", 1.8))
+	var batch_average := 0.0
+	if total_reviews > 0:
+		batch_average = (
+			float(positive_count) * positive_stars +
+			float(neutral_count) * neutral_stars +
+			float(negative_count) * negative_stars
+		) * 2.0 / float(total_reviews)
+	var previous_count := int(updated.get("review_count", 0))
+	var previous_score := float(updated.get("review_score", 6.5))
+	var new_count := previous_count + total_reviews
+	updated["review_score"] = snappedf(
+		((previous_score * float(previous_count)) + (batch_average * float(total_reviews))) / float(maxi(1, new_count)),
+		0.1
+	)
+	updated["review_count"] = new_count
+	updated["review_positive_count"] = int(updated.get("review_positive_count", 0)) + positive_count
+	updated["review_neutral_count"] = int(updated.get("review_neutral_count", 0)) + neutral_count
+	updated["review_negative_count"] = int(updated.get("review_negative_count", 0)) + negative_count
+
+	var samples: Array = updated.get("review_samples", []).duplicate(true)
+	var project_name := str(updated.get("name", "The game"))
+	var groups := [
+		{"sentiment": "positive", "count": positive_count, "stars": positive_stars, "phrases": settings.get("positive_phrases", [])},
+		{"sentiment": "neutral", "count": neutral_count, "stars": neutral_stars, "phrases": settings.get("neutral_phrases", [])},
+		{"sentiment": "negative", "count": negative_count, "stars": negative_stars, "phrases": settings.get("negative_phrases", [])}
+	]
+	for group_index in range(groups.size()):
+		var group: Dictionary = groups[group_index]
+		var phrase_list: Variant = group.get("phrases", [])
+		if int(group.get("count", 0)) <= 0 or not phrase_list is Array or phrase_list.is_empty():
+			continue
+		var phrase_index := (sales_day + group_index + project_name.length()) % phrase_list.size()
+		samples.append({
+			"day": sales_day,
+			"sentiment": str(group.get("sentiment", "neutral")),
+			"stars": float(group.get("stars", 3.0)),
+			"count": int(group.get("count", 0)),
+			"text": str(phrase_list[phrase_index])
+		})
+	while samples.size() > 9:
+		samples.pop_front()
+	updated["review_samples"] = samples
+
+	var reputation_delta := clampf(float(positive_count) * 0.012 - float(negative_count) * 0.020, -0.45, 0.45)
+	return {
+		"project": updated,
+		"reviews_added": total_reviews,
+		"positive_reviews": positive_count,
+		"neutral_reviews": neutral_count,
+		"negative_reviews": negative_count,
+		"reputation_delta": reputation_delta,
+		"batch_rating": batch_average
+	}
 
 static func _find_option(options: Variant, option_id: String) -> Dictionary:
 	if not options is Array:
