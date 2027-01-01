@@ -2,6 +2,16 @@
 
 All notable project changes are documented here.
 
+## [Unreleased] — Technology startup and hybrid gameplay pivot
+
+### Changed
+- Reframed the game start from a restaurant business to a technology startup.
+- Added player choice of initial industry: Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT.
+- Defined hybrid gameplay combining founder avatar movement and contextual office/city interactions with management screens.
+- Reworked the GDD and technical architecture around a shared company/finance/employee/project foundation and modular industry systems.
+- Replaced the restaurant-first implementation roadmap with startup foundation, hybrid office, shared project engine, industry modules, growth, and Android validation phases.
+- Clarified that the 0.3.0 restaurant prototype is a technical baseline, not the intended final starting-business loop.
+
 ## [0.3.0] - 2027-01-01
 
 ### Added
