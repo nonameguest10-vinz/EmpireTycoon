@@ -1,6 +1,8 @@
 extends RefCounted
 class_name ProjectSimulation
 
+const GameDevelopmentSimulation = preload("res://scripts/core/game_development_simulation.gd")
+
 static func create_project(
 	project_id: String,
 	company_id: String,
@@ -48,6 +50,8 @@ static func create_project(
 
 
 static func advance_project(project: Dictionary, employees: Array, day_number: int) -> Dictionary:
+	if str(project.get("industry_id", "")) == "game_dev":
+		return GameDevelopmentSimulation.advance_game_project(project, employees, day_number)
 	var updated := project.duplicate(true)
 	if str(updated.get("status", "")) != "in_progress":
 		return {"project": updated, "daily_cost": 0, "revenue": 0}
