@@ -37,7 +37,7 @@ static func create_project(
 		"daily_operating_cost": int(template.get("daily_operating_cost", 0)),
 		"base_completion_revenue": int(template.get("base_completion_revenue", 0)),
 		"revenue_model": str(template.get("revenue_model", "project_revenue")),
-		"required_roles": template.get("required_roles", []).duplicate(true),
+		"required_roles": required_roles.duplicate(true),
 		"assigned_employee_ids": assigned_employee_ids.duplicate(true),
 		"total_operating_costs": 0,
 		"completion_revenue": 0
