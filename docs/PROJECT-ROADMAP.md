@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.10.0 (Negotiable publisher contracts)  
+**Current project version:** 0.11.0 (Publisher contract lifecycle)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-01
@@ -12,7 +12,7 @@
 
 | Scope | Current estimate | Meaning |
 |---|---:|---|
-| MVP prototype | **58%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop now include live review sentiment, publisher advance accounting, campaign analytics, and store distribution fees and negotiable publisher contracts; office gameplay, deeper industry systems, and Android device validation remain. |
+| MVP prototype | **59%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop now include live review sentiment, publisher advance accounting, campaign analytics, and store distribution fees, negotiated publisher contracts, and contract lifecycle management; office gameplay, deeper industry systems, and Android device validation remain. |
 | Full long-term game vision | **28%** | The first industry now includes live market feedback, publisher financing/royalty recoupment, marketing attribution, and platform distribution economics; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
@@ -97,6 +97,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Fixed publisher contract terms, advances, and recoupment of royalty share.
 - [ ] Reviewer identities/profiles, broader review feed, and sentiment trend analytics.
 - [x] Three publisher contract negotiation packages with trade-offs across royalty share, advance, visibility, and contract duration.
+- [x] Contract-day countdown independent of the sales window, automatic expiry, negotiated renewal without a duplicate advance, and early termination/expiry settlement of the outstanding advance.
 - [ ] Clause-by-clause negotiation, contract renewal/termination, and detailed store/platform negotiations.
 - [x] Campaign lift forecasts against an organic baseline, incremental sales attribution, realized marketing ROI, and cost per incremental unit.\n- [ ] Marketing optimization actions, budget reallocation, and multi-campaign experiments.
 - [ ] Updates, patches, DLC, sequel, and franchise lifecycle.
@@ -162,7 +163,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ## Current implementation milestone
 
-**0.10 target — Publisher contract negotiation**
+**0.11 target — Publisher contract lifecycle**
 
 1. Select a store compatible with the game's target platform.
 2. Compare store visibility, platform fee percentage, and listing fee.
@@ -171,7 +172,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 5. Keep store fees, publisher royalty accrual, advance recoupment, and publisher cash payout separately reportable.
 6. Validate compatibility and revenue reconciliation with automated tests.
 
-The next Game Studio milestone is publisher contract renewal/termination and post-launch content: patches, updates, DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
+The publisher contract lifecycle is implemented in 0.11. The next Game Studio milestone is post-launch content: patches, updates, DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
 
 ## Release and review gates
 
