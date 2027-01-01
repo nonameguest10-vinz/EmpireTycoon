@@ -87,6 +87,21 @@ func _init() -> void:
 			checks_passed = false
 		if int(forecast.get("estimated_net_revenue", 0)) <= 0:
 			checks_passed = false
+		if int(forecast.get("estimated_publisher_share", 0)) != (
+			int(forecast.get("estimated_advance_recouped", 0)) +
+			int(forecast.get("estimated_publisher_cash_paid", 0))
+		):
+			checks_passed = false
+		if int(forecast.get("estimated_net_revenue", 0)) != (
+			int(forecast.get("estimated_gross_revenue", 0)) -
+			int(forecast.get("estimated_publisher_cash_paid", 0))
+		):
+			checks_passed = false
+		if int(forecast.get("estimated_publisher_advance_remaining", -1)) != (
+			int(forecast.get("publisher_advance", 0)) -
+			int(forecast.get("estimated_advance_recouped", 0))
+		):
+			checks_passed = false
 
 	var cheaper_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 49000, "campaign_id": "community_push", "publisher_id": "indie_publisher"
