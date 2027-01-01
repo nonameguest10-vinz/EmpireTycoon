@@ -95,6 +95,7 @@ func _init() -> void:
 			checks_passed = false
 		if int(forecast.get("estimated_net_revenue", 0)) != (
 			int(forecast.get("estimated_gross_revenue", 0)) -
+			int(forecast.get("estimated_platform_fee", 0)) -
 			int(forecast.get("estimated_publisher_cash_paid", 0))
 		):
 			checks_passed = false
