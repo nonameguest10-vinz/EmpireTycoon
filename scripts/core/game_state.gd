@@ -7,6 +7,7 @@ const Save = preload("res://scripts/save/save_manager.gd")
 
 const PROPERTY_DATA_PATH := "res://data/properties/nova_city_properties.json"
 const BUSINESS_DATA_PATH := "res://data/businesses/restaurant_basic.json"
+const EMPLOYEE_DATA_PATH := "res://data/employees/starter_candidates.json"
 const STARTING_CASH := 25000000
 const RESTAURANT_STARTUP_COST := 4500000
 
@@ -17,6 +18,9 @@ var cash: int = STARTING_CASH
 
 var property_catalog: Array = []
 var restaurant_definition: Dictionary = {}
+var employee_catalog: Array = []
+var available_candidate_ids: Array = []
+var hired_employees: Array = []
 var rented_property_id: String = ""
 
 var business_active: bool = false
@@ -35,6 +39,7 @@ var business_reputation: float = 5.0
 var last_daily_revenue: int = 0
 var last_daily_costs: int = 0
 var last_daily_rent: int = 0
+var last_daily_salary_cost: int = 0
 var last_daily_profit: int = 0
 
 
@@ -57,6 +62,15 @@ func _load_catalogs() -> void:
 		var business_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(BUSINESS_DATA_PATH))
 		if business_data is Dictionary:
 			restaurant_definition = business_data
+
+	employee_catalog.clear()
+	available_candidate_ids.clear()
+	if FileAccess.file_exists(EMPLOYEE_DATA_PATH):
+		var employee_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(EMPLOYEE_DATA_PATH))
+		if employee_data is Array:
+			employee_catalog = employee_data
+			for candidate in employee_catalog:
+				available_candidate_ids.append(str(candidate.get("id", "")))
 
 
 func get_property(property_id: String) -> Dictionary:
@@ -119,6 +133,69 @@ func start_restaurant(name: String = "") -> bool:
 	return true
 
 
+func get_employee_capacity() -> int:
+	return maxi(0, int(restaurant_definition.get("employee_capacity", 5)))
+
+
+func _get_employee_candidate(candidate_id: String) -> Dictionary:
+	for candidate in employee_catalog:
+		if str(candidate.get("id", "")) == candidate_id:
+			return candidate.duplicate(true)
+	return {}
+
+
+func get_available_candidates() -> Array:
+	var candidates: Array = []
+	for candidate_id in available_candidate_ids:
+		var candidate := _get_employee_candidate(str(candidate_id))
+		if not candidate.is_empty():
+			candidates.append(candidate)
+	return candidates
+
+
+func can_hire_employee(candidate_id: String) -> bool:
+	if not business_active:
+		return false
+	if hired_employees.size() >= get_employee_capacity():
+		return false
+	if not available_candidate_ids.has(candidate_id):
+		return false
+
+	var candidate := _get_employee_candidate(candidate_id)
+	if candidate.is_empty():
+		return false
+	return cash >= int(candidate.get("hiring_fee", 0))
+
+
+func hire_employee(candidate_id: String) -> bool:
+	if not can_hire_employee(candidate_id):
+		return false
+
+	var candidate := _get_employee_candidate(candidate_id)
+	var hiring_fee := int(candidate.get("hiring_fee", 0))
+	cash -= hiring_fee
+	candidate["hired_day"] = current_day
+	hired_employees.append(candidate)
+	available_candidate_ids.erase(candidate_id)
+	_save_game()
+	state_changed.emit()
+	return true
+
+
+func get_daily_salary_cost() -> int:
+	var total := 0
+	for employee in hired_employees:
+		total += maxi(0, int(employee.get("salary_per_day", 0)))
+	return total
+
+
+func get_staff_productivity_multiplier() -> float:
+	var productivity_total := 0.0
+	for employee in hired_employees:
+		productivity_total += maxf(0.0, float(employee.get("productivity", 1.0)))
+	return 1.0 + minf(0.25, productivity_total * 0.035)
+
+
 func advance_day() -> void:
 	if not business_active:
 		return
@@ -126,13 +203,16 @@ func advance_day() -> void:
 	current_day += 1
 	var property_data := get_rented_property()
 	last_daily_rent = int(property_data.get("daily_rent", 0))
+	last_daily_salary_cost = get_daily_salary_cost()
 	var result: Dictionary = Economy.calculate_day(
 		business_type,
 		current_day,
 		business_location_demand,
 		business_base_daily_revenue,
 		business_base_daily_costs,
-		last_daily_rent
+		last_daily_rent,
+		last_daily_salary_cost,
+		get_staff_productivity_multiplier()
 	)
 
 	last_daily_revenue = int(result.get("revenue", 0))
@@ -154,7 +234,7 @@ func advance_day() -> void:
 
 func _save_game() -> void:
 	var save_data := {
-		"save_version": 2,
+		"save_version": 3,
 		"player_name": player_name,
 		"player_gender": player_gender,
 		"current_day": current_day,
@@ -173,7 +253,10 @@ func _save_game() -> void:
 		"last_daily_revenue": last_daily_revenue,
 		"last_daily_costs": last_daily_costs,
 		"last_daily_rent": last_daily_rent,
-		"last_daily_profit": last_daily_profit
+		"last_daily_salary_cost": last_daily_salary_cost,
+		"last_daily_profit": last_daily_profit,
+		"hired_employees": hired_employees,
+		"available_candidate_ids": available_candidate_ids
 	}
 	if not Save.save_data(save_data):
 		push_warning("Game progress could not be saved.")
@@ -211,4 +294,13 @@ func _load_game() -> void:
 	last_daily_revenue = int(data.get("last_daily_revenue", last_daily_revenue))
 	last_daily_costs = int(data.get("last_daily_costs", last_daily_costs))
 	last_daily_rent = int(data.get("last_daily_rent", last_daily_rent))
+	last_daily_salary_cost = int(data.get("last_daily_salary_cost", 0))
 	last_daily_profit = int(data.get("last_daily_profit", last_daily_profit))
+
+	var loaded_hired_employees: Variant = data.get("hired_employees", [])
+	if loaded_hired_employees is Array:
+		hired_employees = loaded_hired_employees
+
+	var loaded_candidate_ids: Variant = data.get("available_candidate_ids", null)
+	if loaded_candidate_ids is Array:
+		available_candidate_ids = loaded_candidate_ids
