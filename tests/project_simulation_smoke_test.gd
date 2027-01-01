@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ProjectSimulation = preload("res://scripts/core/project_simulation.gd")
+const GameDevelopmentSimulation = preload("res://scripts/core/game_development_simulation.gd")
 const TEMPLATES_PATH := "res://data/projects/industry_project_templates.json"
 
 
@@ -13,6 +14,7 @@ func _init() -> void:
 	var employees: Array = [
 		{
 			"id": "test_specialist",
+			"role_id": "qa_tester",
 			"productivity": 1.15,
 			"experience_years": 3
 		}
@@ -36,17 +38,38 @@ func _init() -> void:
 			if project.is_empty():
 				checks_passed = false
 				continue
+			if industry_id == "game_dev":
+				var options := GameDevelopmentSimulation.get_design_options()
+				project = GameDevelopmentSimulation.apply_game_concept(project, {
+					"genre": "adventure",
+					"theme": "fantasy",
+					"platform": "pc",
+					"audience": "core",
+					"scope": "standard"
+				}, options)
+				if project.is_empty():
+					checks_passed = false
+					continue
 
 			var daily_cost_total := 0
 			var completion_revenue := 0
 			for simulated_day in range(1, 40):
+				if industry_id == "game_dev" and str(project.get("stage", "")) == "ready_to_launch":
+					break
 				var result: Dictionary = ProjectSimulation.advance_project(project, employees, simulated_day + 1)
 				project = result.get("project", project)
 				daily_cost_total += int(result.get("daily_cost", 0))
 				completion_revenue = int(result.get("revenue", completion_revenue))
-				if str(project.get("status", "")) == "completed":
+				if industry_id != "game_dev" and str(project.get("status", "")) == "completed":
 					break
 
+			if industry_id == "game_dev":
+				if str(project.get("stage", "")) != "ready_to_launch":
+					checks_passed = false
+				else:
+					var launch_result := GameDevelopmentSimulation.launch_game_project(project, 10.0, 20)
+					project = launch_result.get("project", project)
+					completion_revenue = int(launch_result.get("revenue", 0))
 			if str(project.get("status", "")) != "completed":
 				checks_passed = false
 			if float(project.get("progress", 0.0)) < 100.0:
