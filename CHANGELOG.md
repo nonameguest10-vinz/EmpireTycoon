@@ -2,6 +2,20 @@
 
 All notable project changes are documented here.
 
+## [0.3.0] - 2027-01-01
+
+### Added
+- Starter employee candidate catalog with four distinct roles and stat profiles.
+- Employee hiring flow with one-time hiring fee and business capacity limit.
+- Daily salary/payroll costs for hired employees.
+- Capped staff productivity multiplier that increases restaurant revenue.
+- Employees management screen with roster and available candidates.
+- Employee roster and remaining candidates persisted in save version 3.
+
+### Changed
+- Business dashboard now shows team size and daily payroll/productivity information.
+- GitHub Actions validation now installs Godot directly on the runner instead of using a missing container image.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added
