@@ -25,7 +25,7 @@ The architecture must support multiple industries without embedding industry rul
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
 - `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
 - `ProjectSimulation`: shared project creation, matching-role team assignment input, progress, daily operating cost, quality, completion, and outcome for starter projects.
-- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, review estimate, price elasticity, campaign/publisher terms, and daily sales allocation.
+- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, price elasticity, review generation/sentiment, review-driven sales weighting, publisher advance/royalty recoupment, and daily sales allocation.
 - `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, acquisition, and expansion opportunities.
 - `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
 - `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
@@ -53,12 +53,12 @@ The first data-only implementation slice defines:
 - `data/projects/industry_project_templates.json`: one starter project template per starting industry.
 - `data/employees/technology_candidates.json`: role-tagged candidate pools for the five starting industries, including dedicated Game Studio QA, production, marketing, and sound roles.
 - `data/game_development/game_design_options.json`: genre, theme, platform, audience, and scope options for the Game Studio concept screen.
-- `data/game_development/market_options.json`: pricing bounds/elasticity, sales-window settings, marketing campaigns, publisher visibility, and revenue-share terms.
+- `data/game_development/market_options.json`: pricing bounds/elasticity, sales-window settings, marketing campaigns, review sentiment thresholds/text samples, publisher visibility, fixed contract terms, and recoupable advance amounts.
 - `IndustryCatalog`: loads and validates starting industry definitions.
 - `CompanyModel`: creates and validates a generic startup company record with explicit ownership and management appointment data.
 - `ProjectSimulation`: calculates project progress, daily operating costs, team-driven speed/quality, and completion revenue.
 
-The catalogs are loaded by the live `GameState`. The New Game UI creates a generic startup from the selected industry and compatible office, and employee candidates are filtered by the selected industry's role pool. The project template catalog is also loaded at runtime. The shared `ProjectSimulation` creates a project record, assigns hired specialists whose role IDs match the template, advances progress from productivity/experience, applies daily project cost, calculates quality, and pays completion revenue for the four non-game starter loops. Game Development is delegated to `GameDevelopmentSimulation`, which adds concept/scope data, a dedicated development stage, QA and bug fixing, launch forecasts, pricing elasticity, review estimates, marketing costs, publisher revenue shares, and a 30-day decaying sales curve. Sales are advanced through the shared project command path; `GameState` aggregates studio net sales, office rent, payroll, and project expenses into daily cash/profit. The project UI exposes launch decisions and daily/final market results. Full multi-company runtime state and detailed business-sector modules remain future work.
+The catalogs are loaded by the live `GameState`. The New Game UI creates a generic startup from the selected industry and compatible office, and employee candidates are filtered by the selected industry's role pool. The project template catalog is also loaded at runtime. The shared `ProjectSimulation` creates a project record, assigns hired specialists whose role IDs match the template, advances progress from productivity/experience, applies daily project cost, calculates quality, and pays completion revenue for the four non-game starter loops. Game Development is delegated to `GameDevelopmentSimulation`, which adds concept/scope data, a dedicated development stage, QA and bug fixing, launch forecasts, pricing elasticity, live positive/neutral/negative player reviews, review-driven sales weighting and reputation deltas, marketing costs, and publisher contract terms. Publisher advances are credited to company cash at launch; the publisher's accrued royalty share first recoups the advance, and only the remaining royalty amount is paid out in cash. The simulation persists accrued royalties, recouped advance, unrecouped balance, and cash payouts separately. Sales are advanced through the shared project command path; `GameState` aggregates studio net sales, office rent, payroll, and project expenses into daily cash/profit. The project UI exposes launch decisions, recent review samples, contract balances, and daily/final market results. Full reviewer profiles, negotiable contracts, and detailed business-sector modules remain future work.
 
 ## Data model direction
 
@@ -101,7 +101,7 @@ Shared finance categories include:
 - Equipment and capital expenditure.
 - Research/development and project expenses.
 - Production, hosting, compute, component, inventory, or support costs.
-- Marketing, taxes, financing, and maintenance.
+- Marketing, taxes, financing (including publisher advances), and maintenance.
 
 Industry modules provide industry-specific inputs; shared finance code handles ledger posting and totals. Avoid restaurant-only assumptions such as food inventory or customer table throughput in generic finance code.
 
@@ -134,7 +134,7 @@ Migration policy:
 - Employee eligibility/capacity tests for industry-specific roles.
 - Project lifecycle tests across all five starter templates: create, assign, advance, charge costs, calculate quality, and complete with revenue.
 - Industry module tests proving distinct outputs and mechanics.
-- Game Studio market tests for price elasticity, launch campaign cost, publisher revenue share, daily sales decay, and exact final unit/revenue aggregation.
+- Game Studio market tests for price elasticity, campaign cost, live review sentiment, rating-driven sales, publisher contract terms, advance recoupment, royalty cash payouts, daily sales decay, and exact forecast/revenue aggregation.
 - Save/load round-trip tests for selected industry, employees, projects, company, and finance.
 - Migration/recovery tests for version 3 saves and corrupt primary files.
 - Headless Godot import/startup in CI.
@@ -155,7 +155,7 @@ Migration policy:
 
 ## Current implementation status
 
-The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation added startup creation, five industry choices, startup offices, generic company state, candidate hiring, starter project templates, shared project lifecycle, and save schema version 4. The 0.5.0 implementation added Game Studio concept/scope selection, development, QA/bug fixing, and launch. The 0.6.0 implementation adds launch pricing, player review estimates, marketing/publisher choices, and a 30-day sales simulation. The original restaurant path remains available only for legacy saves. Full live GameState save/load round-trip and legacy-save recovery tests remain outstanding.
+The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation added startup creation, five industry choices, startup offices, generic company state, candidate hiring, starter project templates, shared project lifecycle, and save schema version 4. The 0.5.0 implementation added Game Studio concept/scope selection, development, QA/bug fixing, and launch. The 0.6.0 implementation adds launch pricing, review estimates, marketing/publisher choices, and a 30-day sales simulation. The 0.7.0 implementation adds live review sentiment, rating-driven demand/reputation, fixed publisher contract terms, recoupable advances, and separate royalty accrual versus cash payout accounting. The original restaurant path remains available only for legacy saves. Full live GameState save/load round-trip and legacy-save recovery tests remain outstanding.
 
 ## Cross-industry portfolio and family-business architecture
 
