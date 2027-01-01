@@ -15,7 +15,14 @@
     "base_daily_progress": 13,
     "base_quality": 58,
     "base_completion_revenue": 7800000,
-    "revenue_model": "game_sales"
+    "revenue_model": "game_sales",
+    "support_roles": [
+      "2d_artist",
+      "sound_designer",
+      "qa_tester",
+      "producer",
+      "marketing"
+    ]
   },
   {
     "id": "client_application",
