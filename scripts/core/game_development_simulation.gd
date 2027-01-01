@@ -70,8 +70,14 @@ static func apply_game_concept(project: Dictionary, concept: Dictionary, options
 
 
 static func advance_game_project(project: Dictionary, employees: Array, day_number: int, market_options: Dictionary = {}) -> Dictionary:
-	if str(project.get("stage", "")) == "launched":
-		return advance_sales_day(project, market_options)
+	var stage := str(project.get("stage", ""))
+	if stage == "launched":
+		var sales_result := advance_sales_day(project, market_options)
+		var contract_result := advance_publisher_contract_day(sales_result.get("project", project), day_number)
+		sales_result["project"] = contract_result.get("project", sales_result.get("project", project))
+		return sales_result
+	if stage == "sales_ended":
+		return advance_publisher_contract_day(project, day_number)
 	var updated := project.duplicate(true)
 	if str(updated.get("status", "")) != "in_progress":
 		return {"project": updated, "daily_cost": 0, "revenue": 0}
@@ -311,6 +317,23 @@ static func launch_game_project(
 	updated["publisher_advance_remaining"] = int(forecast.get("publisher_advance", 0)) if bool(forecast.get("publisher_advance_recoupable", false)) else 0
 	updated["publisher_advance_recoupable"] = bool(forecast.get("publisher_advance_recoupable", false))
 	updated["publisher_contract_term_days"] = int(forecast.get("publisher_contract_term_days", 0))
+	updated["publisher_contract_days_remaining"] = int(forecast.get("publisher_contract_term_days", 0))
+	updated["publisher_contract_days_elapsed"] = 0
+	updated["publisher_contract_total_days_elapsed"] = 0
+	updated["publisher_contract_status"] = (
+		"active"
+		if int(forecast.get("publisher_contract_term_days", 0)) > 0 and str(forecast.get("publisher_id", "")) != "self_publish"
+		else "none"
+	)
+	updated["publisher_contract_renewal_count"] = 0
+	updated["publisher_contract_history"] = [{
+		"event": "signed",
+		"day": day_number,
+		"terms_id": str(forecast.get("contract_terms_id", "standard")),
+		"term_days": int(forecast.get("publisher_contract_term_days", 0)),
+		"revenue_share": float(forecast.get("publisher_share", 0.0))
+	}]
+	updated["publisher_advance_buyout_paid"] = 0
 	updated["review_score"] = float(forecast["review_score"])
 	updated["estimated_review_count"] = int(forecast["estimated_review_count"])
 	updated["review_count"] = 0
@@ -347,6 +370,95 @@ static func launch_game_project(
 	}
 
 
+static func advance_publisher_contract_day(project: Dictionary, day_number: int = 0) -> Dictionary:
+	var updated := project.duplicate(true)
+	var contract_status := str(updated.get("publisher_contract_status", ""))
+	if contract_status.is_empty():
+		contract_status = (
+			"active"
+			if int(updated.get("publisher_contract_term_days", 0)) > 0 and str(updated.get("publisher_id", "")) != "self_publish"
+			else "none"
+		)
+		updated["publisher_contract_status"] = contract_status
+	if contract_status != "active":
+		return {"project": updated, "contract_expired": false, "days_remaining": int(updated.get("publisher_contract_days_remaining", 0))}
+	var remaining := maxi(0, int(updated.get("publisher_contract_days_remaining", updated.get("publisher_contract_term_days", 0))))
+	if remaining > 0:
+		remaining -= 1
+		updated["publisher_contract_days_elapsed"] = int(updated.get("publisher_contract_days_elapsed", 0)) + 1
+		updated["publisher_contract_total_days_elapsed"] = int(updated.get("publisher_contract_total_days_elapsed", 0)) + 1
+	updated["publisher_contract_days_remaining"] = remaining
+	var expired := remaining <= 0
+	if expired:
+		updated["publisher_contract_status"] = "expired"
+		updated["publisher_contract_expired_day"] = day_number
+	return {"project": updated, "contract_expired": expired, "days_remaining": remaining}
+
+
+static func renew_publisher_contract(
+	project: Dictionary,
+	contract_terms_id: String,
+	market_options: Dictionary,
+	day_number: int
+) -> Dictionary:
+	if str(project.get("publisher_contract_status", "")) != "expired":
+		return {}
+	var publisher_id := str(project.get("publisher_id", ""))
+	if publisher_id.is_empty() or publisher_id == "self_publish":
+		return {}
+	var publisher := _find_option(market_options.get("publishers", []), publisher_id)
+	var terms := _find_option(market_options.get("publisher_contract_terms", []), contract_terms_id)
+	if publisher.is_empty() or terms.is_empty():
+		return {}
+	var renewal_days := maxi(1, int(round(float(publisher.get("contract_term_days", 0)) * float(terms.get("term_multiplier", 1.0))))
+	var renewed_share := clampf(float(publisher.get("revenue_share", 0.0)) * float(terms.get("share_multiplier", 1.0)), 0.0, 0.80)
+	var renewed_visibility := maxf(0.1, float(publisher.get("visibility_multiplier", 1.0)) * float(terms.get("visibility_multiplier", 1.0)))
+	var updated := project.duplicate(true)
+	var history: Array = updated.get("publisher_contract_history", []).duplicate(true)
+	history.append({
+		"event": "renewed",
+		"day": day_number,
+		"terms_id": contract_terms_id,
+		"term_days": renewal_days,
+		"revenue_share": renewed_share
+	})
+	updated["publisher_contract_status"] = "active"
+	updated["publisher_contract_term_days"] = renewal_days
+	updated["publisher_contract_days_remaining"] = renewal_days
+	updated["publisher_contract_days_elapsed"] = 0
+	updated["publisher_contract_terms_id"] = contract_terms_id
+	updated["publisher_contract_terms_name"] = str(terms.get("name", "Renewal Terms"))
+	updated["publisher_revenue_share"] = renewed_share
+	updated["publisher_visibility_multiplier"] = renewed_visibility
+	updated["publisher_contract_renewal_count"] = int(updated.get("publisher_contract_renewal_count", 0)) + 1
+	updated["publisher_contract_last_renewed_day"] = day_number
+	updated["publisher_contract_history"] = history
+	return {"project": updated, "renewal_term_days": renewal_days, "revenue_share": renewed_share}
+
+
+static func terminate_publisher_contract(project: Dictionary, day_number: int) -> Dictionary:
+	var contract_status := str(project.get("publisher_contract_status", ""))
+	if contract_status.is_empty():
+		contract_status = (
+			"active"
+			if int(project.get("publisher_contract_term_days", 0)) > 0 and str(project.get("publisher_id", "")) != "self_publish"
+			else "none"
+		)
+	if contract_status not in ["active", "expired"]:
+		return {}
+	var settlement_fee := maxi(0, int(project.get("publisher_advance_remaining", 0)))
+	var updated := project.duplicate(true)
+	var history: Array = updated.get("publisher_contract_history", []).duplicate(true)
+	history.append({"event": "terminated", "day": day_number, "settlement_fee": settlement_fee, "advance_buyout_paid": settlement_fee})
+	updated["publisher_contract_status"] = "terminated"
+	updated["publisher_contract_days_remaining"] = 0
+	updated["publisher_contract_terminated_day"] = day_number
+	updated["publisher_advance_buyout_paid"] = int(updated.get("publisher_advance_buyout_paid", 0)) + settlement_fee
+	updated["publisher_advance_remaining"] = 0
+	updated["publisher_contract_history"] = history
+	return {"project": updated, "termination_fee": settlement_fee}
+
+
 static func advance_sales_day(project: Dictionary, market_options: Dictionary = {}) -> Dictionary:
 	var updated := project.duplicate(true)
 	if str(updated.get("stage", "")) != "launched":
@@ -381,7 +493,14 @@ static func advance_sales_day(project: Dictionary, market_options: Dictionary = 
 	var platform_fee_rate := clampf(float(updated.get("platform_fee_rate", 0.0)), 0.0, 0.50)
 	var platform_fee := int(round(float(gross_revenue) * platform_fee_rate))
 	var store_net_revenue := gross_revenue - platform_fee
-	var share_rate := clampf(float(updated.get("publisher_revenue_share", 0.0)), 0.0, 0.80)
+	var contract_status := str(updated.get("publisher_contract_status", ""))
+	if contract_status.is_empty():
+		contract_status = (
+			"active"
+			if int(updated.get("publisher_contract_term_days", 0)) > 0 and str(updated.get("publisher_id", "")) != "self_publish"
+			else "none"
+		)
+	var share_rate := clampf(float(updated.get("publisher_revenue_share", 0.0)), 0.0, 0.80) if contract_status == "active" else 0.0
 	var publisher_share_due := int(round(float(store_net_revenue) * share_rate))
 	var advance_remaining := maxi(0, int(updated.get("publisher_advance_remaining", 0)))
 	var advance_recouped := mini(advance_remaining, publisher_share_due) if bool(updated.get("publisher_advance_recoupable", false)) else 0
