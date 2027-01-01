@@ -5,6 +5,7 @@ const CompanyModel = preload("res://scripts/core/company_model.gd")
 
 const SECTORS_PATH := "res://data/business_sectors/business_sectors.json"
 const OFFICES_PATH := "res://data/properties/startup_offices.json"
+const CANDIDATES_PATH := "res://data/employees/technology_candidates.json"
 
 
 func _init() -> void:
@@ -12,6 +13,7 @@ func _init() -> void:
 	var industry_errors := IndustryCatalog.validate_catalog(industries)
 	var sectors: Variant = _load_json(SECTORS_PATH)
 	var offices: Variant = _load_json(OFFICES_PATH)
+	var candidates: Variant = _load_json(CANDIDATES_PATH)
 	var checks_passed := industry_errors.is_empty()
 
 	if industries.size() != 5:
@@ -20,23 +22,38 @@ func _init() -> void:
 		checks_passed = false
 	if not (offices is Array) or offices.size() < 3:
 		checks_passed = false
-
-	var game_dev := IndustryCatalog.get_industry(industries, "game_dev")
-	if game_dev.is_empty():
+	if not (candidates is Array) or candidates.size() < 10:
 		checks_passed = false
-	else:
+
+	for industry in industries:
+		var industry_id := str(industry.get("id", ""))
+		var compatible_office_found := false
+		for office in offices if offices is Array else []:
+			if str(office.get("office_type", "")) == str(industry.get("office_type", "")):
+				compatible_office_found = true
+		if not compatible_office_found:
+			checks_passed = false
+
+		var matching_candidate_found := false
+		for candidate in candidates if candidates is Array else []:
+			if str(candidate.get("industry_id", "")) == industry_id:
+				if (industry.get("available_roles", []) as Array).has(str(candidate.get("role_id", ""))):
+					matching_candidate_found = true
+		if not matching_candidate_found:
+			checks_passed = false
+
 		var startup := CompanyModel.create_startup(
-			"company_test_001",
-			"Test Game Studio",
-			game_dev,
+			"company_test_%s" % industry_id,
+			"Test %s" % str(industry.get("name", "Startup")),
+			industry,
 			"character_founder",
 			3
 		)
 		if CompanyModel.validate_company(startup).size() > 0:
 			checks_passed = false
-		if str(startup.get("industry_id", "")) != "game_dev":
+		if str(startup.get("industry_id", "")) != industry_id:
 			checks_passed = false
-		if int(startup.get("cash", 0)) != int(game_dev.get("starting_cash", -1)):
+		if int(startup.get("cash", 0)) != int(industry.get("starting_cash", -1)):
 			checks_passed = false
 
 	if not checks_passed:
@@ -46,7 +63,7 @@ func _init() -> void:
 		quit(1)
 		return
 
-	print("Empire Tycoon startup foundation tests passed: industries, business sectors, offices, and company model.")
+	print("Empire Tycoon startup foundation tests passed: five industries, offices, candidates, sectors, and company ownership.")
 	quit(0)
 
 
