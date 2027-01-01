@@ -1,0 +1,125 @@
+[
+  {
+    "id": "technology",
+    "name": "Technology",
+    "status": "starting_industry",
+    "examples": [
+      "Game studio",
+      "Software house",
+      "AI company",
+      "SaaS",
+      "Hardware & IoT"
+    ],
+    "module_family": "technology"
+  },
+  {
+    "id": "education",
+    "name": "Education",
+    "status": "planned_expansion",
+    "examples": [
+      "School",
+      "University",
+      "Vocational college",
+      "Training center"
+    ],
+    "module_family": "education"
+  },
+  {
+    "id": "healthcare",
+    "name": "Healthcare",
+    "status": "planned_expansion",
+    "examples": [
+      "Clinic",
+      "Hospital",
+      "Laboratory",
+      "Pharmacy network"
+    ],
+    "module_family": "healthcare"
+  },
+  {
+    "id": "hospitality_lifestyle",
+    "name": "Hospitality & Lifestyle",
+    "status": "planned_expansion",
+    "examples": [
+      "Restaurant",
+      "Cafe",
+      "Bakery",
+      "Hotel",
+      "Resort",
+      "Gym",
+      "Salon"
+    ],
+    "module_family": "hospitality"
+  },
+  {
+    "id": "retail_commerce",
+    "name": "Retail & Commerce",
+    "status": "planned_expansion",
+    "examples": [
+      "Supermarket",
+      "Fashion store",
+      "Electronics store",
+      "E-commerce"
+    ],
+    "module_family": "retail"
+  },
+  {
+    "id": "property_infrastructure",
+    "name": "Property & Infrastructure",
+    "status": "planned_expansion",
+    "examples": [
+      "Property developer",
+      "Rental portfolio",
+      "Mall",
+      "Construction company"
+    ],
+    "module_family": "property"
+  },
+  {
+    "id": "transport_logistics",
+    "name": "Transport & Logistics",
+    "status": "planned_expansion",
+    "examples": [
+      "Courier",
+      "Warehouse",
+      "Taxi fleet",
+      "Airline",
+      "Logistics company"
+    ],
+    "module_family": "transport"
+  },
+  {
+    "id": "industrial_energy",
+    "name": "Industrial & Energy",
+    "status": "planned_expansion",
+    "examples": [
+      "Manufacturing",
+      "Industrial technology",
+      "Energy services"
+    ],
+    "module_family": "industrial"
+  },
+  {
+    "id": "professional_services",
+    "name": "Professional Services",
+    "status": "planned_expansion",
+    "examples": [
+      "Advertising agency",
+      "Consulting firm",
+      "Architecture studio",
+      "Legal services"
+    ],
+    "module_family": "professional"
+  },
+  {
+    "id": "finance_investment",
+    "name": "Finance & Investment",
+    "status": "planned_expansion",
+    "examples": [
+      "Investment company",
+      "Venture capital",
+      "Asset management"
+    ],
+    "module_family": "finance"
+  }
+]
