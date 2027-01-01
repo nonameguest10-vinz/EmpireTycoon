@@ -34,3 +34,6 @@ jobs:
 
       - name: Run economy and data smoke tests
         run: godot --headless --path . --script tests/economy_smoke_test.gd
+
+      - name: Run startup foundation smoke tests
+        run: godot --headless --path . --script tests/startup_foundation_smoke_test.gd
