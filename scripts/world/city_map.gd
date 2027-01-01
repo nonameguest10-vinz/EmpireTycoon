@@ -8,19 +8,28 @@ const ROAD_LINE := Color("#f5f1df")
 const TEXT_COLOR := Color("#43534d")
 const PLAYER_COLOR := Color("#315c54")
 
-const PROPERTY_VISUALS := [
+const LEGACY_PROPERTY_VISUALS := [
 	{"id": "cedar_shop", "label": "CEDAR SHOP", "x": 0.20, "y": 0.29, "color": Color("#d5b99b")},
 	{"id": "midtown_corner", "label": "MIDTOWN", "x": 0.54, "y": 0.24, "color": Color("#b8c7d8")},
 	{"id": "riverside_foodlot", "label": "RIVERSIDE", "x": 0.79, "y": 0.69, "color": Color("#c8b7d8")}
 ]
 
+const STARTUP_OFFICE_VISUALS := [
+	{"id": "nova_coworking", "label": "NOVA HUB", "x": 0.20, "y": 0.29, "color": Color("#b8c7d8")},
+	{"id": "midtown_office_suite", "label": "MIDTOWN", "x": 0.54, "y": 0.24, "color": Color("#d5b99b")},
+	{"id": "tech_park_loft", "label": "TECH PARK", "x": 0.79, "y": 0.69, "color": Color("#c8b7d8")}
+]
+
 var selected_property_id := ""
+var startup_mode := false
+var property_visuals: Array = []
 var player_position := Vector2.ZERO
 var target_position := Vector2.ZERO
 var movement_speed := 245.0
 
 
 func _ready() -> void:
+	property_visuals = STARTUP_OFFICE_VISUALS if startup_mode else LEGACY_PROPERTY_VISUALS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_process(true)
 	resized.connect(_on_resized)
@@ -41,6 +50,12 @@ func _reset_player_position() -> void:
 
 func set_selected_property(property_id: String) -> void:
 	selected_property_id = property_id
+	queue_redraw()
+
+
+func set_startup_mode(enabled: bool) -> void:
+	startup_mode = enabled
+	property_visuals = STARTUP_OFFICE_VISUALS if startup_mode else LEGACY_PROPERTY_VISUALS
 	queue_redraw()
 
 
@@ -65,7 +80,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _handle_tap(point: Vector2) -> void:
-	for visual in PROPERTY_VISUALS:
+	for visual in property_visuals:
 		var property_rect := _property_rect(visual)
 		if property_rect.has_point(point):
 			selected_property_id = str(visual["id"])
@@ -133,7 +148,7 @@ func _draw() -> void:
 		draw_circle(point, 11.0, Color("#8eb29a"))
 		draw_circle(point + Vector2(-3, -3), 4.0, Color("#b4cbb5"))
 
-	for visual in PROPERTY_VISUALS:
+	for visual in property_visuals:
 		_draw_property(visual, font)
 
 	# Player destination marker and avatar.
