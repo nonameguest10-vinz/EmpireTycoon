@@ -33,6 +33,12 @@ var project_name_input: LineEdit
 var project_template_description_label: Label
 var project_feedback_label: Label
 var game_design_controls: Dictionary = {}
+var game_launch_price_input: SpinBox
+var game_launch_campaign_option: OptionButton
+var game_launch_publisher_option: OptionButton
+var game_launch_forecast_label: Label
+var game_launch_project_id: String = ""
+var game_launch_button: Button
 
 var city_map: Control
 var property_title_label: Label
@@ -447,19 +453,54 @@ func _show_startup_projects() -> void:
 				qa_button.pressed.connect(_on_advance_project_day_pressed)
 				project_box.add_child(qa_button)
 			elif stage == "ready_to_launch":
-				project_box.add_child(_make_label(
-					"QA passed. The game is ready for release. Estimated launch revenue: %s" % _format_currency(
-						int(round(float(project.get("base_completion_revenue", 0)) * clampf(float(project.get("quality_score", 50.0)) / 70.0, 0.60, 1.50) * clampf(0.90 + GameState.business_reputation / 250.0, 0.90, 1.30))
-					), 12, COLOR_ACCENT, true
-				))
-				var launch_button := _make_button("Launch Game", true)
-				launch_button.pressed.connect(_on_launch_game_pressed.bind(str(project.get("project_id", ""))))
-				project_box.add_child(launch_button)
+				_add_game_launch_controls(project, project_box)
 			elif stage == "launched":
+				var sales_days_total := int(project.get("sales_days_elapsed", 0)) + int(project.get("sales_days_remaining", 0))
 				project_box.add_child(_make_label(
-					"LAUNCH RESULTS\nLaunch revenue: %s · Development & QA cost: %s\nThe game is now part of your studio portfolio." % [
-						_format_currency(int(project.get("launch_revenue", 0))),
-						_format_currency(int(project.get("total_operating_costs", 0)))
+					"PLAYER REVIEWS\nRating: %.1f/10 · Estimated review count: %d\nPrice: %s · Campaign: %s · Publisher: %s (%d%% share)" % [
+						float(project.get("review_score", 0.0)),
+						int(project.get("review_count", 0)),
+						_format_currency(int(project.get("launch_price", 0))),
+						str(project.get("marketing_campaign_name", "Organic")),
+						str(project.get("publisher_name", "Self-publish")),
+						int(round(float(project.get("publisher_revenue_share", 0.0)) * 100.0))
+					], 12, COLOR_ACCENT, true
+				))
+				var sales_progress := ProgressBar.new()
+				sales_progress.min_value = 0.0
+				sales_progress.max_value = 100.0
+				sales_progress.value = 100.0 * float(project.get("sales_days_elapsed", 0)) / float(maxi(1, sales_days_total))
+				sales_progress.custom_minimum_size.y = 18
+				project_box.add_child(sales_progress)
+				project_box.add_child(_make_label(
+					"Sales day %d/%d · Units sold %s/%s\nGross sales: %s · Publisher share: %s\nStudio net revenue: %s\nLast sales day: %d units · %s" % [
+						int(project.get("sales_days_elapsed", 0)),
+						sales_days_total,
+						_format_integer(int(project.get("sales_units_sold", 0))),
+						_format_integer(int(project.get("sales_target_units", 0))),
+						_format_currency(int(project.get("sales_gross_revenue", 0))),
+						_format_currency(int(project.get("sales_publisher_share_paid", 0))),
+						_format_currency(int(project.get("sales_net_revenue", 0))),
+						int(project.get("last_daily_units_sold", 0)),
+					_format_currency(int(project.get("last_daily_net_revenue", 0)))
+					], 12, COLOR_MUTED, false
+				))
+				if int(project.get("sales_days_remaining", 0)) > 0:
+					var sales_button := _make_button("Advance Sales Day", true)
+					sales_button.pressed.connect(_on_advance_project_day_pressed)
+					project_box.add_child(sales_button)
+				else:
+					project_box.add_child(_make_label("Sales period completed.", 12, COLOR_ACCENT, true))
+			elif stage == "sales_ended":
+				project_box.add_child(_make_label(
+					"FINAL MARKET RESULTS\nPlayer rating: %.1f/10 (%d reviews)\nUnits sold: %s · Gross sales: %s\nPublisher share: %s · Studio net revenue: %s\nMarketing spend: %s" % [
+						float(project.get("review_score", 0.0)),
+						int(project.get("review_count", 0)),
+						_format_integer(int(project.get("sales_units_sold", 0))),
+						_format_currency(int(project.get("sales_gross_revenue", 0))),
+						_format_currency(int(project.get("sales_publisher_share_paid", 0))),
+						_format_currency(int(project.get("sales_net_revenue", 0))),
+						_format_currency(int(project.get("marketing_campaign_cost", 0)))
 					], 12, COLOR_ACCENT, true
 				))
 		else:
@@ -626,12 +667,118 @@ func _on_create_project_pressed() -> void:
 	_show_startup_projects()
 
 
+
+func _add_game_launch_controls(project: Dictionary, parent: VBoxContainer) -> void:
+	game_launch_project_id = str(project.get("project_id", ""))
+	var panel := _make_card()
+	parent.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	box.add_child(_make_label("LAUNCH STRATEGY", 11, COLOR_ACCENT, true))
+
+	var market_options := GameState.get_game_market_options()
+	var pricing: Dictionary = market_options.get("pricing", {})
+	var price_row := HBoxContainer.new()
+	price_row.add_theme_constant_override("separation", 8)
+	price_row.add_child(_make_label("Game price", 12, COLOR_MUTED, true))
+	game_launch_price_input = SpinBox.new()
+	game_launch_price_input.min_value = int(pricing.get("minimum_price", 9000))
+	game_launch_price_input.max_value = int(pricing.get("maximum_price", 249000))
+	game_launch_price_input.step = int(pricing.get("step", 1000))
+	game_launch_price_input.value = int(pricing.get("default_price", 69000))
+	game_launch_price_input.custom_minimum_size = Vector2(150, 42)
+	price_row.add_child(game_launch_price_input)
+	box.add_child(price_row)
+
+	box.add_child(_make_label("MARKETING CAMPAIGN", 11, COLOR_ACCENT, true))
+	game_launch_campaign_option = OptionButton.new()
+	game_launch_campaign_option.custom_minimum_size.y = 42
+	game_launch_campaign_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var campaigns: Variant = market_options.get("marketing_campaigns", [])
+	if campaigns is Array:
+		for campaign in campaigns:
+			game_launch_campaign_option.add_item(
+				"%s · %s" % [str(campaign.get("name", "Campaign")), _format_currency(int(campaign.get("cost", 0)))]
+			)
+			game_launch_campaign_option.set_item_metadata(game_launch_campaign_option.item_count - 1, str(campaign.get("id", "")))
+	box.add_child(game_launch_campaign_option)
+
+	box.add_child(_make_label("PUBLISHER / DISTRIBUTION", 11, COLOR_ACCENT, true))
+	game_launch_publisher_option = OptionButton.new()
+	game_launch_publisher_option.custom_minimum_size.y = 42
+	game_launch_publisher_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var publishers: Variant = market_options.get("publishers", [])
+	if publishers is Array:
+		for publisher in publishers:
+			game_launch_publisher_option.add_item(
+				"%s · %d%% revenue share" % [
+					str(publisher.get("name", "Publisher")),
+					int(round(float(publisher.get("revenue_share", 0.0)) * 100.0))
+				]
+			)
+			game_launch_publisher_option.set_item_metadata(game_launch_publisher_option.item_count - 1, str(publisher.get("id", "")))
+	game_launch_forecast_label = _make_label("", 12, COLOR_MUTED, false)
+	game_launch_forecast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(game_launch_forecast_label)
+
+	game_launch_price_input.value_changed.connect(_on_game_launch_setting_changed)
+	game_launch_campaign_option.item_selected.connect(_on_game_launch_setting_changed)
+	game_launch_publisher_option.item_selected.connect(_on_game_launch_setting_changed)
+	game_launch_button = _make_button("Launch Game", true)
+	game_launch_button.pressed.connect(_on_launch_game_pressed.bind(game_launch_project_id))
+	box.add_child(game_launch_button)
+	_refresh_game_launch_forecast()
+
+
+func _get_game_launch_config() -> Dictionary:
+	var campaign_id := ""
+	var publisher_id := ""
+	if is_instance_valid(game_launch_campaign_option) and game_launch_campaign_option.item_count > 0:
+		campaign_id = str(game_launch_campaign_option.get_item_metadata(game_launch_campaign_option.selected))
+	if is_instance_valid(game_launch_publisher_option) and game_launch_publisher_option.item_count > 0:
+		publisher_id = str(game_launch_publisher_option.get_item_metadata(game_launch_publisher_option.selected))
+	return {
+		"price": int(game_launch_price_input.value) if is_instance_valid(game_launch_price_input) else 69000,
+		"campaign_id": campaign_id,
+		"publisher_id": publisher_id
+	}
+
+
+func _on_game_launch_setting_changed(_value: Variant = null) -> void:
+	_refresh_game_launch_forecast()
+
+
+func _refresh_game_launch_forecast() -> void:
+	if not is_instance_valid(game_launch_forecast_label) or game_launch_project_id.is_empty():
+		return
+	var forecast := GameState.get_game_launch_forecast(game_launch_project_id, _get_game_launch_config())
+	if forecast.is_empty():
+		game_launch_forecast_label.text = "Choose valid price, campaign, and publisher options to see the forecast."
+		if is_instance_valid(game_launch_button):
+			game_launch_button.disabled = true
+		return
+	var campaign_cost := int(forecast.get("campaign_cost", 0))
+	game_launch_forecast_label.text = "EXPECTED PLAYER REVIEWS\nRating: %.1f/10 · Approx. %s reviews\nEstimated sales: %s units\nGross revenue: %s\nPublisher share: %s\nStudio net revenue: %s\nCampaign cost: %s\nCash after campaign: %s" % [
+		float(forecast.get("review_score", 0.0)),
+		_format_integer(int(forecast.get("review_count", 0))),
+		_format_integer(int(forecast.get("target_units", 0))),
+		_format_currency(int(forecast.get("estimated_gross_revenue", 0))),
+		_format_currency(int(forecast.get("estimated_publisher_share", 0))),
+		_format_currency(int(forecast.get("estimated_net_revenue", 0))),
+		_format_currency(campaign_cost),
+		_format_currency(GameState.cash - campaign_cost)
+	]
+	if is_instance_valid(game_launch_button):
+		game_launch_button.disabled = GameState.cash < campaign_cost
+
+
 func _on_advance_project_day_pressed() -> void:
 	GameState.advance_day()
 
 
 func _on_launch_game_pressed(project_id: String) -> void:
-	GameState.launch_game_project(project_id)
+	GameState.launch_game_project(project_id, _get_game_launch_config())
 
 
 func _show_startup_employees() -> void:
@@ -1316,6 +1463,17 @@ func _make_spacer(vertical: bool) -> Control:
 	else:
 		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	return spacer
+
+
+
+func _format_integer(value: int) -> String:
+	var raw := str(maxi(0, value))
+	var result := ""
+	for index in range(raw.length()):
+		if index > 0 and (raw.length() - index) % 3 == 0:
+			result += "."
+		result += raw.substr(index, 1)
+	return result
 
 
 func _format_currency(amount: int) -> String:
