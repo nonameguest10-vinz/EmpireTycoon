@@ -101,13 +101,19 @@ func _build_shell() -> void:
 	_add_navigation_button(navigation, "Finance · Soon", "dashboard", false)
 	_add_navigation_button(navigation, "Career · Soon", "dashboard", false)
 	navigation.add_child(_make_spacer(false))
-	navigation.add_child(_make_label("Prototype 0.3.0", 10, COLOR_MUTED, false))
+	navigation.add_child(_make_label("Prototype 0.4.0", 10, COLOR_MUTED, false))
+
+	var content_scroll := ScrollContainer.new()
+	content_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(content_scroll)
 
 	screen_host = VBoxContainer.new()
 	screen_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	screen_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	screen_host.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	screen_host.add_theme_constant_override("separation", 12)
-	body.add_child(screen_host)
+	content_scroll.add_child(screen_host)
 
 
 
