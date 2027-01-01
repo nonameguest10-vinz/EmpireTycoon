@@ -393,7 +393,9 @@ func _init() -> void:
 	update_project["quality_score"] = 55.0
 	update_project["publisher_contract_status"] = "none"
 	update_project["publisher_contract_days_remaining"] = 0
-	if not GameDevelopmentSimulation.start_post_launch_update(game_project, "stability_patch", market_options, 70).is_empty():
+	var invalid_update_project: Dictionary = game_project.duplicate(true)
+	invalid_update_project["stage"] = "ready_to_launch"
+	if not GameDevelopmentSimulation.start_post_launch_update(invalid_update_project, "stability_patch", market_options, 70).is_empty():
 		checks_passed = false
 	var update_start := GameDevelopmentSimulation.start_post_launch_update(update_project, "stability_patch", market_options, 70)
 	if update_start.is_empty() or int(update_start.get("total_cost", 0)) != 800000:
