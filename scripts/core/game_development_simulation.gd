@@ -69,15 +69,84 @@ static func apply_game_concept(project: Dictionary, concept: Dictionary, options
 	return updated
 
 
+static func get_post_launch_update_options(market_options: Dictionary) -> Array:
+	var options: Variant = market_options.get("post_launch_updates", [])
+	return options.duplicate(true) if options is Array else []
+
+
+static func start_post_launch_update(project: Dictionary, update_id: String, market_options: Dictionary, day_number: int) -> Dictionary:
+	if str(project.get("industry_id", "")) != "game_dev" or str(project.get("stage", "")) not in ["launched", "sales_ended"]:
+		return {}
+	var active_update: Dictionary = project.get("post_launch_update_active", {})
+	if not active_update.is_empty():
+		return {}
+	var selected_update := _find_option(market_options.get("post_launch_updates", []), update_id)
+	if selected_update.is_empty():
+		return {}
+	var duration := maxi(1, int(selected_update.get("duration_days", 1)))
+	var total_cost := maxi(0, int(selected_update.get("upfront_cost", 0))) + maxi(0, int(selected_update.get("daily_cost", 0))) * duration
+	var updated := project.duplicate(true)
+	updated["post_launch_update_active"] = {
+		"id": update_id, "name": str(selected_update.get("name", "Post-Launch Update")),
+		"duration_days": duration, "days_remaining": duration, "days_elapsed": 0, "total_cost": total_cost,
+		"quality_delta": float(selected_update.get("quality_delta", 0.0)),
+		"review_score_delta": float(selected_update.get("review_score_delta", 0.0)),
+		"reputation_delta": float(selected_update.get("reputation_delta", 0.0)),
+		"started_day": day_number, "sales_units_at_start": int(project.get("sales_units_sold", 0)),
+		"gross_sales_at_start": int(project.get("sales_gross_revenue", 0))
+	}
+	updated["post_launch_update_total_costs"] = int(updated.get("post_launch_update_total_costs", 0)) + total_cost
+	return {"project": updated, "total_cost": total_cost, "update": selected_update.duplicate(true)}
+
+
+static func advance_post_launch_update_day(project: Dictionary, day_number: int) -> Dictionary:
+	var updated := project.duplicate(true)
+	var active_update: Dictionary = updated.get("post_launch_update_active", {})
+	if active_update.is_empty():
+		return {"project": updated, "update_completed": false, "reputation_delta": 0.0}
+	active_update["days_elapsed"] = int(active_update.get("days_elapsed", 0)) + 1
+	active_update["days_remaining"] = maxi(0, int(active_update.get("days_remaining", 0)) - 1)
+	updated["post_launch_update_active"] = active_update
+	if int(active_update.get("days_remaining", 0)) > 0:
+		return {"project": updated, "update_completed": false, "reputation_delta": 0.0}
+	var quality_before := float(updated.get("quality_score", 0.0))
+	var rating_before := float(updated.get("review_score", 0.0))
+	var quality_after := clampf(quality_before + float(active_update.get("quality_delta", 0.0)), 0.0, 100.0)
+	var rating_after := clampf(rating_before + float(active_update.get("review_score_delta", 0.0)), 1.0, 10.0)
+	var reputation_delta := maxf(0.0, float(active_update.get("reputation_delta", 0.0)))
+	updated["quality_score"] = quality_after
+	updated["review_score"] = rating_after
+	updated["post_launch_update_active"] = {}
+	updated["post_launch_update_count"] = int(updated.get("post_launch_update_count", 0)) + 1
+	var history: Array = updated.get("post_launch_update_history", []).duplicate(true)
+	var record := {
+		"id": str(active_update.get("id", "")), "name": str(active_update.get("name", "Update")),
+		"started_day": int(active_update.get("started_day", day_number)), "completed_day": day_number,
+		"duration_days": int(active_update.get("duration_days", 1)), "total_cost": int(active_update.get("total_cost", 0)),
+		"quality_before": quality_before, "quality_after": quality_after, "quality_delta": quality_after - quality_before,
+		"rating_before": rating_before, "rating_after": rating_after, "rating_delta": rating_after - rating_before,
+		"reputation_delta": reputation_delta,
+		"sales_units_during_update": maxi(0, int(updated.get("sales_units_sold", 0)) - int(active_update.get("sales_units_at_start", 0))),
+		"gross_sales_during_update": maxi(0, int(updated.get("sales_gross_revenue", 0)) - int(active_update.get("gross_sales_at_start", 0)))
+	}
+	history.append(record)
+	updated["post_launch_update_history"] = history
+	return {"project": updated, "update_completed": true, "reputation_delta": reputation_delta, "update_record": record}
+
+
 static func advance_game_project(project: Dictionary, employees: Array, day_number: int, market_options: Dictionary = {}) -> Dictionary:
 	var stage := str(project.get("stage", ""))
-	if stage == "launched":
-		var sales_result := advance_sales_day(project, market_options)
-		var contract_result := advance_publisher_contract_day(sales_result.get("project", project), day_number)
-		sales_result["project"] = contract_result.get("project", sales_result.get("project", project))
-		return sales_result
-	if stage == "sales_ended":
-		return advance_publisher_contract_day(project, day_number)
+	if stage in ["launched", "sales_ended"]:
+		var result := advance_sales_day(project, market_options) if stage == "launched" else {
+			"project": project.duplicate(true), "daily_cost": 0, "revenue": 0, "units_sold": 0
+		}
+		var update_result := advance_post_launch_update_day(result.get("project", project), day_number)
+		result["project"] = update_result.get("project", result.get("project", project))
+		result["reputation_delta"] = float(result.get("reputation_delta", 0.0)) + float(update_result.get("reputation_delta", 0.0))
+		result["update_completed"] = bool(update_result.get("update_completed", false))
+		var contract_result := advance_publisher_contract_day(result["project"], day_number)
+		result["project"] = contract_result.get("project", result["project"])
+		return result
 	var updated := project.duplicate(true)
 	if str(updated.get("status", "")) != "in_progress":
 		return {"project": updated, "daily_cost": 0, "revenue": 0}
