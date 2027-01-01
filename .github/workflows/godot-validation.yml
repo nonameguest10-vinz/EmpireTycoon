@@ -37,3 +37,6 @@ jobs:
 
       - name: Run startup foundation smoke tests
         run: godot --headless --path . --script tests/startup_foundation_smoke_test.gd
+
+      - name: Run project simulation smoke tests
+        run: godot --headless --path . --script tests/project_simulation_smoke_test.gd
