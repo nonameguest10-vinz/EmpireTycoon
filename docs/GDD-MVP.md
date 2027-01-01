@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.6.0
+**Current prototype version:** 0.7.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
@@ -239,9 +239,9 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.6.0)
+## 13. Current prototype implementation (0.7.0)
 
-The 0.6.0 slice extends Game Studio beyond the launch button into a market and sales simulation. The other four starting industries still use shared starter project templates and should not yet be considered fully distinct, playable business systems.
+The 0.7.0 slice extends the Game Studio market loop with live player reviews, sentiment-driven sales, and recoupable publisher advances. The other four starting industries still use shared starter project templates and should not yet be considered fully distinct, playable business systems.
 
 Implemented in 0.6.0:
 - All 0.4.0 New Game, startup company, office, candidate recruitment, and version 4 save features.
@@ -255,12 +255,14 @@ Implemented in 0.6.0:
 - Configurable launch price with a price-elasticity effect on forecast unit sales.
 - Player review score and estimated review count based on game quality and company reputation.
 - Organic/community/paid marketing campaign choices with upfront campaign costs and different demand/review-volume multipliers.
-- Self-publishing, indie publisher, and major publisher options with different visibility multipliers and revenue-share terms.
-- Forecast preview for player rating, estimated units, gross revenue, publisher share, studio net revenue, campaign cost, and remaining cash.
+- Self-publishing, indie publisher, and major publisher options with different visibility multipliers, revenue shares, fixed contract terms, and upfront recoupable advances.
+- Publisher advance credited to company cash at launch; accrued publisher royalties recoup the outstanding advance before any cash royalty payout is made.
+- Separate tracking for publisher royalty accrual, advance recoupment, outstanding advance, and cash actually paid to the publisher.
+- Forecast preview for player rating, estimated units, gross revenue, publisher royalty accrual, royalty cash payout after advance recoupment, studio net sales, publisher advance, campaign cost, and remaining cash.
 - A 30-day decaying sales curve with daily units sold, gross sales, publisher share, and studio net revenue.
 - Continued daily company simulation during the sales window, including office rent and payroll costs.
-- Project UI for concept setup, development, QA, launch strategy, sales progress, and final market results.
-- Automated Game Development smoke tests for concept validation, scope trade-offs, development, QA, pricing, campaign/publisher comparisons, invalid launch inputs, and the complete sales curve.
+- Project UI for concept setup, development, QA, launch strategy, live review samples/sentiment, publisher contract/advance balances, sales progress, and final market results.
+- Automated Game Development smoke tests for concept validation, scope trade-offs, development, QA, pricing, campaign/publisher comparisons, live positive/negative review sentiment, review-driven daily sales, recoupable advances, forecast reconciliation, and the complete sales curve.
 
 Retained from the 0.3.0 baseline:
 - Godot landscape project scaffold and dashboard/navigation patterns.
@@ -273,11 +275,11 @@ Validated in CI:
 - Existing economy/data smoke test.
 - Startup foundation smoke test, including version 3 legacy-save detection and version 4 legacy-mode persistence.
 - Shared project simulation smoke test for all five starting industries, including the Game Studio release-to-sales route.
-- Game Development gameplay smoke test for concept validation, scope trade-offs, development, QA/bug fixing, review estimate, price elasticity, marketing spend, publisher visibility/revenue share, daily sales, and final units/revenue.
+- Game Development gameplay smoke test for concept validation, scope trade-offs, development, QA/bug fixing, launch review estimate, live review snippets/sentiment, rating-driven daily sales, price elasticity, marketing spend, publisher contract/advance terms, royalty recoupment, forecast reconciliation, daily sales, and final units/revenue.
 
 Not yet implemented or verified:
-- Individual written player review messages, review sentiment breakdown, and review-driven long-term reputation changes.
-- Store/platform negotiations, publisher advance payments, contract clauses, and marketing campaign performance analytics.
+- Reviewer identities/profiles, a larger varied review feed, sentiment trend analytics, and more detailed reputation effects.
+- Negotiable publisher contract clauses, contract termination/renewal, store/platform negotiations, and marketing campaign performance analytics.
 - Patches, post-launch updates, DLC, sequel, and franchise lifecycle.
 - Fully distinct gameplay loops for Software House, AI & Automation, Digital Media, and Hardware & IoT.
 - A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
