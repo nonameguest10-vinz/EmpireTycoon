@@ -78,10 +78,8 @@ func _init() -> void:
 	}
 	var forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, launch_config, market_options)
 	if forecast.is_empty():
-		print("DEBUG forecast empty")
 		checks_passed = false
 	else:
-		print("DEBUG launch forecast: ", forecast)
 		if float(forecast.get("review_score", 0.0)) < 1.0 or float(forecast.get("review_score", 0.0)) > 10.0:
 			checks_passed = false
 		if int(forecast.get("estimated_review_count", 0)) <= 0:
@@ -205,19 +203,6 @@ func _init() -> void:
 			game_project = sales_result.get("project", game_project)
 			sales_total_units += int(sales_result.get("units_sold", 0))
 			sales_total_revenue += int(sales_result.get("revenue", 0))
-		print("DEBUG final game project: ", {
-			"stage": game_project.get("stage", ""),
-			"units": game_project.get("sales_units_sold", 0),
-			"target": game_project.get("sales_target_units", 0),
-			"gross": game_project.get("sales_gross_revenue", 0),
-			"platform_fees": game_project.get("sales_platform_fee_paid", 0),
-			"net": game_project.get("sales_net_revenue", 0),
-			"publisher_cash": game_project.get("sales_publisher_cash_paid", 0),
-			"marketing_forecast": game_project.get("marketing_incremental_units_forecast", 0),
-			"marketing_attributed": game_project.get("marketing_incremental_units_attributed", 0),
-			"marketing_roi": game_project.get("marketing_campaign_roi", 0.0),
-			"review_count": game_project.get("review_count", 0)
-		})
 		if str(game_project.get("stage", "")) != "sales_ended":
 			checks_passed = false
 		if sales_total_units != int(forecast.get("target_units", 0)):
