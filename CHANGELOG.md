@@ -2,6 +2,23 @@
 
 All notable project changes are documented here.
 
+## [0.11.0] - 2027-01-01
+
+### Added
+- Publisher contract term countdown that advances independently of the initial 30-day sales window.
+- Automatic contract expiry and royalty cessation when the agreed term ends.
+- Publisher contract renewal using the existing negotiation packages, without issuing a duplicate upfront advance.
+- Early termination or post-expiry closure by settling the full outstanding publisher advance buyout.
+- Contract history records for signing, renewal, and termination.
+- Game Studio UI for remaining term, renewal choices, termination settlement cost, and contract status.
+- Smoke tests for contract countdown, automatic expiry, renewal terms, buyout accounting, and post-termination royalty cessation.
+
+### Changed
+- Launched products continue advancing in-game time while a publisher contract remains active, even after the initial sales window ends.
+- Publisher royalties are accrued only while the publisher agreement is active.
+- Project version updated to 0.11.0.
+
+
 ## [0.10.0] - 2027-01-01
 
 ### Added
