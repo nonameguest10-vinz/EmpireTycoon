@@ -1,0 +1,126 @@
+{
+  "genres": [
+    {
+      "id": "casual",
+      "name": "Casual",
+      "market_weight": 1.05,
+      "quality_bonus": 0
+    },
+    {
+      "id": "adventure",
+      "name": "Adventure",
+      "market_weight": 1.1,
+      "quality_bonus": 2
+    },
+    {
+      "id": "simulation",
+      "name": "Simulation",
+      "market_weight": 1.02,
+      "quality_bonus": 1
+    },
+    {
+      "id": "strategy",
+      "name": "Strategy",
+      "market_weight": 1,
+      "quality_bonus": 3
+    },
+    {
+      "id": "action",
+      "name": "Action",
+      "market_weight": 1.08,
+      "quality_bonus": 0
+    }
+  ],
+  "themes": [
+    {
+      "id": "fantasy",
+      "name": "Fantasy",
+      "market_weight": 1.08,
+      "quality_bonus": 2
+    },
+    {
+      "id": "sci_fi",
+      "name": "Sci-Fi",
+      "market_weight": 1.07,
+      "quality_bonus": 2
+    },
+    {
+      "id": "cozy",
+      "name": "Cozy & Relaxing",
+      "market_weight": 1.05,
+      "quality_bonus": 1
+    },
+    {
+      "id": "modern",
+      "name": "Modern World",
+      "market_weight": 1,
+      "quality_bonus": 0
+    }
+  ],
+  "platforms": [
+    {
+      "id": "pc",
+      "name": "PC",
+      "market_weight": 1.08
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile",
+      "market_weight": 1.05
+    },
+    {
+      "id": "console",
+      "name": "Console",
+      "market_weight": 1.02
+    }
+  ],
+  "audiences": [
+    {
+      "id": "casual",
+      "name": "Casual Players",
+      "market_weight": 1.05
+    },
+    {
+      "id": "core",
+      "name": "Core Gamers",
+      "market_weight": 1.08
+    },
+    {
+      "id": "family",
+      "name": "Family Audience",
+      "market_weight": 1
+    }
+  ],
+  "scopes": [
+    {
+      "id": "small",
+      "name": "Small Scope",
+      "duration_multiplier": 0.82,
+      "setup_cost_multiplier": 0.85,
+      "daily_cost_multiplier": 0.85,
+      "quality_bonus": -4,
+      "sales_multiplier": 0.78,
+      "description": "Lower risk and cost, with a modest launch target."
+    },
+    {
+      "id": "standard",
+      "name": "Standard Scope",
+      "duration_multiplier": 1,
+      "setup_cost_multiplier": 1,
+      "daily_cost_multiplier": 1,
+      "quality_bonus": 0,
+      "sales_multiplier": 1,
+      "description": "A balanced first commercial release."
+    },
+    {
+      "id": "ambitious",
+      "name": "Ambitious Scope",
+      "duration_multiplier": 1.35,
+      "setup_cost_multiplier": 1.45,
+      "daily_cost_multiplier": 1.35,
+      "quality_bonus": 7,
+      "sales_multiplier": 1.48,
+      "description": "Higher potential, but needs more time, cash, and a capable team."
+    }
+  ]
+}
