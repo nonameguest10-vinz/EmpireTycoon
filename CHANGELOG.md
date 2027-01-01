@@ -2,6 +2,25 @@
 
 All notable project changes are documented here.
 
+## [0.7.0] - 2027-01-01
+
+### Added
+- Live player review simulation with positive, neutral, and negative sentiment groups.
+- Generated review snippets and category counts stored on each launched Game Studio project.
+- Quality-driven live rating updates and review sentiment effects on future daily sales demand.
+- Review-driven company reputation changes during the sales lifecycle.
+- Publisher contract terms with fixed duration, upfront advance, and recoupable-advance rules.
+- Publisher royalty accounting that separates royalties accrued, advance recouped, and cash actually paid to the publisher.
+- Forecast calculations that account for advance recoupment and reconcile estimated studio net sales with publisher cash payout.
+- UI summaries for recent player review samples, sentiment distribution, publisher advance balance, recouped royalties, and publisher cash payout.
+- Smoke tests for high/low review sentiment, rating-driven sales, publisher advance terms, recoupment, and forecast cash reconciliation.
+
+### Changed
+- Publisher advances are credited to company cash at launch and tracked separately from sales revenue.
+- Publisher royalty share first recoups an outstanding advance; publisher cash payouts begin only after the advance is fully recouped.
+- Game Studio sales reports distinguish accrued publisher royalties from cash actually paid.
+- Project version updated to 0.7.0.
+
 ## [0.6.0] - 2027-01-01
 
 ### Added
