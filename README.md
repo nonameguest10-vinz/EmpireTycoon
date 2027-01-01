@@ -48,7 +48,7 @@ The new-game flow now lets the player:
 - Explore the Nova City startup office map and view company/finance summaries.
 - Save the selected industry, company, team, and project using save schema version 4.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, and negotiable recoupable publisher advances. Reviewer profiles, contract renewal/termination, deeper store negotiations, DLC, and sequel mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, DLC, and sequel/franchise mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
 
 ## Retained prototype baseline — 0.3.0
 
