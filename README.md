@@ -77,6 +77,7 @@ This baseline supplied reusable navigation, city-map, save-recovery, and employe
 ## Project documents
 
 - [Game Design Document — MVP](docs/GDD-MVP.md)
+- [Project Roadmap & Progress Checklist](docs/PROJECT-ROADMAP.md)
 - [Technical Architecture](docs/ARCHITECTURE.md)
 - [Changelog](CHANGELOG.md)
 
