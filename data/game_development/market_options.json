@@ -1,0 +1,73 @@
+{
+  "pricing": {
+    "reference_price": 69000,
+    "minimum_price": 9000,
+    "maximum_price": 249000,
+    "step": 1000,
+    "default_price": 69000,
+    "price_elasticity": 0.72
+  },
+  "sales": {
+    "duration_days": 30,
+    "daily_decay_rate": 0.9,
+    "minimum_target_units": 12,
+    "maximum_target_units": 12000
+  },
+  "marketing_campaigns": [
+    {
+      "id": "organic",
+      "name": "Organic Launch",
+      "cost": 0,
+      "demand_multiplier": 1,
+      "review_count_multiplier": 1,
+      "description": "No paid campaign. Rely on your community and store discovery."
+    },
+    {
+      "id": "community_push",
+      "name": "Community Push",
+      "cost": 350000,
+      "demand_multiplier": 1.16,
+      "review_count_multiplier": 1.2,
+      "description": "Small creator and community outreach campaign."
+    },
+    {
+      "id": "digital_campaign",
+      "name": "Digital Launch Campaign",
+      "cost": 1200000,
+      "demand_multiplier": 1.45,
+      "review_count_multiplier": 1.5,
+      "description": "Paid social, creator placements, and launch-week promotion."
+    },
+    {
+      "id": "major_campaign",
+      "name": "Major Launch Campaign",
+      "cost": 2800000,
+      "demand_multiplier": 1.85,
+      "review_count_multiplier": 1.85,
+      "description": "A broad launch campaign designed to create a larger first-week audience."
+    }
+  ],
+  "publishers": [
+    {
+      "id": "self_publish",
+      "name": "Self-publish",
+      "revenue_share": 0,
+      "visibility_multiplier": 1,
+      "description": "Keep full sales revenue and manage distribution yourself."
+    },
+    {
+      "id": "indie_publisher",
+      "name": "Indie Publisher",
+      "revenue_share": 0.12,
+      "visibility_multiplier": 1.22,
+      "description": "Gain distribution and store visibility in exchange for 12% of gross sales."
+    },
+    {
+      "id": "major_publisher",
+      "name": "Major Publisher",
+      "revenue_share": 0.28,
+      "visibility_multiplier": 1.62,
+      "description": "Reach a much larger audience, but share 28% of gross sales."
+    }
+  ]
+}
