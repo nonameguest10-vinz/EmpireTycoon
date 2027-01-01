@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.4.0
+## Current prototype — 0.5.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -27,13 +27,16 @@ The new-game flow now lets the player:
 - Start with industry-specific capital and an office whose deposit, setup cost, rent, and capacity are shown before confirmation.
 - Recruit candidates from the selected industry's starter role pool.
 - Start the industry's first project using a data-driven template.
-- View project setup cost, duration, daily operating cost, expected completion revenue, progress, and quality.
+- For Game Development, configure genre, theme, platform, audience, and project scope.
 - Hire specialists whose roles match the project to improve development speed and quality.
-- Advance project days; office rent, payroll, and project costs are charged, and revenue is earned on completion.
+- Advance development, run a separate QA/bug-fixing stage, and manually launch the game after QA passes.
+- Review launch revenue calculated from scope, game concept, quality, and company reputation.
+- For other industries, use the shared starter project loop while their deeper specialized mechanics are still planned.
+- Advance project days; office rent, payroll, and project costs are charged.
 - Explore the Nova City startup office map and view company/finance summaries.
 - Save the selected industry, company, team, and project using save schema version 4.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Industry project mechanics currently use starter templates and simplified balancing; deeper QA, marketing, market conditions, and recurring revenue remain future work. Final Android APK/device validation has not been completed.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop; reviews, sales curves, publishers, marketing, DLC, and sequel mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
 
 ## Retained prototype baseline — 0.3.0
 
