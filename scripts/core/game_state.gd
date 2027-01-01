@@ -4,43 +4,58 @@ signal state_changed
 
 const Economy = preload("res://scripts/economy/economy_simulation.gd")
 const Save = preload("res://scripts/save/save_manager.gd")
+const IndustryCatalogScript = preload("res://scripts/core/industry_catalog.gd")
+const CompanyModelScript = preload("res://scripts/core/company_model.gd")
 
 const PROPERTY_DATA_PATH := "res://data/properties/nova_city_properties.json"
 const BUSINESS_DATA_PATH := "res://data/businesses/restaurant_basic.json"
-const EMPLOYEE_DATA_PATH := "res://data/employees/starter_candidates.json"
+const LEGACY_EMPLOYEE_DATA_PATH := "res://data/employees/starter_candidates.json"
+const TECHNOLOGY_EMPLOYEE_DATA_PATH := "res://data/employees/technology_candidates.json"
+const STARTUP_OFFICE_DATA_PATH := "res://data/properties/startup_offices.json"
+const STARTING_INDUSTRIES_PATH := "res://data/industries/starting_industries.json"
 const STARTING_CASH := 25000000
 const RESTAURANT_STARTUP_COST := 4500000
+const CURRENT_SAVE_VERSION := 4
 
 var player_name: String = "Alex"
 var player_gender: String = "Not set"
 var current_day: int = 1
 var cash: int = STARTING_CASH
 
+# Legacy 0.3.0 fields remain isolated so existing restaurant saves are not
+# silently reinterpreted as technology startups.
 var property_catalog: Array = []
 var restaurant_definition: Dictionary = {}
-var employee_catalog: Array = []
-var available_candidate_ids: Array = []
-var hired_employees: Array = []
+var legacy_employee_catalog: Array = []
+var legacy_mode: bool = false
 var rented_property_id: String = ""
-
 var business_active: bool = false
 var business_name: String = ""
 var business_type: String = ""
-
 var business_base_daily_revenue: int = 1350000
 var business_base_daily_costs: int = 600000
 var business_location_demand: float = 1.0
-
 var lifetime_revenue: int = 0
 var lifetime_costs: int = 0
 var business_days_operated: int = 0
 var business_reputation: float = 5.0
-
 var last_daily_revenue: int = 0
 var last_daily_costs: int = 0
 var last_daily_rent: int = 0
 var last_daily_salary_cost: int = 0
 var last_daily_profit: int = 0
+
+# Technology startup foundation.
+var starting_industry_catalog: Array = []
+var startup_office_catalog: Array = []
+var technology_employee_catalog: Array = []
+var employee_catalog: Array = []
+var available_candidate_ids: Array = []
+var hired_employees: Array = []
+var selected_industry_id: String = ""
+var startup_office_id: String = ""
+var startup_company: Dictionary = {}
+var has_new_startup: bool = false
 
 
 func _ready() -> void:
@@ -49,13 +64,11 @@ func _ready() -> void:
 
 
 func _load_catalogs() -> void:
-	property_catalog.clear()
-	if FileAccess.file_exists(PROPERTY_DATA_PATH):
-		var property_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PROPERTY_DATA_PATH))
-		if property_data is Array:
-			property_catalog = property_data
-		else:
-			push_warning("Property catalog is invalid; the city will have no rentable locations.")
+	property_catalog = _load_array_file(PROPERTY_DATA_PATH)
+	starting_industry_catalog = IndustryCatalogScript.load_starting_industries(STARTING_INDUSTRIES_PATH)
+	startup_office_catalog = _load_array_file(STARTUP_OFFICE_DATA_PATH)
+	legacy_employee_catalog = _load_array_file(LEGACY_EMPLOYEE_DATA_PATH)
+	technology_employee_catalog = _load_array_file(TECHNOLOGY_EMPLOYEE_DATA_PATH)
 
 	restaurant_definition.clear()
 	if FileAccess.file_exists(BUSINESS_DATA_PATH):
@@ -63,14 +76,131 @@ func _load_catalogs() -> void:
 		if business_data is Dictionary:
 			restaurant_definition = business_data
 
-	employee_catalog.clear()
+	employee_catalog = legacy_employee_catalog.duplicate(true)
 	available_candidate_ids.clear()
-	if FileAccess.file_exists(EMPLOYEE_DATA_PATH):
-		var employee_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(EMPLOYEE_DATA_PATH))
-		if employee_data is Array:
-			employee_catalog = employee_data
-			for candidate in employee_catalog:
-				available_candidate_ids.append(str(candidate.get("id", "")))
+	for candidate in employee_catalog:
+		available_candidate_ids.append(str(candidate.get("id", "")))
+
+
+func _load_array_file(path: String) -> Array:
+	if not FileAccess.file_exists(path):
+		push_warning("Data catalog was not found: %s" % path)
+		return []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Array:
+		return parsed
+	push_warning("Data catalog must contain a JSON array: %s" % path)
+	return []
+
+
+func get_industry(industry_id: String) -> Dictionary:
+	return IndustryCatalogScript.get_industry(starting_industry_catalog, industry_id)
+
+
+func get_startup_office(office_id: String) -> Dictionary:
+	for office in startup_office_catalog:
+		if str(office.get("id", "")) == office_id:
+			return office.duplicate(true)
+	return {}
+
+
+func get_available_offices(industry_id: String) -> Array:
+	var industry := get_industry(industry_id)
+	if industry.is_empty():
+		return []
+	var required_office_type := str(industry.get("office_type", ""))
+	var result: Array = []
+	for office in startup_office_catalog:
+		if str(office.get("office_type", "")) == required_office_type:
+			result.append(office.duplicate(true))
+	return result
+
+
+func get_current_industry() -> Dictionary:
+	return get_industry(selected_industry_id)
+
+
+func start_new_game(
+	founder_name: String,
+	founder_gender: String,
+	industry_id: String,
+	company_name: String,
+	office_id: String
+) -> bool:
+	if has_new_startup or legacy_mode:
+		return false
+
+	var clean_founder_name := founder_name.strip_edges()
+	var clean_company_name := company_name.strip_edges()
+	if clean_founder_name.is_empty() or clean_company_name.is_empty():
+		return false
+
+	var industry := get_industry(industry_id)
+	var office := get_startup_office(office_id)
+	if industry.is_empty() or office.is_empty():
+		return false
+	if str(office.get("office_type", "")) != str(industry.get("office_type", "")):
+		return false
+
+	var starting_cash := int(industry.get("starting_cash", 0))
+	var upfront_cost := int(office.get("deposit", 0)) + int(office.get("setup_cost", 0))
+	if starting_cash <= 0 or starting_cash < upfront_cost:
+		return false
+
+	var founder_id := "founder_player"
+	var company_id := "company_%s_001" % industry_id
+	var company := CompanyModelScript.create_startup(
+		company_id,
+		clean_company_name,
+		industry,
+		founder_id,
+		1
+	)
+	if company.is_empty():
+		return false
+
+	player_name = clean_founder_name
+	player_gender = founder_gender
+	current_day = 1
+	selected_industry_id = industry_id
+	startup_office_id = office_id
+	startup_company = company
+	cash = starting_cash - upfront_cost
+	startup_company["cash"] = cash
+	startup_company["property_ids"] = [office_id]
+	startup_company["office_capacity"] = int(office.get("employee_capacity", 4))
+	startup_company["office_daily_rent"] = int(office.get("daily_rent", 0))
+	startup_company["office_deposit_paid"] = int(office.get("deposit", 0))
+	startup_company["office_setup_cost_paid"] = int(office.get("setup_cost", 0))
+	startup_company["industry_name"] = str(industry.get("name", industry_id))
+
+	business_active = true
+	business_name = clean_company_name
+	business_type = industry_id
+	business_reputation = float(startup_company.get("reputation", 5.0))
+	rented_property_id = ""
+	legacy_mode = false
+	has_new_startup = true
+	hired_employees.clear()
+	employee_catalog = technology_employee_catalog.duplicate(true)
+	available_candidate_ids.clear()
+	for candidate in employee_catalog:
+		if str(candidate.get("industry_id", "")) == industry_id:
+			available_candidate_ids.append(str(candidate.get("id", "")))
+
+	_save_game()
+	state_changed.emit()
+	return true
+
+
+func set_player_identity(name: String, gender: String) -> void:
+	var clean_name := name.strip_edges()
+	if not clean_name.is_empty():
+		player_name = clean_name
+	player_gender = gender
+	if has_new_startup or legacy_mode:
+		_save_game()
+	state_changed.emit()
 
 
 func get_property(property_id: String) -> Dictionary:
@@ -81,21 +211,20 @@ func get_property(property_id: String) -> Dictionary:
 
 
 func get_rented_property() -> Dictionary:
+	if has_new_startup:
+		return get_startup_office(startup_office_id)
 	return get_property(rented_property_id)
 
 
 func rent_property(property_id: String) -> bool:
-	if business_active or not rented_property_id.is_empty():
+	if has_new_startup or business_active or not rented_property_id.is_empty():
 		return false
-
 	var property_data := get_property(property_id)
 	if property_data.is_empty():
 		return false
-
 	var deposit := int(property_data.get("deposit", 0))
 	if deposit <= 0 or cash < deposit:
 		return false
-
 	cash -= deposit
 	rented_property_id = property_id
 	_save_game()
@@ -104,27 +233,23 @@ func rent_property(property_id: String) -> bool:
 
 
 func start_restaurant(name: String = "") -> bool:
-	if business_active or rented_property_id.is_empty():
+	if has_new_startup or business_active or rented_property_id.is_empty():
 		return false
-
 	var property_data := get_rented_property()
 	if property_data.is_empty():
 		return false
-
 	var startup_cost := int(property_data.get(
 		"business_startup_cost",
 		restaurant_definition.get("startup_cost", RESTAURANT_STARTUP_COST)
 	))
 	if cash < startup_cost:
 		return false
-
 	cash -= startup_cost
 	business_active = true
 	business_type = str(restaurant_definition.get("type", "restaurant"))
 	business_name = name.strip_edges()
 	if business_name.is_empty():
 		business_name = str(property_data.get("default_business_name", "Corner Bistro"))
-
 	business_base_daily_revenue = int(restaurant_definition.get("base_daily_revenue", 1350000))
 	business_base_daily_costs = int(restaurant_definition.get("base_daily_costs", 600000))
 	business_location_demand = float(property_data.get("demand_multiplier", 1.0))
@@ -134,6 +259,9 @@ func start_restaurant(name: String = "") -> bool:
 
 
 func get_employee_capacity() -> int:
+	if has_new_startup:
+		var office := get_startup_office(startup_office_id)
+		return maxi(0, int(office.get("employee_capacity", startup_company.get("office_capacity", 4))))
 	return maxi(0, int(restaurant_definition.get("employee_capacity", 5)))
 
 
@@ -154,29 +282,37 @@ func get_available_candidates() -> Array:
 
 
 func can_hire_employee(candidate_id: String) -> bool:
-	if not business_active:
-		return false
-	if hired_employees.size() >= get_employee_capacity():
+	if not business_active or hired_employees.size() >= get_employee_capacity():
 		return false
 	if not available_candidate_ids.has(candidate_id):
 		return false
-
 	var candidate := _get_employee_candidate(candidate_id)
 	if candidate.is_empty():
 		return false
+	if has_new_startup:
+		var industry := get_current_industry()
+		var allowed_roles: Array = industry.get("available_roles", [])
+		if not allowed_roles.has(str(candidate.get("role_id", ""))):
+			return false
+		if str(candidate.get("industry_id", "")) != selected_industry_id:
+			return false
 	return cash >= int(candidate.get("hiring_fee", 0))
 
 
 func hire_employee(candidate_id: String) -> bool:
 	if not can_hire_employee(candidate_id):
 		return false
-
 	var candidate := _get_employee_candidate(candidate_id)
 	var hiring_fee := int(candidate.get("hiring_fee", 0))
 	cash -= hiring_fee
 	candidate["hired_day"] = current_day
 	hired_employees.append(candidate)
 	available_candidate_ids.erase(candidate_id)
+	if has_new_startup:
+		var employee_ids: Array = startup_company.get("employee_ids", [])
+		employee_ids.append(candidate_id)
+		startup_company["employee_ids"] = employee_ids
+		startup_company["cash"] = cash
 	_save_game()
 	state_changed.emit()
 	return true
@@ -199,7 +335,6 @@ func get_staff_productivity_multiplier() -> float:
 func advance_day() -> void:
 	if not business_active:
 		return
-
 	current_day += 1
 	var property_data := get_rented_property()
 	last_daily_rent = int(property_data.get("daily_rent", 0))
@@ -214,7 +349,6 @@ func advance_day() -> void:
 		last_daily_salary_cost,
 		get_staff_productivity_multiplier()
 	)
-
 	last_daily_revenue = int(result.get("revenue", 0))
 	last_daily_costs = int(result.get("costs", 0))
 	last_daily_profit = int(result.get("profit", 0))
@@ -222,19 +356,23 @@ func advance_day() -> void:
 	lifetime_costs += last_daily_costs
 	business_days_operated += 1
 	cash += last_daily_profit
-
-	if last_daily_profit > 0:
+	if has_new_startup:
+		startup_company["cash"] = cash
+		startup_company["reputation"] = business_reputation
+	elif last_daily_profit > 0:
 		business_reputation = minf(100.0, business_reputation + 0.15)
 	else:
 		business_reputation = maxf(0.0, business_reputation - 0.10)
-
 	_save_game()
 	state_changed.emit()
 
 
 func _save_game() -> void:
+	if has_new_startup:
+		startup_company["cash"] = cash
+		startup_company["reputation"] = business_reputation
 	var save_data := {
-		"save_version": 3,
+		"save_version": CURRENT_SAVE_VERSION,
 		"player_name": player_name,
 		"player_gender": player_gender,
 		"current_day": current_day,
@@ -256,7 +394,10 @@ func _save_game() -> void:
 		"last_daily_salary_cost": last_daily_salary_cost,
 		"last_daily_profit": last_daily_profit,
 		"hired_employees": hired_employees,
-		"available_candidate_ids": available_candidate_ids
+		"available_candidate_ids": available_candidate_ids,
+		"selected_industry_id": selected_industry_id,
+		"startup_office_id": startup_office_id,
+		"startup_company": startup_company
 	}
 	if not Save.save_data(save_data):
 		push_warning("Game progress could not be saved.")
@@ -271,18 +412,35 @@ func _load_game() -> void:
 	player_gender = str(data.get("player_gender", player_gender))
 	current_day = maxi(1, int(data.get("current_day", current_day)))
 	cash = int(data.get("cash", cash))
-	rented_property_id = str(data.get("rented_property_id", ""))
 
-	business_active = bool(data.get("business_active", business_active))
-	business_name = str(data.get("business_name", business_name))
-	business_type = str(data.get("business_type", business_type))
-
-	# Migrate prototype 0.1.0 saves, which had a restaurant but no property ID.
-	if business_active and rented_property_id.is_empty() and not get_property("cedar_shop").is_empty():
-		rented_property_id = "cedar_shop"
-
-	if not rented_property_id.is_empty() and get_property(rented_property_id).is_empty():
-		rented_property_id = ""
+	var loaded_startup: Variant = data.get("startup_company", {})
+	if loaded_startup is Dictionary and not loaded_startup.is_empty():
+		startup_company = loaded_startup.duplicate(true)
+		selected_industry_id = str(data.get("selected_industry_id", startup_company.get("industry_id", "")))
+		startup_office_id = str(data.get("startup_office_id", ""))
+		if get_industry(selected_industry_id).is_empty() or get_startup_office(startup_office_id).is_empty():
+			push_warning("Startup save references an unknown industry or office. The save was not loaded as a playable startup.")
+			startup_company.clear()
+			return
+		has_new_startup = true
+		business_active = true
+		business_name = str(startup_company.get("name", "Startup"))
+		business_type = selected_industry_id
+		business_reputation = clampf(float(startup_company.get("reputation", 5.0)), 0.0, 100.0)
+		cash = int(startup_company.get("cash", cash))
+		employee_catalog = technology_employee_catalog.duplicate(true)
+	else:
+		# Version 3 and earlier saves keep their original restaurant semantics.
+		business_active = bool(data.get("business_active", false))
+		business_name = str(data.get("business_name", ""))
+		business_type = str(data.get("business_type", ""))
+		rented_property_id = str(data.get("rented_property_id", ""))
+		legacy_mode = int(data.get("save_version", 3)) <= 3 and (business_active or not rented_property_id.is_empty())
+		if business_active and rented_property_id.is_empty() and not get_property("cedar_shop").is_empty():
+			rented_property_id = "cedar_shop"
+		if not rented_property_id.is_empty() and get_property(rented_property_id).is_empty():
+			rented_property_id = ""
+		employee_catalog = legacy_employee_catalog.duplicate(true)
 
 	business_base_daily_revenue = int(data.get("business_base_daily_revenue", business_base_daily_revenue))
 	business_base_daily_costs = int(data.get("business_base_daily_costs", business_base_daily_costs))
@@ -290,7 +448,6 @@ func _load_game() -> void:
 	lifetime_revenue = int(data.get("lifetime_revenue", lifetime_revenue))
 	lifetime_costs = int(data.get("lifetime_costs", lifetime_costs))
 	business_days_operated = int(data.get("business_days_operated", business_days_operated))
-	business_reputation = clampf(float(data.get("business_reputation", business_reputation)), 0.0, 100.0)
 	last_daily_revenue = int(data.get("last_daily_revenue", last_daily_revenue))
 	last_daily_costs = int(data.get("last_daily_costs", last_daily_costs))
 	last_daily_rent = int(data.get("last_daily_rent", last_daily_rent))
@@ -300,7 +457,15 @@ func _load_game() -> void:
 	var loaded_hired_employees: Variant = data.get("hired_employees", [])
 	if loaded_hired_employees is Array:
 		hired_employees = loaded_hired_employees
-
 	var loaded_candidate_ids: Variant = data.get("available_candidate_ids", null)
 	if loaded_candidate_ids is Array:
 		available_candidate_ids = loaded_candidate_ids
+	elif has_new_startup:
+		available_candidate_ids.clear()
+		for candidate in employee_catalog:
+			if str(candidate.get("industry_id", "")) == selected_industry_id:
+				available_candidate_ids.append(str(candidate.get("id", "")))
+	elif legacy_mode:
+		available_candidate_ids.clear()
+		for candidate in employee_catalog:
+			available_candidate_ids.append(str(candidate.get("id", "")))
