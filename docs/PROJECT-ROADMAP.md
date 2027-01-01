@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.11.0 (Publisher contract lifecycle)  
+**Current project version:** 0.12.0 (Post-launch updates)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-01
@@ -100,7 +100,11 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Contract-day countdown independent of the sales window, automatic expiry, negotiated renewal without a duplicate advance, and early termination/expiry settlement of the outstanding advance.
 - [ ] Clause-by-clause negotiation, contract renewal/termination, and detailed store/platform negotiations.
 - [x] Campaign lift forecasts against an organic baseline, incremental sales attribution, realized marketing ROI, and cost per incremental unit.\n- [ ] Marketing optimization actions, budget reallocation, and multi-campaign experiments.
-- [ ] Updates, patches, DLC, sequel, and franchise lifecycle.
+- [x] Post-launch hotfixes, quality/stability patches, and major updates with data-driven time and cost.
+- [x] Continue sales while post-launch updates are in progress.
+- [x] Apply quality, rating, reputation, and remaining-demand impact when updates complete.
+- [x] Persist update history and report duration, cost, quality/rating/reputation changes, and sales during update work.
+- [ ] DLC, sequels, and franchise lifecycle.
 
 ### Software House — second module
 
@@ -163,7 +167,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ## Current implementation milestone
 
-**0.11 target — Publisher contract lifecycle**
+**0.12 target — Post-launch updates**
 
 1. Select a store compatible with the game's target platform.
 2. Compare store visibility, platform fee percentage, and listing fee.
@@ -172,7 +176,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 5. Keep store fees, publisher royalty accrual, advance recoupment, and publisher cash payout separately reportable.
 6. Validate compatibility and revenue reconciliation with automated tests.
 
-The publisher contract lifecycle is implemented in 0.11. The next Game Studio milestone is post-launch content: patches, updates, DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
+The publisher contract lifecycle is implemented in 0.11. Version 0.12 adds post-launch hotfixes and updates with prepaid time/cost, uninterrupted sales, quality/rating/reputation recovery, and persisted impact reporting. The next Game Studio milestones are DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
 
 ## Release and review gates
 
