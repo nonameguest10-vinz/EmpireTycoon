@@ -25,7 +25,7 @@ The architecture must support multiple industries without embedding industry rul
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
 - `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
 - `ProjectSimulation`: shared project creation, matching-role team assignment input, progress, daily operating cost, quality, completion, and outcome for starter projects.
-- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, and launch revenue.
+- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, review estimate, price elasticity, campaign/publisher terms, and daily sales allocation.
 - `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, acquisition, and expansion opportunities.
 - `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
 - `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
@@ -53,11 +53,12 @@ The first data-only implementation slice defines:
 - `data/projects/industry_project_templates.json`: one starter project template per starting industry.
 - `data/employees/technology_candidates.json`: role-tagged candidate pools for the five starting industries, including dedicated Game Studio QA, production, marketing, and sound roles.
 - `data/game_development/game_design_options.json`: genre, theme, platform, audience, and scope options for the Game Studio concept screen.
+- `data/game_development/market_options.json`: pricing bounds/elasticity, sales-window settings, marketing campaigns, publisher visibility, and revenue-share terms.
 - `IndustryCatalog`: loads and validates starting industry definitions.
 - `CompanyModel`: creates and validates a generic startup company record with explicit ownership and management appointment data.
 - `ProjectSimulation`: calculates project progress, daily operating costs, team-driven speed/quality, and completion revenue.
 
-The catalogs are loaded by the live `GameState`. The New Game UI creates a generic startup from the selected industry and compatible office, and employee candidates are filtered by the selected industry's role pool. The project template catalog is also loaded at runtime. The shared `ProjectSimulation` creates a project record, assigns hired specialists whose role IDs match the template, advances progress from productivity/experience, applies daily project cost, calculates quality, and pays completion revenue for the four non-game starter loops. Game Development is delegated to `GameDevelopmentSimulation`, which adds concept/scope data, a dedicated development stage, QA and bug fixing, and a launch transition with quality/reputation-based revenue. The project UI exposes these actions. Full multi-company runtime state and detailed business-sector modules remain future work.
+The catalogs are loaded by the live `GameState`. The New Game UI creates a generic startup from the selected industry and compatible office, and employee candidates are filtered by the selected industry's role pool. The project template catalog is also loaded at runtime. The shared `ProjectSimulation` creates a project record, assigns hired specialists whose role IDs match the template, advances progress from productivity/experience, applies daily project cost, calculates quality, and pays completion revenue for the four non-game starter loops. Game Development is delegated to `GameDevelopmentSimulation`, which adds concept/scope data, a dedicated development stage, QA and bug fixing, launch forecasts, pricing elasticity, review estimates, marketing costs, publisher revenue shares, and a 30-day decaying sales curve. Sales are advanced through the shared project command path; `GameState` aggregates studio net sales, office rent, payroll, and project expenses into daily cash/profit. The project UI exposes launch decisions and daily/final market results. Full multi-company runtime state and detailed business-sector modules remain future work.
 
 ## Data model direction
 
@@ -133,6 +134,7 @@ Migration policy:
 - Employee eligibility/capacity tests for industry-specific roles.
 - Project lifecycle tests across all five starter templates: create, assign, advance, charge costs, calculate quality, and complete with revenue.
 - Industry module tests proving distinct outputs and mechanics.
+- Game Studio market tests for price elasticity, launch campaign cost, publisher revenue share, daily sales decay, and exact final unit/revenue aggregation.
 - Save/load round-trip tests for selected industry, employees, projects, company, and finance.
 - Migration/recovery tests for version 3 saves and corrupt primary files.
 - Headless Godot import/startup in CI.
@@ -145,14 +147,15 @@ Migration policy:
 3. Add new-game industry selection and generic company creation.
 4. Replace restaurant-first startup/property assumptions with a startup office.
 5. Add shared project engine and finance integration.
-6. Add Game Development and Software House modules.
-7. Add hybrid office interactions and improve avatar movement.
-8. Add remaining industry modules, opportunities, competitors, and expansion.
-9. Validate Android build and physical-device behavior.
+6. Add Game Development module with concept, scope, QA, launch, and market/sales lifecycle.
+7. Add Software House as a contrasting client-project module.
+8. Add hybrid office interactions and improve avatar movement.
+9. Add remaining industry modules, opportunities, competitors, and expansion.
+10. Validate Android build and physical-device behavior.
 
 ## Current implementation status
 
-The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation added the startup new-game flow, five industry selections, startup offices, generic company record, industry-filtered candidate hiring, five starter project templates, shared project lifecycle, and save schema version 4. The 0.5.0 implementation adds Game Studio concept and scope selection, a dedicated development/QA/bug-fixing flow, and a launch/revenue action. The original restaurant path remains available only for legacy saves. Full live GameState save/load round-trip and legacy-save recovery tests remain outstanding.
+The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation added startup creation, five industry choices, startup offices, generic company state, candidate hiring, starter project templates, shared project lifecycle, and save schema version 4. The 0.5.0 implementation added Game Studio concept/scope selection, development, QA/bug fixing, and launch. The 0.6.0 implementation adds launch pricing, player review estimates, marketing/publisher choices, and a 30-day sales simulation. The original restaurant path remains available only for legacy saves. Full live GameState save/load round-trip and legacy-save recovery tests remain outstanding.
 
 ## Cross-industry portfolio and family-business architecture
 
