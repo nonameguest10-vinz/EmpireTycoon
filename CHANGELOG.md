@@ -2,6 +2,21 @@
 
 All notable project changes are documented here.
 
+## [0.10.0] - 2027-01-01
+
+### Added
+- Three negotiable publisher contract packages: Standard Offer, Lower Royalty, and Marketing Support.
+- Contract packages adjust publisher royalty share, upfront advance, visibility contribution, and contract duration.
+- Launch forecasts display the selected negotiated package and calculate royalties/recoupment from its effective terms.
+- Launched projects persist the selected package and negotiated publisher terms for reporting.
+- Game Studio launch UI now includes a publisher contract negotiation selector.
+- Smoke tests validate the trade-offs between lower-royalty and marketing-support offers.
+
+### Changed
+- Publisher contracts are no longer limited to the publisher's fixed default terms; players can choose a negotiation package before launch.
+- Project version updated to 0.10.0.
+
+
 ## [0.9.0] - 2027-01-01
 
 ### Added
