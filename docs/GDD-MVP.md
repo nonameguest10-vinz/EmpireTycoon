@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
-**Document version:** 0.2.0  
-**Game version:** 0.2.0  
+**Document version:** 0.3.0  
+**Game version:** 0.3.0  
 **Platform:** Android first  
 **Engine:** Godot 4.x / GDScript  
 **Orientation:** Landscape  
@@ -53,7 +53,6 @@ The city is one connected place. The player can move around, inspect rentable pr
 
 ### City controls
 
-The control model is hybrid:
 - Tap-to-move and touch interaction on the city map.
 - Keyboard direction input for desktop testing.
 - Management menus for the business layer.
@@ -62,14 +61,7 @@ The control model is hybrid:
 
 Property is a strategic business decision, not only a visual location.
 
-Each property defines:
-- Deposit / upfront rental payment.
-- Daily rent.
-- District.
-- Demand multiplier.
-- Business setup cost.
-- Suggested business name.
-- Map position for city interaction.
+Each property defines its deposit, daily rent, district, demand multiplier, setup cost, suggested business name, and map position.
 
 The first prototype limits the player to one rented property and one active restaurant. Multi-branch ownership is planned later.
 
@@ -97,20 +89,26 @@ The restaurant is the first implemented business. The other two are planned MVP 
 
 ### Core business metrics
 
-- Revenue, operating costs, rent, net profit, and cash.
+- Revenue, operating costs, payroll, rent, net profit, and cash.
 - Employees, salary, productivity, and capacity.
 - Reputation and customer satisfaction.
 - Market demand, location, price, quality, trends, and seasonality.
 
-The first restaurant economy uses a transparent daily model: base revenue is modified by location demand and a small demand cycle; daily costs combine operating costs and property rent.
+The first restaurant economy uses a transparent daily model: base revenue is modified by location demand, a small demand cycle, and a capped staff productivity multiplier. Daily costs combine base operating costs, employee salaries, and property rent.
 
 ## 7. Employees
 
-Employees have role, skills, experience, productivity, loyalty, salary, personality, and potential.
+Employees have a role, specialty, experience, productivity, loyalty, and salary.
 
 Planned roles: Staff, Specialist, Supervisor, Manager, Director, and CEO.
 
-MVP employee actions: recruit, view basic stats, assign roles, and train. Deep performance, resignation, succession, and workforce planning can follow after the core loop is stable.
+Current starter roster:
+- Service Crew
+- Kitchen Staff
+- Shift Supervisor
+- Cashier
+
+The current prototype supports recruiting candidates, paying a one-time hiring fee, respecting the business employee capacity, and applying daily payroll. A capped productivity bonus increases revenue. Employee training, promotion, salary adjustment, dismissal, resignation, and more advanced workforce management are later milestones.
 
 ## 8. Business opportunity offers
 
@@ -148,15 +146,9 @@ Family systems are event-driven mechanics, not a daily household simulator. They
 
 ## 11. UI and visual direction
 
-Primary navigation: Dashboard, City, Business, Employees, Finance, Career, and Profile.
+Primary navigation: Dashboard, City, Employees, Business, Finance, Career, and Profile.
 
-The UI should use:
-- Readable financial figures and consistent Rupiah formatting.
-- Large touch targets and clear action labels.
-- A calm modern palette with clear status and warning states.
-- A city view for exploration and management screens for business decisions.
-
-The current build uses vector-drawn placeholder city art. Character sprites, animated NPCs, detailed building art, interiors, and final visual assets are future polish work.
+The UI should use readable financial figures, consistent Rupiah formatting, large touch targets, and a calm modern palette. The current build uses vector-drawn placeholder city art; character sprites, animated NPCs, detailed building art, interiors, and final visual assets are future polish work.
 
 ## 12. MVP scope and acceptance
 
@@ -166,8 +158,8 @@ MVP target:
 - Tap-to-move and city interaction.
 - Rentable properties with different deposits, rent, and demand.
 - Three business types: restaurant, game studio, and advertising agency.
-- Recruitment, basic employee development, and business roles.
-- Revenue, costs, profit, and day simulation.
+- Recruitment, employee development, and business roles.
+- Revenue, costs, payroll, profit, and day simulation.
 - Career levels and unlocks.
 - Basic competitor simulation and generated opportunities.
 - Reliable local save/load and offline play.
@@ -178,13 +170,14 @@ Acceptance checks:
 - Player can explore the city and select a property.
 - Player can rent an affordable property and start the first business.
 - Location demand and daily rent affect financial results.
-- Player can recruit/manage employees in the completed MVP.
+- Player can hire candidates up to the business capacity.
+- Payroll reduces daily profit and staff productivity affects revenue.
 - At least three business types have distinct gameplay loops.
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline.
 - Android interaction is usable in landscape orientation.
 
-## 13. Current prototype implementation (0.2.0)
+## 13. Current prototype implementation (0.3.0)
 
 Implemented:
 - Godot project scaffold and landscape main scene.
@@ -194,22 +187,25 @@ Implemented:
 - Property deposit and one-property-at-a-time rental flow.
 - Restaurant setup after rental.
 - Location demand multiplier and daily property rent in the economy calculation.
-- Daily revenue, operating costs, rent, and profit summary.
-- Version 2 local JSON save with previous-save backup and basic 0.1.0 save migration.
+- Starter employee roster with four candidates.
+- Candidate recruitment with hiring fees and employee capacity.
+- Daily employee payroll and capped staff productivity effect on revenue.
+- Daily revenue, operating costs, rent, salary, and profit summary.
+- Version 3 local JSON save with previous-save backup and basic 0.1.0 save migration.
 - GitHub Actions headless validation workflow.
 
 Not yet verified:
-- Godot editor/runtime startup.
+- Godot editor/runtime startup after the latest employee changes.
 - Android export, install, and real-device input/layout.
-- Save recovery behavior on an actual device.
+- Save recovery and employee persistence on an actual device.
 
 ## 14. Next development milestones
 
 1. Validate project through GitHub Actions and correct any parser/runtime errors.
-2. Add player character sprite, camera, and a more spatially expressive city scene.
-3. Add property ownership details and business dashboard improvements.
-4. Build employee recruitment, roles, salaries, and training.
-5. Add the game studio and advertising agency gameplay loops.
+2. Add employee training, promotion, and salary management.
+3. Add menus, inventory, stock, and customer satisfaction to the restaurant loop.
+4. Add more spatial city detail, character sprite, camera, and building interactions.
+5. Build the game studio and advertising agency gameplay loops.
 6. Add generated opportunities, career unlocks, and simple competitors.
 7. Add Android export configuration and verify APK on a physical device.
 
