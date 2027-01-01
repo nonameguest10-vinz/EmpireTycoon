@@ -352,6 +352,57 @@ func launch_game_project(project_id: String, launch_config: Dictionary) -> bool:
 	return false
 
 
+func renew_publisher_contract(project_id: String, contract_terms_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "game_dev":
+		return false
+	var projects: Array = startup_company.get("projects", []).duplicate(true)
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) != project_id:
+			continue
+		var result := GameDevelopmentSimulationScript.renew_publisher_contract(
+			projects[index], contract_terms_id, game_market_options, current_day
+		)
+		if result.is_empty():
+			return false
+		projects[index] = result.get("project", projects[index])
+		startup_company["projects"] = projects
+		startup_company["cash"] = cash
+		_save_game()
+		state_changed.emit()
+		return true
+	return false
+
+
+func terminate_publisher_contract(project_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "game_dev":
+		return false
+	var projects: Array = startup_company.get("projects", []).duplicate(true)
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) != project_id:
+			continue
+		var result := GameDevelopmentSimulationScript.terminate_publisher_contract(projects[index], current_day)
+		if result.is_empty():
+			return false
+		var settlement_fee := int(result.get("termination_fee", 0))
+		if cash < settlement_fee:
+			return false
+		projects[index] = result.get("project", projects[index])
+		cash -= settlement_fee
+		if settlement_fee > 0:
+			lifetime_costs += settlement_fee
+			last_daily_costs = settlement_fee
+			last_daily_profit = -settlement_fee
+		startup_company["publisher_contract_settlements_paid"] = int(
+			startup_company.get("publisher_contract_settlements_paid", 0)
+		) + settlement_fee
+		startup_company["projects"] = projects
+		startup_company["cash"] = cash
+		_save_game()
+		state_changed.emit()
+		return true
+	return false
+
+
 func set_player_identity(name: String, gender: String) -> void:
 	var clean_name := name.strip_edges()
 	if not clean_name.is_empty():
@@ -510,9 +561,17 @@ func advance_day() -> void:
 			var stage := str(project.get("stage", ""))
 			var industry_id := str(project.get("industry_id", ""))
 			var should_advance := false
+			var contract_status := str(project.get("publisher_contract_status", ""))
+			if contract_status.is_empty() and int(project.get("publisher_contract_term_days", 0)) > 0:
+				contract_status = "active"
+			var has_active_publisher_contract := contract_status == "active"
 			if status == "in_progress" and (industry_id != "game_dev" or stage in ["development", "qa"]):
 				should_advance = true
-			elif industry_id == "game_dev" and stage == "launched" and int(project.get("sales_days_remaining", 0)) > 0:
+			elif industry_id == "game_dev" and stage == "launched" and (
+				int(project.get("sales_days_remaining", 0)) > 0 or has_active_publisher_contract
+			):
+				should_advance = true
+			elif industry_id == "game_dev" and stage == "sales_ended" and has_active_publisher_contract:
 				should_advance = true
 			if not should_advance:
 				continue
