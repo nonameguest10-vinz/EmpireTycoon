@@ -203,8 +203,6 @@ static func _build_launch_metrics(
 		"publisher_advance": publisher_advance,
 		"publisher_contract_term_days": maxi(0, int(publisher.get("contract_term_days", 0))),
 		"publisher_advance_recoupable": advance_recoupable,
-		"estimated_advance_recouped": projected_advance_recouped,
-		"estimated_publisher_cash_paid": projected_publisher_cash_paid,
 		"review_score": snappedf(review_score, 0.1),
 		"estimated_review_count": estimated_review_count,
 		"target_units": target_units,
