@@ -251,7 +251,7 @@ static func _build_launch_metrics(
 		"contract_terms_id": contract_terms_id,
 		"contract_terms_name": str(contract_terms.get("name", "")),
 		"publisher_share": publisher_share,
-		"publisher_visibility_multiplier": float(publisher.get("visibility_multiplier", 1.0)),
+		"publisher_visibility_multiplier": float(negotiated_publisher.get("visibility_multiplier", 1.0)),
 		"distribution_visibility_multiplier": store_visibility,
 		"publisher_advance": publisher_advance,
 		"publisher_contract_term_days": maxi(0, int(negotiated_publisher.get("contract_term_days", 0))),
