@@ -2,6 +2,21 @@
 
 All notable project changes are documented here.
 
+## [0.8.0] - 2027-01-01
+
+### Added
+- Campaign lift forecasts that compare the selected paid campaign against an organic baseline at the same price and publisher terms.
+- Forecast incremental units, incremental gross sales, estimated campaign ROI, and estimated cost per incremental unit.
+- Per-day campaign performance history with attributed incremental units and incremental gross sales.
+- Realized marketing ROI and cost per attributed incremental unit during and after the launch sales window.
+- Game Studio UI reporting campaign lift forecasts and realized marketing performance.
+- Smoke tests for organic-baseline comparisons, campaign incremental lift, daily campaign history, and realized ROI.
+
+### Changed
+- Campaign analytics distinguish total game sales from modeled incremental sales attributed to paid marketing.
+- Project version updated to 0.8.0.
+
+
 ## [0.7.0] - 2027-01-01
 
 ### Added
