@@ -32,6 +32,7 @@ var project_template_option: OptionButton
 var project_name_input: LineEdit
 var project_template_description_label: Label
 var project_feedback_label: Label
+var game_design_controls: Dictionary = {}
 
 var city_map: Control
 var property_title_label: Label
@@ -389,6 +390,7 @@ func _show_startup_projects() -> void:
 		var project_box := VBoxContainer.new()
 		project_box.add_theme_constant_override("separation", 8)
 		project_panel.add_child(project_box)
+		var project_industry_id := str(project.get("industry_id", ""))
 		var completed := str(project.get("status", "")) == "completed"
 		project_box.add_child(_make_label(
 			"COMPLETED PROJECT" if completed else "ACTIVE PROJECT",
@@ -396,41 +398,99 @@ func _show_startup_projects() -> void:
 		))
 		project_box.add_child(_make_label(str(project.get("name", "Project")), 20, COLOR_TEXT, true))
 		project_box.add_child(_make_label(
-			"%s · Day %d of %d · Quality %.0f/100" % [
-				str(project.get("status", "in_progress")).capitalize(),
+			"%s · Day %d · Quality %.0f/100" % [
+				str(project.get("stage", project.get("status", "in_progress"))).replace("_", " ").capitalize(),
 				int(project.get("elapsed_days", 0)),
-				int(project.get("duration_days", 1)),
 				float(project.get("quality_score", 0.0))
 			], 12, COLOR_MUTED, false
 		))
-		if completed:
-			project_box.add_child(_make_label(
-				"Completion revenue: %s · Operating costs: %s · Model: %s" % [
-					_format_currency(int(project.get("completion_revenue", 0))),
-					_format_currency(int(project.get("total_operating_costs", 0))),
-					str(project.get("revenue_model", "project_revenue")).replace("_", " ").capitalize()
+
+		if project_industry_id == "game_dev":
+			var concept: Dictionary = project.get("game_concept", {})
+			var concept_label := _make_label(
+				"Genre: %s · Theme: %s\nPlatform: %s · Audience: %s\nScope: %s" % [
+					str(concept.get("genre", "—")),
+					str(concept.get("theme", "—")),
+					str(concept.get("platform", "—")),
+					str(concept.get("audience", "—")),
+					str(concept.get("scope", "—"))
 				], 12, COLOR_MUTED, false
-			))
+			)
+			concept_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			project_box.add_child(concept_label)
+
+			var stage := str(project.get("stage", "development"))
+			if stage == "development":
+				var progress_bar := ProgressBar.new()
+				progress_bar.min_value = 0.0
+				progress_bar.max_value = 100.0
+				progress_bar.value = float(project.get("progress", 0.0))
+				progress_bar.custom_minimum_size.y = 18
+				project_box.add_child(progress_bar)
+				project_box.add_child(_make_label(
+					"Development cost: %s/day · Assigned team: %d specialist(s)" % [
+						_format_currency(int(project.get("daily_operating_cost", 0))),
+						(project.get("assigned_employee_ids", []) as Array).size()
+					], 12, COLOR_MUTED, false
+				))
+				var advance_button := _make_button("Advance Development Day", true)
+				advance_button.pressed.connect(_on_advance_project_day_pressed)
+				project_box.add_child(advance_button)
+			elif stage == "qa":
+				project_box.add_child(_make_label(
+					"QUALITY ASSURANCE\nRemaining QA days: %d · Open bugs: %d\nQA reduces bugs before the game can launch." % [
+						int(project.get("qa_days_remaining", 0)),
+						int(project.get("bug_count", 0))
+					], 12, COLOR_MUTED, false
+				))
+				var qa_button := _make_button("Run QA Day", true)
+				qa_button.pressed.connect(_on_advance_project_day_pressed)
+				project_box.add_child(qa_button)
+			elif stage == "ready_to_launch":
+				project_box.add_child(_make_label(
+					"QA passed. The game is ready for release. Estimated launch revenue: %s" % _format_currency(
+						int(round(float(project.get("base_completion_revenue", 0)) * clampf(float(project.get("quality_score", 50.0)) / 70.0, 0.60, 1.50) * clampf(0.90 + GameState.business_reputation / 250.0, 0.90, 1.30))
+					), 12, COLOR_ACCENT, true
+				))
+				var launch_button := _make_button("Launch Game", true)
+				launch_button.pressed.connect(_on_launch_game_pressed.bind(str(project.get("project_id", ""))))
+				project_box.add_child(launch_button)
+			elif stage == "launched":
+				project_box.add_child(_make_label(
+					"LAUNCH RESULTS\nLaunch revenue: %s · Development & QA cost: %s\nThe game is now part of your studio portfolio." % [
+						_format_currency(int(project.get("launch_revenue", 0))),
+						_format_currency(int(project.get("total_operating_costs", 0)))
+					], 12, COLOR_ACCENT, true
+				))
 		else:
-			var progress_bar := ProgressBar.new()
-			progress_bar.min_value = 0.0
-			progress_bar.max_value = 100.0
-			progress_bar.value = float(project.get("progress", 0.0))
-			progress_bar.custom_minimum_size.y = 18
-			project_box.add_child(progress_bar)
-			var assigned_employee_count := 0
-			var assigned_employee_ids: Variant = project.get("assigned_employee_ids", [])
-			if assigned_employee_ids is Array:
-				assigned_employee_count = assigned_employee_ids.size()
-			project_box.add_child(_make_label(
-				"Daily project cost: %s · Assigned team: %d specialist(s)" % [
-					_format_currency(int(project.get("daily_operating_cost", 0))),
-					assigned_employee_count
-				], 12, COLOR_MUTED, false
-			))
-			var advance_button := _make_button("Advance one project day", true)
-			advance_button.pressed.connect(_on_advance_project_day_pressed)
-			project_box.add_child(advance_button)
+			if completed:
+				project_box.add_child(_make_label(
+					"Completion revenue: %s · Operating costs: %s · Model: %s" % [
+						_format_currency(int(project.get("completion_revenue", 0))),
+						_format_currency(int(project.get("total_operating_costs", 0))),
+						str(project.get("revenue_model", "project_revenue")).replace("_", " ").capitalize()
+					], 12, COLOR_MUTED, false
+				))
+			else:
+				var progress_bar := ProgressBar.new()
+				progress_bar.min_value = 0.0
+				progress_bar.max_value = 100.0
+				progress_bar.value = float(project.get("progress", 0.0))
+				progress_bar.custom_minimum_size.y = 18
+				project_box.add_child(progress_bar)
+				var assigned_employee_count := 0
+				var assigned_employee_ids: Variant = project.get("assigned_employee_ids", [])
+				if assigned_employee_ids is Array:
+					assigned_employee_count = assigned_employee_ids.size()
+				project_box.add_child(_make_label(
+					"Daily project cost: %s · Assigned team: %d specialist(s)" % [
+						_format_currency(int(project.get("daily_operating_cost", 0))),
+						assigned_employee_count
+					], 12, COLOR_MUTED, false
+				))
+				var advance_button := _make_button("Advance one project day", true)
+				advance_button.pressed.connect(_on_advance_project_day_pressed)
+				project_box.add_child(advance_button)
 
 	if GameState.get_active_project().is_empty():
 		_show_project_creation_panel()
@@ -451,12 +511,32 @@ func _show_project_creation_panel() -> void:
 		project_template_option.add_item(str(template.get("name", "Project")))
 		project_template_option.set_item_metadata(project_template_option.item_count - 1, str(template.get("id", "")))
 	create_box.add_child(project_template_option)
-	project_name_input = LineEdit.new()
-	project_name_input.placeholder_text = "Project name"
-	project_name_input.custom_minimum_size.y = 42
-	if not templates.is_empty():
-		project_name_input.text = str(templates[0].get("default_project_name", "My First Project"))
 	create_box.add_child(project_name_input)
+
+	game_design_controls.clear()
+	if GameState.selected_industry_id == "game_dev":
+		create_box.add_child(_make_label("GAME CONCEPT", 11, COLOR_ACCENT, true))
+		var design_options := GameState.get_game_design_options()
+		for option_key in ["genres", "themes", "platforms", "audiences", "scopes"]:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			var row_label := _make_label(option_key.capitalize().trim_suffix("s"), 12, COLOR_MUTED, true)
+			row_label.custom_minimum_size.x = 105
+			row.add_child(row_label)
+			var option_control := OptionButton.new()
+			option_control.custom_minimum_size.y = 40
+			option_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var entries: Variant = design_options.get(option_key, [])
+			if entries is Array:
+				for entry in entries:
+					option_control.add_item(str(entry.get("name", "Option")))
+					option_control.set_item_metadata(option_control.item_count - 1, str(entry.get("id", "")))
+			if option_control.item_count > 0:
+				option_control.select(0)
+				option_control.item_selected.connect(_on_game_design_option_changed)
+			row.add_child(option_control)
+			create_box.add_child(row)
+			game_design_controls[option_key] = option_control
 	project_template_description_label = _make_label("", 12, COLOR_MUTED, false)
 	project_template_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	create_box.add_child(project_template_description_label)
@@ -473,6 +553,22 @@ func _show_project_creation_panel() -> void:
 		_refresh_project_template_description()
 	else:
 		project_template_description_label.text = "No project template is available for this industry yet."
+
+
+func _selected_game_concept() -> Dictionary:
+	var concept := {}
+	for option_key in ["genres", "themes", "platforms", "audiences", "scopes"]:
+		if not game_design_controls.has(option_key):
+			continue
+		var control: OptionButton = game_design_controls[option_key]
+		if control.item_count > 0:
+			var concept_key := option_key.trim_suffix("s")
+			concept[concept_key] = str(control.get_item_metadata(control.selected))
+	return concept
+
+
+func _on_game_design_option_changed(_index: int) -> void:
+	_refresh_project_template_description()
 
 
 func _selected_project_template_id() -> String:
@@ -492,12 +588,27 @@ func _refresh_project_template_description() -> void:
 	if template.is_empty():
 		return
 	var required_roles: Array = template.get("required_roles", [])
-	project_template_description_label.text = "%s\nDuration: %d days · Setup cost: %s · Daily operating cost: %s\nExpected completion revenue: %s\nRecommended roles: %s" % [
+	var setup_cost := int(template.get("setup_cost", 0))
+	var daily_cost := int(template.get("daily_operating_cost", 0))
+	var expected_revenue := int(template.get("base_completion_revenue", 0))
+	var duration := int(template.get("duration_days", 1))
+	if GameState.selected_industry_id == "game_dev":
+		var design_options := GameState.get_game_design_options()
+		var concept := _selected_game_concept()
+		var scope_id := str(concept.get("scope", "standard"))
+		for scope_option in design_options.get("scopes", []):
+			if str(scope_option.get("id", "")) == scope_id:
+				setup_cost = int(round(float(setup_cost) * float(scope_option.get("setup_cost_multiplier", 1.0))))
+				daily_cost = int(round(float(daily_cost) * float(scope_option.get("daily_cost_multiplier", 1.0))))
+				duration = int(ceil(float(duration) * float(scope_option.get("duration_multiplier", 1.0))))
+				expected_revenue = int(round(float(expected_revenue) * float(scope_option.get("sales_multiplier", 1.0))))
+				break
+	project_template_description_label.text = "%s\nDuration: %d days · Setup cost: %s · Daily operating cost: %s\nBase launch forecast: %s\nRequired roles: %s" % [
 		str(template.get("description", "")),
-		int(template.get("duration_days", 1)),
-		_format_currency(int(template.get("setup_cost", 0))),
-		_format_currency(int(template.get("daily_operating_cost", 0))),
-		_format_currency(int(template.get("base_completion_revenue", 0))),
+		duration,
+		_format_currency(setup_cost),
+		_format_currency(daily_cost),
+		_format_currency(expected_revenue),
 		", ".join(PackedStringArray(required_roles))
 	]
 
@@ -512,6 +623,10 @@ func _on_create_project_pressed() -> void:
 
 func _on_advance_project_day_pressed() -> void:
 	GameState.advance_day()
+
+
+func _on_launch_game_pressed(project_id: String) -> void:
+	GameState.launch_game_project(project_id)
 
 
 func _show_startup_employees() -> void:
