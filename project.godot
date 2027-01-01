@@ -6,6 +6,8 @@ config_version=5
 [application]
 
 config/name="Empire Tycoon"
+config/description="Build and manage a growing business empire in Nova City."
+config/version="0.2.0"
 run/main_scene="res://scenes/main/main.tscn"
 
 [autoload]
