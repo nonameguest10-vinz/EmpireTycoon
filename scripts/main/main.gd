@@ -35,6 +35,7 @@ var project_feedback_label: Label
 var game_design_controls: Dictionary = {}
 var game_launch_price_input: SpinBox
 var game_launch_campaign_option: OptionButton
+var game_launch_distribution_option: OptionButton
 var game_launch_publisher_option: OptionButton
 var game_launch_forecast_label: Label
 var game_launch_project_id: String = ""
@@ -750,7 +751,33 @@ func _add_game_launch_controls(project: Dictionary, parent: VBoxContainer) -> vo
 			game_launch_campaign_option.set_item_metadata(game_launch_campaign_option.item_count - 1, str(campaign.get("id", "")))
 	box.add_child(game_launch_campaign_option)
 
-	box.add_child(_make_label("PUBLISHER / DISTRIBUTION", 11, COLOR_ACCENT, true))
+	box.add_child(_make_label("PLATFORM STORE", 11, COLOR_ACCENT, true))
+	game_launch_distribution_option = OptionButton.new()
+	game_launch_distribution_option.custom_minimum_size.y = 42
+	game_launch_distribution_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var game_platform_id := str(project.get("game_concept", {}).get("platform_id", ""))
+	var stores: Variant = market_options.get("distribution_stores", [])
+	if stores is Array:
+		for store in stores:
+			var supported_platforms: Variant = store.get("supported_platforms", [])
+			if not supported_platforms is Array or not supported_platforms.has(game_platform_id):
+				continue
+			game_launch_distribution_option.add_item(
+				"%s · %d%% fee · Listing %s" % [
+					str(store.get("name", "Store")),
+					int(round(float(store.get("platform_fee_rate", 0.0)) * 100.0)),
+					_format_currency(int(store.get("listing_fee", 0)))
+				]
+			)
+			game_launch_distribution_option.set_item_metadata(
+				game_launch_distribution_option.item_count - 1,
+				str(store.get("id", ""))
+			)
+			if str(store.get("id", "")) == "direct_distribution":
+				game_launch_distribution_option.select(game_launch_distribution_option.item_count - 1)
+	box.add_child(game_launch_distribution_option)
+
+	box.add_child(_make_label("PUBLISHER", 11, COLOR_ACCENT, true))
 	game_launch_publisher_option = OptionButton.new()
 	game_launch_publisher_option.custom_minimum_size.y = 42
 	game_launch_publisher_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -772,6 +799,7 @@ func _add_game_launch_controls(project: Dictionary, parent: VBoxContainer) -> vo
 
 	game_launch_price_input.value_changed.connect(_on_game_launch_setting_changed)
 	game_launch_campaign_option.item_selected.connect(_on_game_launch_setting_changed)
+	game_launch_distribution_option.item_selected.connect(_on_game_launch_setting_changed)
 	game_launch_publisher_option.item_selected.connect(_on_game_launch_setting_changed)
 	game_launch_button = _make_button("Launch Game", true)
 	game_launch_button.pressed.connect(_on_launch_game_pressed.bind(game_launch_project_id))
@@ -781,14 +809,18 @@ func _add_game_launch_controls(project: Dictionary, parent: VBoxContainer) -> vo
 
 func _get_game_launch_config() -> Dictionary:
 	var campaign_id := ""
+	var distribution_id := ""
 	var publisher_id := ""
 	if is_instance_valid(game_launch_campaign_option) and game_launch_campaign_option.item_count > 0:
 		campaign_id = str(game_launch_campaign_option.get_item_metadata(game_launch_campaign_option.selected))
+	if is_instance_valid(game_launch_distribution_option) and game_launch_distribution_option.item_count > 0:
+		distribution_id = str(game_launch_distribution_option.get_item_metadata(game_launch_distribution_option.selected))
 	if is_instance_valid(game_launch_publisher_option) and game_launch_publisher_option.item_count > 0:
 		publisher_id = str(game_launch_publisher_option.get_item_metadata(game_launch_publisher_option.selected))
 	return {
 		"price": int(game_launch_price_input.value) if is_instance_valid(game_launch_price_input) else 69000,
 		"campaign_id": campaign_id,
+		"distribution_id": distribution_id,
 		"publisher_id": publisher_id
 	}
 
@@ -807,6 +839,7 @@ func _refresh_game_launch_forecast() -> void:
 			game_launch_button.disabled = true
 		return
 	var campaign_cost := int(forecast.get("campaign_cost", 0))
+	var total_launch_cost := int(forecast.get("total_launch_cost", campaign_cost))
 	game_launch_forecast_label.text = "EXPECTED PLAYER REVIEWS & CAMPAIGN LIFT\nRating: %.1f/10 · Approx. %s reviews\nEstimated sales: %s units\nOrganic baseline: %s units · Campaign lift: +%s units\nIncremental gross sales: %s · Est. campaign ROI: %.1f%%\nGross revenue: %s\nPublisher royalties accrued: %s\nCash payout after advance recoup: %s\nStudio net sales: %s\nPublisher advance: %s · Advance remaining: %s · %s-day term\nCampaign cost: %s\nCash after launch: %s" % [
 		float(forecast.get("review_score", 0.0)),
 		_format_integer(int(forecast.get("estimated_review_count", 0))),
@@ -815,6 +848,9 @@ func _refresh_game_launch_forecast() -> void:
 		_format_integer(int(forecast.get("campaign_incremental_units", 0))),
 		_format_currency(int(forecast.get("estimated_incremental_gross_revenue", 0))),
 		float(forecast.get("estimated_campaign_roi", 0.0)) * 100.0,
+		str(forecast.get("distribution_name", "Store")),
+		_format_currency(int(forecast.get("estimated_platform_fee", 0))),
+		_format_currency(int(forecast.get("listing_fee", 0))),
 		_format_currency(int(forecast.get("estimated_gross_revenue", 0))),
 		_format_currency(int(forecast.get("estimated_publisher_share", 0))),
 		_format_currency(int(forecast.get("estimated_publisher_cash_paid", 0))),
@@ -823,10 +859,11 @@ func _refresh_game_launch_forecast() -> void:
 		_format_currency(int(forecast.get("estimated_publisher_advance_remaining", 0))),
 		_format_integer(int(forecast.get("publisher_contract_term_days", 0))),
 		_format_currency(campaign_cost),
-		_format_currency(GameState.cash + int(forecast.get("publisher_advance", 0)) - campaign_cost)
+		_format_currency(total_launch_cost),
+		_format_currency(GameState.cash + int(forecast.get("publisher_advance", 0)) - total_launch_cost)
 	]
 	if is_instance_valid(game_launch_button):
-		game_launch_button.disabled = GameState.cash + int(forecast.get("publisher_advance", 0)) < campaign_cost
+		game_launch_button.disabled = GameState.cash + int(forecast.get("publisher_advance", 0)) < total_launch_cost
 
 
 func _on_advance_project_day_pressed() -> void:
