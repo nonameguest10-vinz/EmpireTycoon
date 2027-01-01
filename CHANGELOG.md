@@ -2,7 +2,17 @@
 
 All notable project changes are documented here.
 
-## [Unreleased] — Technology startup and hybrid gameplay pivot
+## [Unreleased] — Technology startup, hybrid gameplay, and empire expansion
+
+### Added
+- Long-term cross-industry expansion path covering education, healthcare, hospitality, retail, property, logistics, manufacturing, and energy.
+- Optional family-business paths where a spouse's family company remains independently owned unless explicit business decisions change ownership.
+- Planned playable-household character switching, with separate character careers, management appointments, and permissions.
+- Portfolio architecture for multiple independent companies, subsidiaries, ownership shares, and delegated executives.
+
+### Changed
+- Clarified that the starting technology industry is the first company, not a permanent restriction on the player's future business portfolio.
+- Expanded family gameplay from relationship-only events to optional business alliances and character-specific company management.
 
 ### Changed
 - Reframed the game start from a restaurant business to a technology startup.
