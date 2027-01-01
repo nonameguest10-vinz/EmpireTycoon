@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.7.0 (Live player reviews and publisher contracts)  
+**Current project version:** 0.8.0 (Campaign performance analytics)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-01
@@ -12,8 +12,8 @@
 
 | Scope | Current estimate | Meaning |
 |---|---:|---|
-| MVP prototype | **52%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop now include live review sentiment and publisher advance accounting; office gameplay, deeper industry systems, and Android device validation remain. |
-| Full long-term game vision | **25%** | The first industry now includes live market feedback and publisher financing/royalty recoupment; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
+| MVP prototype | **54%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop now include live review sentiment and publisher advance accounting; office gameplay, deeper industry systems, and Android device validation remain. |
+| Full long-term game vision | **26%** | The first industry now includes live market feedback and publisher financing/royalty recoupment; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
 
@@ -96,7 +96,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Review score and sentiment affect future sales demand and company reputation.
 - [x] Fixed publisher contract terms, advances, and recoupment of royalty share.
 - [ ] Reviewer identities/profiles, broader review feed, sentiment trend analytics, negotiated contract clauses, and platform negotiations.
-- [ ] Campaign performance analytics and marketing optimization.
+- [x] Campaign lift forecasts against an organic baseline, incremental sales attribution, realized marketing ROI, and cost per incremental unit.\n- [ ] Marketing optimization actions, budget reallocation, and multi-campaign experiments.
 - [ ] Updates, patches, DLC, sequel, and franchise lifecycle.
 
 ### Software House — second module
@@ -160,7 +160,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ## Current implementation milestone
 
-**0.5 target — Game Studio first playable release**
+**0.8 target — Campaign performance analytics**
 
 1. Game concept and scope selection.
 2. Role-aware studio team assignment.
@@ -169,7 +169,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 5. Launch decision and revenue calculation.
 6. Automated tests for concept validation, scope trade-offs, development, QA, and launch.
 
-After this milestone, the recommended next feature is a player-review and launch-sales system for Game Studio. Then build Software House as a contrasting client-contract loop.
+The next Game Studio milestone is platform/store negotiations and publisher contract negotiation, renewal, and termination. Follow with patches, post-launch updates, DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
 
 ## Release and review gates
 
