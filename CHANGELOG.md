@@ -2,6 +2,23 @@
 
 All notable project changes are documented here.
 
+## [0.5.0] - 2027-01-01
+
+### Added
+- Dedicated Game Studio concept setup for genre, theme, target platform, audience, and project scope.
+- Small, Standard, and Ambitious project scope trade-offs across development duration, setup costs, operating costs, and revenue potential.
+- Expanded Game Studio candidates for QA, production, sound design, and marketing.
+- Separate Game Studio development and QA stages, including bug count, QA days, and specialist-driven bug fixing.
+- Manual game launch action after QA passes.
+- Launch revenue calculation based on project scope/concept, game quality, and company reputation.
+- Project UI for concept selection, development progress, QA, and launch results.
+- Game Development gameplay smoke test and CI workflow step.
+- Project roadmap and progress checklist in `docs/PROJECT-ROADMAP.md`.
+
+### Changed
+- Game Development now uses a dedicated simulation module; other industries continue using the shared starter project loop.
+- Updated prototype version to 0.5.0.
+
 ## [0.4.0] - 2027-01-01
 
 ### Added
