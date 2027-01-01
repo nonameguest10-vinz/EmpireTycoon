@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.9.0
+**Current prototype version:** 0.10.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
@@ -239,9 +239,9 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.7.0)
+## 13. Current prototype implementation (0.10.0)
 
-The 0.7.0 slice extends the Game Studio market loop with live player reviews, sentiment-driven sales, and recoupable publisher advances. The other four starting industries still use shared starter project templates and should not yet be considered fully distinct, playable business systems.
+The 0.10.0 slice extends the Game Studio market loop with live player reviews, sentiment-driven sales, recoupable publisher advances, platform store economics, campaign attribution, and negotiable publisher contract packages. The other four starting industries still use shared starter project templates and should not yet be considered fully distinct, playable business systems.
 
 Implemented in 0.6.0:
 - All 0.4.0 New Game, startup company, office, candidate recruitment, and version 4 save features.
@@ -255,8 +255,10 @@ Implemented in 0.6.0:
 - Configurable launch price with a price-elasticity effect on forecast unit sales.
 - Player review score and estimated review count based on game quality and company reputation.
 - Organic/community/paid marketing campaign choices with upfront campaign costs and different demand/review-volume multipliers.
-- Self-publishing, indie publisher, and major publisher options with different visibility multipliers, revenue shares, fixed contract terms, and upfront recoupable advances.
+- Self-publishing, indie publisher, and major publisher options with different visibility multipliers, revenue shares, and upfront recoupable advances.
+- Negotiable Standard Offer, Lower Royalty, and Marketing Support packages that adjust publisher royalty share, advance, visibility contribution, and contract duration.
 - Publisher advance credited to company cash at launch; accrued publisher royalties recoup the outstanding advance before any cash royalty payout is made.
+- Selected contract package and effective negotiated terms are stored on the launched game and shown in its contract summary.
 - Separate tracking for publisher royalty accrual, advance recoupment, outstanding advance, and cash actually paid to the publisher.
 - Forecast preview for player rating, estimated units, gross revenue, publisher royalty accrual, royalty cash payout after advance recoupment, studio net sales, publisher advance, campaign cost, and remaining cash.
 - A 30-day decaying sales curve with daily units sold, gross sales, publisher share, and studio net revenue.
@@ -279,7 +281,7 @@ Validated in CI:
 
 Not yet implemented or verified:
 - Reviewer identities/profiles, a larger varied review feed, sentiment trend analytics, and more detailed reputation effects.
-- Negotiable publisher contract clauses, contract termination/renewal, store/platform negotiations, and marketing campaign performance analytics.
+- Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
 - Patches, post-launch updates, DLC, sequel, and franchise lifecycle.
 - Fully distinct gameplay loops for Software House, AI & Automation, Digital Media, and Hardware & IoT.
 - A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
@@ -329,7 +331,8 @@ Not yet implemented or verified:
 
 ### Phase 4 — Industry modules
 - [x] Implement the Game Development loop: concept, scope, development, QA/bug fixing, launch pricing, marketing, publisher terms, and sales curve.
-- [ ] Expand Game Development with written player reviews, publisher negotiations, campaign analytics, post-launch support, updates, DLC, and sequels.
+- [~] Add written player reviews, campaign attribution, and three publisher negotiation packages.
+- [ ] Add contract renewal/termination, post-launch support, updates, DLC, and sequels.
 - Implement Software House as a contrasting client-project module.
 - Keep AI & Automation, Digital Media, and Hardware & IoT as selectable industry definitions with clearly disclosed limited MVP depth until their modules are implemented.
 - Do not claim all five industries are fully playable until each has a distinct tested loop.
