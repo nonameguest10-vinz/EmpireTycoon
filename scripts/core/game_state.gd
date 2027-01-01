@@ -193,7 +193,7 @@ func get_staff_productivity_multiplier() -> float:
 	var productivity_total := 0.0
 	for employee in hired_employees:
 		productivity_total += maxf(0.0, float(employee.get("productivity", 1.0)))
-	return 1.0 + minf(0.25, productivity_total * 0.035)
+	return 1.0 + minf(0.35, productivity_total * 0.07)
 
 
 func advance_day() -> void:
