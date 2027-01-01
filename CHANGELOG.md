@@ -2,6 +2,25 @@
 
 All notable project changes are documented here.
 
+## [0.9.0] - 2027-01-01
+
+### Added
+- Platform-compatible store distribution choices for PC, Mobile, and Console games.
+- Direct distribution option with lower platform fees and lower store discoverability.
+- PC, mobile, and console storefront options with distinct platform fee rates, listing fees, and visibility multipliers.
+- Store compatibility validation based on the game's selected target platform.
+- Launch forecasts showing selected store, estimated platform fees, listing fee, total launch cost, and expected studio net sales.
+- Daily platform fee deductions before publisher royalties are calculated.
+- Separate tracking of platform fees, publisher royalty accrual, advance recoupment, and publisher cash payouts.
+- Game Studio sales and final-result UI reporting platform fees independently.
+- Smoke tests for store/platform compatibility, listing fees, platform fee deductions, and net revenue reconciliation.
+
+### Changed
+- Publisher royalty share is calculated after the platform/store fee is deducted from gross sales.
+- Store listing fees are charged at launch alongside the marketing campaign cost.
+- Project version updated to 0.9.0.
+
+
 ## [0.8.0] - 2027-01-01
 
 ### Added
