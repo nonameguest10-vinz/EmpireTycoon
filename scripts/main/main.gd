@@ -32,6 +32,10 @@ var project_template_option: OptionButton
 var project_name_input: LineEdit
 var project_template_description_label: Label
 var project_feedback_label: Label
+var project_template_option: OptionButton
+var project_name_input: LineEdit
+var project_template_description_label: Label
+var project_feedback_label: Label
 
 var city_map: Control
 var property_title_label: Label
@@ -346,7 +350,7 @@ func _show_startup_dashboard() -> void:
 	next_panel.add_child(next_box)
 	next_box.add_child(_make_label("NEXT: BUILD YOUR FIRST PRODUCT", 11, COLOR_ACCENT, true))
 	var next_description := _make_label(
-		"Your industry starter project is '%s'. The next development slice will add project creation, staff assignment, development progress, and launch/delivery outcomes." % str(industry.get("starter_project_template", "first_project")),
+		"Your industry starter project is '%s'. Start a project, hire relevant specialists, and advance days to develop it and earn completion revenue." % str(industry.get("starter_project_template", "first_project")),
 		13, COLOR_MUTED, false
 	)
 	next_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -365,7 +369,7 @@ func _show_startup_dashboard() -> void:
 	action_row.add_child(city_button)
 
 	screen_host.add_child(_make_label(
-		"Foundation build 0.4.0 · New Game, industry selection, office setup, and company save are active. Product/project simulation is the next milestone.",
+		"Prototype 0.4.0 · Startup creation, industry-specific hiring, project development, daily operating costs, and completion revenue are available.",
 		10, COLOR_MUTED, false
 	))
 
@@ -418,10 +422,14 @@ func _show_startup_projects() -> void:
 			progress_bar.value = float(project.get("progress", 0.0))
 			progress_bar.custom_minimum_size.y = 18
 			project_box.add_child(progress_bar)
+			var assigned_employee_count := 0
+			var assigned_employee_ids: Variant = project.get("assigned_employee_ids", [])
+			if assigned_employee_ids is Array:
+				assigned_employee_count = assigned_employee_ids.size()
 			project_box.add_child(_make_label(
 				"Daily project cost: %s · Assigned team: %d specialist(s)" % [
 					_format_currency(int(project.get("daily_operating_cost", 0))),
-					(project.get("assigned_employee_ids", []) as Array).size()
+					assigned_employee_count
 				], 12, COLOR_MUTED, false
 			))
 			var advance_button := _make_button("Advance one project day", true)
