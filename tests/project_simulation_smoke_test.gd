@@ -39,14 +39,14 @@ func _init() -> void:
 				checks_passed = false
 				continue
 			if industry_id == "game_dev":
-				var options := GameDevelopmentSimulation.get_design_options()
+				var design_options := GameDevelopmentSimulation.get_design_options()
 				project = GameDevelopmentSimulation.apply_game_concept(project, {
 					"genre": "adventure",
 					"theme": "fantasy",
 					"platform": "pc",
 					"audience": "core",
 					"scope": "standard"
-				}, options)
+				}, design_options)
 				if project.is_empty():
 					checks_passed = false
 					continue
@@ -59,7 +59,7 @@ func _init() -> void:
 				var result: Dictionary = ProjectSimulation.advance_project(project, employees, simulated_day + 1)
 				project = result.get("project", project)
 				daily_cost_total += int(result.get("daily_cost", 0))
-				completion_revenue = int(result.get("revenue", completion_revenue))
+				completion_revenue += int(result.get("revenue", 0))
 				if industry_id != "game_dev" and str(project.get("status", "")) == "completed":
 					break
 
@@ -67,14 +67,28 @@ func _init() -> void:
 				if str(project.get("stage", "")) != "ready_to_launch":
 					checks_passed = false
 				else:
-					var launch_result := GameDevelopmentSimulation.launch_game_project(project, 10.0, 20)
+					var market_options := GameDevelopmentSimulation.get_market_options()
+					var launch_result := GameDevelopmentSimulation.launch_game_project(project, 10.0, 20, {
+						"price": 69000,
+						"campaign_id": "organic",
+						"publisher_id": "self_publish"
+					}, market_options)
 					project = launch_result.get("project", project)
-					completion_revenue = int(launch_result.get("revenue", 0))
+					for sales_day in range(30):
+						var sales_result: Dictionary = ProjectSimulation.advance_project(project, employees, 21 + sales_day)
+						project = sales_result.get("project", project)
+						completion_revenue += int(sales_result.get("revenue", 0))
+					if str(project.get("stage", "")) != "sales_ended":
+						checks_passed = false
+					if int(project.get("sales_units_sold", 0)) != int(project.get("sales_target_units", -1)):
+						checks_passed = false
+					if completion_revenue != int(project.get("sales_net_revenue", -1)):
+						checks_passed = false
 			if str(project.get("status", "")) != "completed":
 				checks_passed = false
 			if float(project.get("progress", 0.0)) < 100.0:
 				checks_passed = false
-			if completion_revenue <= 0:
+			if industry_id != "game_dev" and completion_revenue <= 0:
 				checks_passed = false
 			if daily_cost_total <= 0:
 				checks_passed = false
@@ -89,7 +103,7 @@ func _init() -> void:
 		quit(1)
 		return
 
-	print("Empire Tycoon project tests passed: all five industry templates, progress, costs, quality, and completion revenue.")
+	print("Empire Tycoon project tests passed: all five industry templates, including the Game Studio release-to-sales route.")
 	quit(0)
 
 
