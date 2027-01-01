@@ -352,6 +352,34 @@ func launch_game_project(project_id: String, launch_config: Dictionary) -> bool:
 	return false
 
 
+func start_post_launch_update(project_id: String, update_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "game_dev":
+		return false
+	var projects: Array = startup_company.get("projects", []).duplicate(true)
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) != project_id:
+			continue
+		var result := GameDevelopmentSimulationScript.start_post_launch_update(projects[index], update_id, game_market_options, current_day)
+		if result.is_empty():
+			return false
+		var update_cost := int(result.get("total_cost", 0))
+		if update_cost <= 0 or cash < update_cost:
+			return false
+		projects[index] = result.get("project", projects[index])
+		cash -= update_cost
+		lifetime_costs += update_cost
+		last_daily_revenue = 0
+		last_daily_costs = update_cost
+		last_daily_profit = -update_cost
+		startup_company["post_launch_update_costs_paid"] = int(startup_company.get("post_launch_update_costs_paid", 0)) + update_cost
+		startup_company["projects"] = projects
+		startup_company["cash"] = cash
+		_save_game()
+		state_changed.emit()
+		return true
+	return false
+
+
 func renew_publisher_contract(project_id: String, contract_terms_id: String) -> bool:
 	if not has_new_startup or selected_industry_id != "game_dev":
 		return false
@@ -565,13 +593,17 @@ func advance_day() -> void:
 			if contract_status.is_empty() and int(project.get("publisher_contract_term_days", 0)) > 0:
 				contract_status = "active"
 			var has_active_publisher_contract := contract_status == "active"
+			var active_update: Dictionary = project.get("post_launch_update_active", {})
+			var has_active_post_launch_update := not active_update.is_empty()
 			if status == "in_progress" and (industry_id != "game_dev" or stage in ["development", "qa"]):
 				should_advance = true
 			elif industry_id == "game_dev" and stage == "launched" and (
-				int(project.get("sales_days_remaining", 0)) > 0 or has_active_publisher_contract
+				int(project.get("sales_days_remaining", 0)) > 0 or has_active_publisher_contract or has_active_post_launch_update
 			):
 				should_advance = true
-			elif industry_id == "game_dev" and stage == "sales_ended" and has_active_publisher_contract:
+			elif industry_id == "game_dev" and stage == "sales_ended" and (
+				has_active_publisher_contract or has_active_post_launch_update
+			):
 				should_advance = true
 			if not should_advance:
 				continue
