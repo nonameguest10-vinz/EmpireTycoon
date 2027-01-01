@@ -511,6 +511,11 @@ func _show_project_creation_panel() -> void:
 		project_template_option.add_item(str(template.get("name", "Project")))
 		project_template_option.set_item_metadata(project_template_option.item_count - 1, str(template.get("id", "")))
 	create_box.add_child(project_template_option)
+	project_name_input = LineEdit.new()
+	project_name_input.placeholder_text = "Project name"
+	project_name_input.custom_minimum_size.y = 42
+	if not templates.is_empty():
+		project_name_input.text = str(templates[0].get("default_project_name", "My First Project"))
 	create_box.add_child(project_name_input)
 
 	game_design_controls.clear()
@@ -614,7 +619,7 @@ func _refresh_project_template_description() -> void:
 
 
 func _on_create_project_pressed() -> void:
-	if not GameState.create_project(_selected_project_template_id(), project_name_input.text):
+	if not GameState.create_project(_selected_project_template_id(), project_name_input.text, _selected_game_concept()):
 		if is_instance_valid(project_feedback_label):
 			project_feedback_label.text = "The project could not be started. Check the selected template, project name, and available cash."
 		return
