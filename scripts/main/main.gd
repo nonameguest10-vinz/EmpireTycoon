@@ -840,7 +840,7 @@ func _refresh_game_launch_forecast() -> void:
 		return
 	var campaign_cost := int(forecast.get("campaign_cost", 0))
 	var total_launch_cost := int(forecast.get("total_launch_cost", campaign_cost))
-	game_launch_forecast_label.text = "EXPECTED PLAYER REVIEWS & CAMPAIGN LIFT\nRating: %.1f/10 · Approx. %s reviews\nEstimated sales: %s units\nOrganic baseline: %s units · Campaign lift: +%s units\nIncremental gross sales: %s · Est. campaign ROI: %.1f%%\nGross revenue: %s\nPublisher royalties accrued: %s\nCash payout after advance recoup: %s\nStudio net sales: %s\nPublisher advance: %s · Advance remaining: %s · %s-day term\nCampaign cost: %s\nCash after launch: %s" % [
+	game_launch_forecast_label.text = "EXPECTED PLAYER REVIEWS & CAMPAIGN LIFT\nRating: %.1f/10 · Approx. %s reviews\nEstimated sales: %s units\nOrganic baseline: %s units · Campaign lift: +%s units\nIncremental gross sales: %s · Est. campaign ROI: %.1f%%\nStore: %s · Platform fee: %s · Listing: %s\nGross revenue: %s\nPublisher royalties accrued: %s\nCash payout after advance recoup: %s\nStudio net sales: %s\nPublisher advance: %s · Advance remaining: %s · %s-day term\nCampaign cost: %s · Total launch cost: %s\nCash after launch: %s" % [
 		float(forecast.get("review_score", 0.0)),
 		_format_integer(int(forecast.get("estimated_review_count", 0))),
 		_format_integer(int(forecast.get("target_units", 0))),
