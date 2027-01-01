@@ -330,16 +330,18 @@ func launch_game_project(project_id: String, launch_config: Dictionary) -> bool:
 		if result.is_empty():
 			return false
 		var marketing_cost := int(result.get("marketing_cost", 0))
+		var distribution_listing_fee := int(result.get("distribution_listing_fee", 0))
+		var total_launch_cost := marketing_cost + distribution_listing_fee
 		var publisher_advance := int(result.get("publisher_advance", 0))
-		if cash + publisher_advance < marketing_cost:
+		if cash + publisher_advance < total_launch_cost:
 			return false
 		projects[index] = result.get("project", projects[index])
-		cash += publisher_advance - marketing_cost
+		cash += publisher_advance - total_launch_cost
 		startup_company["publisher_advances_received"] = int(startup_company.get("publisher_advances_received", 0)) + publisher_advance
-		lifetime_costs += marketing_cost
+		lifetime_costs += total_launch_cost
 		last_daily_revenue = 0
-		last_daily_costs = marketing_cost
-		last_daily_profit = publisher_advance - marketing_cost
+		last_daily_costs = total_launch_cost
+		last_daily_profit = publisher_advance - total_launch_cost
 		business_reputation = minf(100.0, business_reputation + 0.15)
 		startup_company["projects"] = projects
 		startup_company["cash"] = cash
