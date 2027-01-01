@@ -241,7 +241,7 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 
 ## 13. Current prototype implementation (0.4.0)
 
-The 0.4.0 slice moves the new-game path to a selectable technology startup. It establishes startup data/state and basic management screens, but does not yet implement product/project simulation.
+The 0.4.0 slice moves the new-game path to a selectable technology startup and introduces a first playable project lifecycle. Each industry has one starter project template, with setup cost, development duration, daily operating cost, role recommendations, quality, and completion revenue. This is a foundation loop rather than the full depth of each industry.
 
 Implemented in 0.4.0:
 - New Game screen with founder name, gender, starting-industry, company-name, and compatible-office selection.
@@ -249,7 +249,10 @@ Implemented in 0.4.0:
 - Three startup office options with deposits, setup costs, daily rent, and employee capacity.
 - Generic startup company creation with explicit founder ownership and founder/CEO management appointment.
 - Industry-specific starter employee candidate pools and hiring eligibility checks.
-- Generic startup dashboard, employee hiring screen, and startup-office view on the Nova City map.
+- Industry-specific starter project templates and a shared project simulation.
+- Project creation, automatic assignment of available matching-role staff, daily progress, operating costs, quality calculation, completion revenue, and project history.
+- Project management screen with progress indicator and day-advance action.
+- Generic startup dashboard, employee hiring screen, project screen, and startup-office view on the Nova City map.
 - Save schema version 4 storing selected industry, startup office, company record, cash, employees, and candidate availability.
 - Legacy save handling that retains version 3 restaurant saves in their original restaurant mode rather than silently converting them.
 - Scrollable main content area for mobile-height screens.
@@ -286,7 +289,7 @@ Not yet implemented or verified:
 - [x] Replace the new-game restaurant storefront flow with startup office properties.
 - [x] Add industry-specific candidate pools and employee capacity checks.
 - [x] Keep version 3 restaurant saves in legacy mode without silently converting them.
-- [ ] Add a unified finance ledger and industry-aware day simulation.
+- [ ] Add a unified finance ledger and richer industry-aware day simulation.
 
 ### Phase 2 — Hybrid office and city
 - Add a compact office interior as the first hub.
@@ -296,10 +299,14 @@ Not yet implemented or verified:
 - Reuse the city/property map where practical, replacing restaurant-specific property labels and balancing.
 
 ### Phase 3 — Shared project and product engine
-- Create projects with scope, budget, duration, assigned staff, and status.
-- Simulate progress and operating costs independently from UI.
-- Calculate quality/outcomes from skill fit, scope, budget/time, testing, marketing, and market conditions.
-- Add launch/delivery, revenue, reputation, and post-launch/support states.
+- [x] Add shared project creation from an industry-specific template.
+- [x] Persist project name, industry/template, duration, progress, team assignment, daily operating cost, quality, and completion revenue.
+- [x] Simulate project progress and daily project/office/payroll costs independently from UI.
+- [x] Calculate initial progress and quality modifiers from assigned employee productivity and experience.
+- [x] Add project management UI for starting projects, viewing progress, and advancing a project day.
+- [x] Add project lifecycle smoke tests for all five starting industries.
+- [ ] Expand project choices with scope, budget, milestones, QA/rework, marketing, and market conditions.
+- [ ] Add post-launch updates, recurring revenue, client support, and repeat projects.
 
 ### Phase 4 — Industry modules
 - Implement Game Development as the first fully featured product module.
