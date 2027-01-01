@@ -1011,6 +1011,7 @@ func _add_post_launch_update_controls(project: Dictionary, parent: VBoxContainer
 		var start_button := _make_button("Start Post-Launch Update", true)
 		start_button.disabled = selector.item_count == 0 or GameState.cash < minimum_cost
 		start_button.pressed.connect(_on_start_post_launch_update_pressed.bind(project_id, selector))
+		selector.item_selected.connect(_on_post_launch_update_selection_changed.bind(options, start_button))
 		box.add_child(start_button)
 	else:
 		box.add_child(_make_label("UPDATE IN PROGRESS · %s\nRemaining: %d/%d days · Prepaid cost: %s" % [
@@ -1034,6 +1035,15 @@ func _add_post_launch_update_controls(project: Dictionary, parent: VBoxContainer
 				_format_integer(int(record.get("sales_units_during_update", 0))),
 				_format_currency(int(record.get("gross_sales_during_update", 0)))
 			], 11, COLOR_MUTED, false))
+
+
+func _on_post_launch_update_selection_changed(index: int, options: Array, start_button: Button) -> void:
+	if not is_instance_valid(start_button) or index < 0 or index >= options.size():
+		return
+	var selected: Dictionary = options[index]
+	var duration := maxi(1, int(selected.get("duration_days", 1)))
+	var total_cost := maxi(0, int(selected.get("upfront_cost", 0))) + maxi(0, int(selected.get("daily_cost", 0))) * duration
+	start_button.disabled = GameState.cash < total_cost
 
 
 func _on_start_post_launch_update_pressed(project_id: String, selector: OptionButton) -> void:
