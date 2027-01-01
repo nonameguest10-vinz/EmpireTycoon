@@ -14,7 +14,12 @@ All notable project changes are documented here.
 - Save schema version 4 with selected industry, startup office, generic company record, and employee state.
 - Legacy mode for version 3 restaurant saves, preventing automatic reinterpretation as technology startups.
 - Scrollable main content area for mobile screens.
+- Godot CI now validates startup catalogs and project lifecycle logic across all five starting industries.
 - Expanded startup smoke test for all five industries, office compatibility, candidate pools, sector catalog, and company ownership.
+- Five industry-specific starter project templates and a shared project lifecycle simulation.
+- Project creation, matching-role employee assignment, daily progress, operating costs, team-based speed/quality, and completion revenue.
+- Project management screen with template details, progress bar, project history, and day-advance action.
+- Dedicated project simulation smoke test covering all five starting industries.
 
 ### Changed
 - New games now start as a selectable technology startup instead of the restaurant-first flow.
