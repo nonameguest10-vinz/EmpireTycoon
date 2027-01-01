@@ -4,7 +4,7 @@
 **Current project version:** 0.12.0 (Post-launch updates)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
-**Last progress review:** 2027-01-01
+**Last progress review:** 2027-01-02
 
 > Progress percentages are manual milestone estimates, not automated test coverage. A feature is marked complete only when the implementation exists; where automated validation is available, the test must pass. A passing headless CI run does not mean the feature has been verified on an Android device.
 
@@ -169,12 +169,13 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 **0.12 target — Post-launch updates**
 
-1. Select a store compatible with the game's target platform.
-2. Compare store visibility, platform fee percentage, and listing fee.
-3. Include store fees and listing costs in the launch forecast.
-4. Deduct platform fees before calculating publisher royalties.
-5. Keep store fees, publisher royalty accrual, advance recoupment, and publisher cash payout separately reportable.
-6. Validate compatibility and revenue reconciliation with automated tests.
+1. Select a released Game Studio product in either its active sales period or completed-sales state.
+2. Choose a Critical Bug Fix, Quality & Stability Patch, or Major Post-Launch Update.
+3. Show the upfront cost, per-day cost, total prepaid cost, and duration before starting.
+4. Progress update work alongside live sales; never pause or reset the existing sales curve.
+5. On completion, apply quality, player-rating, and company-reputation improvements so remaining sales demand can respond.
+6. Persist update history and report cost, duration, rating/quality/reputation changes, and sales earned during the update.
+7. Validate invalid transitions, duplicate active updates, cost totals, uninterrupted sales, post-update impact, and sales-ended update progress.
 
 The publisher contract lifecycle is implemented in 0.11. Version 0.12 adds post-launch hotfixes and updates with prepaid time/cost, uninterrupted sales, quality/rating/reputation recovery, and persisted impact reporting. The next Game Studio milestones are DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
 
