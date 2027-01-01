@@ -159,9 +159,15 @@ static func _build_launch_metrics(
 
 	var campaign_id := str(launch_config.get("campaign_id", "organic"))
 	var publisher_id := str(launch_config.get("publisher_id", "self_publish"))
+	var distribution_id := str(launch_config.get("distribution_id", "direct_distribution"))
 	var campaign := _find_option(market_options.get("marketing_campaigns", []), campaign_id)
 	var publisher := _find_option(market_options.get("publishers", []), publisher_id)
-	if campaign.is_empty() or publisher.is_empty():
+	var distribution := _find_option(market_options.get("distribution_stores", []), distribution_id)
+	var game_platform_id := str(project.get("game_concept", {}).get("platform_id", ""))
+	var supported_platforms: Variant = distribution.get("supported_platforms", [])
+	if campaign.is_empty() or publisher.is_empty() or distribution.is_empty():
+		return {}
+	if not supported_platforms is Array or not supported_platforms.has(game_platform_id):
 		return {}
 
 	var quality := clampf(float(project.get("quality_score", 50.0)), 0.0, 100.0)
@@ -171,8 +177,9 @@ static func _build_launch_metrics(
 	var elasticity := maxf(0.0, float(pricing.get("price_elasticity", 0.72)))
 	var price_multiplier := clampf(pow(float(reference_price) / float(price), elasticity), 0.45, 1.80)
 	var publisher_visibility := float(publisher.get("visibility_multiplier", 1.0))
+	var store_visibility := float(distribution.get("visibility_multiplier", 1.0))
 	var campaign_demand_multiplier := maxf(0.0, float(campaign.get("demand_multiplier", 1.0)))
-	var organic_demand_multiplier := review_multiplier * price_multiplier * publisher_visibility
+	var organic_demand_multiplier := review_multiplier * price_multiplier * publisher_visibility * store_visibility
 	var demand_multiplier := organic_demand_multiplier * campaign_demand_multiplier
 	var base_units := float(project.get("base_completion_revenue", 0)) / float(reference_price)
 	var maximum_units := maxi(1, int(sales.get("maximum_target_units", 12000)))
@@ -192,19 +199,30 @@ static func _build_launch_metrics(
 		float(campaign_cost) / float(campaign_incremental_units)
 		if campaign_incremental_units > 0 else 0.0
 	)
+	var platform_fee_rate := clampf(float(distribution.get("platform_fee_rate", 0.0)), 0.0, 0.50)
+	var estimated_platform_fee := int(round(float(gross_forecast) * platform_fee_rate))
+	var estimated_store_net := gross_forecast - estimated_platform_fee
 	var publisher_share := clampf(float(publisher.get("revenue_share", 0.0)), 0.0, 0.80)
-	var publisher_share_accrued := int(round(float(gross_forecast) * publisher_share))
+	var publisher_share_accrued := int(round(float(estimated_store_net) * publisher_share))
 	var publisher_advance := maxi(0, int(publisher.get("advance", 0)))
 	var advance_recoupable := bool(publisher.get("advance_recoupable", false))
 	var projected_advance_recouped := mini(publisher_advance, publisher_share_accrued) if advance_recoupable else 0
 	var projected_publisher_cash_paid := publisher_share_accrued - projected_advance_recouped
-	var net_forecast := gross_forecast - projected_publisher_cash_paid
+	var net_forecast := estimated_store_net - projected_publisher_cash_paid
+	var listing_fee := maxi(0, int(distribution.get("listing_fee", 0)))
+	var total_launch_cost := campaign_cost + listing_fee
 	var estimated_review_count := maxi(3, int(round(float(target_units) * 0.08 * float(campaign.get("review_count_multiplier", 1.0)))))
 
 	return {
 		"price": price,
 		"campaign_id": campaign_id,
 		"campaign_name": str(campaign.get("name", "")),
+		"distribution_id": distribution_id,
+		"distribution_name": str(distribution.get("name", "")),
+		"platform_fee_rate": platform_fee_rate,
+		"estimated_platform_fee": estimated_platform_fee,
+		"listing_fee": listing_fee,
+		"total_launch_cost": total_launch_cost,
 		"campaign_cost": campaign_cost,
 		"campaign_demand_multiplier": campaign_demand_multiplier,
 		"organic_target_units": organic_target_units,
@@ -217,6 +235,7 @@ static func _build_launch_metrics(
 		"publisher_name": str(publisher.get("name", "")),
 		"publisher_share": publisher_share,
 		"publisher_visibility_multiplier": float(publisher.get("visibility_multiplier", 1.0)),
+		"distribution_visibility_multiplier": store_visibility,
 		"publisher_advance": publisher_advance,
 		"publisher_contract_term_days": maxi(0, int(publisher.get("contract_term_days", 0))),
 		"publisher_advance_recoupable": advance_recoupable,
@@ -253,6 +272,11 @@ static func launch_game_project(
 	updated["marketing_campaign_id"] = str(forecast["campaign_id"])
 	updated["marketing_campaign_name"] = str(forecast["campaign_name"])
 	updated["marketing_campaign_cost"] = int(forecast["campaign_cost"])
+	updated["distribution_id"] = str(forecast.get("distribution_id", "direct_distribution"))
+	updated["distribution_name"] = str(forecast.get("distribution_name", "Direct Distribution"))
+	updated["platform_fee_rate"] = float(forecast.get("platform_fee_rate", 0.0))
+	updated["distribution_listing_fee"] = int(forecast.get("listing_fee", 0))
+	updated["sales_platform_fee_paid"] = 0
 	updated["marketing_campaign_demand_multiplier"] = float(forecast.get("campaign_demand_multiplier", 1.0))
 	updated["marketing_organic_target_units"] = int(forecast.get("organic_target_units", forecast["target_units"]))
 	updated["marketing_incremental_units_forecast"] = int(forecast.get("campaign_incremental_units", 0))
@@ -297,6 +321,8 @@ static func launch_game_project(
 		"project": updated,
 		"revenue": 0,
 		"marketing_cost": int(forecast["campaign_cost"]),
+		"distribution_listing_fee": int(forecast.get("listing_fee", 0)),
+		"total_launch_cost": int(forecast.get("total_launch_cost", forecast["campaign_cost"])),
 		"publisher_advance": int(forecast.get("publisher_advance", 0)),
 		"forecast": forecast
 	}
@@ -333,17 +359,21 @@ static func advance_sales_day(project: Dictionary, market_options: Dictionary = 
 
 	var price := maxi(0, int(updated.get("launch_price", 0)))
 	var gross_revenue := units_sold * price
+	var platform_fee_rate := clampf(float(updated.get("platform_fee_rate", 0.0)), 0.0, 0.50)
+	var platform_fee := int(round(float(gross_revenue) * platform_fee_rate))
+	var store_net_revenue := gross_revenue - platform_fee
 	var share_rate := clampf(float(updated.get("publisher_revenue_share", 0.0)), 0.0, 0.80)
-	var publisher_share_due := int(round(float(gross_revenue) * share_rate))
+	var publisher_share_due := int(round(float(store_net_revenue) * share_rate))
 	var advance_remaining := maxi(0, int(updated.get("publisher_advance_remaining", 0)))
 	var advance_recouped := mini(advance_remaining, publisher_share_due) if bool(updated.get("publisher_advance_recoupable", false)) else 0
 	var publisher_cash_paid := publisher_share_due - advance_recouped
-	var net_revenue := gross_revenue - publisher_cash_paid
+	var net_revenue := store_net_revenue - publisher_cash_paid
 
 	updated["sales_units_sold"] = int(updated.get("sales_units_sold", 0)) + units_sold
 	updated["sales_days_elapsed"] = elapsed + 1
 	updated["sales_days_remaining"] = maxi(0, duration - elapsed - 1)
 	updated["sales_gross_revenue"] = int(updated.get("sales_gross_revenue", 0)) + gross_revenue
+	updated["sales_platform_fee_paid"] = int(updated.get("sales_platform_fee_paid", 0)) + platform_fee
 	updated["sales_publisher_share_accrued"] = int(updated.get("sales_publisher_share_accrued", 0)) + publisher_share_due
 	updated["sales_publisher_share_recouped"] = int(updated.get("sales_publisher_share_recouped", 0)) + advance_recouped
 	updated["publisher_advance_remaining"] = advance_remaining - advance_recouped
@@ -399,6 +429,7 @@ static func advance_sales_day(project: Dictionary, market_options: Dictionary = 
 		"daily_cost": 0,
 		"revenue": net_revenue,
 		"gross_revenue": gross_revenue,
+		"platform_fee": platform_fee,
 		"publisher_share": publisher_share_due,
 		"publisher_cash_paid": publisher_cash_paid,
 		"advance_recouped": advance_recouped,
