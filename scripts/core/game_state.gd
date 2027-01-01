@@ -244,8 +244,6 @@ func create_project(template_id: String, project_name: String, game_concept: Dic
 	if clean_name.is_empty():
 		clean_name = str(template.get("default_project_name", template.get("name", "New Project")))
 	var setup_cost := maxi(0, int(template.get("setup_cost", 0)))
-	if cash < setup_cost:
-		return false
 
 	var required_roles: Array = template.get("required_roles", [])
 	var support_roles: Array = template.get("support_roles", [])
@@ -273,8 +271,11 @@ func create_project(template_id: String, project_name: String, game_concept: Dic
 		if project.is_empty():
 			return false
 
-	cash -= setup_cost
-	lifetime_costs += setup_cost
+	var final_setup_cost := maxi(0, int(project.get("setup_cost", setup_cost)))
+	if cash < final_setup_cost:
+		return false
+	cash -= final_setup_cost
+	lifetime_costs += final_setup_cost
 	project_ids.append(project_id)
 	startup_company["project_ids"] = project_ids
 	var projects: Array = startup_company.get("projects", [])
