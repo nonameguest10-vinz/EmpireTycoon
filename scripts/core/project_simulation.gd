@@ -17,6 +17,9 @@ static func create_project(
 		return {}
 	if float(template.get("base_daily_progress", 0.0)) <= 0.0:
 		return {}
+	var required_roles: Variant = template.get("required_roles", [])
+	if not required_roles is Array:
+		return {}
 
 	return {
 		"project_id": project_id,
