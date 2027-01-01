@@ -264,12 +264,18 @@ Retained from the 0.3.0 baseline:
 - Local JSON save with backup recovery.
 - Restaurant economy and hospitality data for legacy-save compatibility only.
 
+Validated in CI:
+- Godot 4.3.0 project import and headless startup.
+- Existing economy/data smoke test.
+- Startup foundation smoke test for all five industries, compatible offices, candidate roles, business sectors, and company ownership.
+- Project simulation smoke test for all five industry templates, including progress, costs, quality, and completion revenue.
+
 Not yet implemented or verified:
-- Shared product/project creation, progress, QA, launch/delivery, and revenue generation.
+- Deep industry-specific mechanics beyond the shared starter project lifecycle (for example game reviews/sales curves, client change requests, AI accuracy, media audience analytics, and hardware production/inventory).
+- Dedicated QA milestones, rework, scope/budget controls, marketing, market trends, recurring revenue, and post-launch support.
 - A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
-- Industry-specific business loops beyond the initial setup and employee catalogs.
 - Automated save/load round-trip and legacy-save recovery tests on the live state model.
-- Android export, installation, and physical-device testing.
+- Android export, APK artifact verification, installation, and physical-device testing.
 
 ## 14. Revised implementation roadmap
 
