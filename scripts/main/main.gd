@@ -538,6 +538,7 @@ func _show_startup_projects() -> void:
 					project_box.add_child(sales_button)
 				else:
 					project_box.add_child(_make_label("Sales period completed.", 12, COLOR_ACCENT, true))
+				_add_publisher_contract_controls(project, project_box)
 			elif stage == "sales_ended":
 				project_box.add_child(_make_label(
 					"FINAL MARKET RESULTS\nPlayer rating: %.1f/10 (%s reviews)\nPositive: %s · Neutral: %s · Negative: %s\nUnits sold: %s · Gross sales: %s\nStore: %s · Platform fees paid: %s · Listing fee: %s\nPublisher advance: %s · Unrecouped: %s\nRoyalties accrued: %s · Recouped: %s · Cash payout: %s\nStudio net sales revenue: %s\nMarketing spend: %s" % [
@@ -560,6 +561,7 @@ func _show_startup_projects() -> void:
 						_format_currency(int(project.get("marketing_campaign_cost", 0)))
 					], 12, COLOR_ACCENT, true
 				))
+				_add_publisher_contract_controls(project, project_box)
 		else:
 			if completed:
 				project_box.add_child(_make_label(
@@ -905,6 +907,76 @@ func _on_advance_project_day_pressed() -> void:
 
 func _on_launch_game_pressed(project_id: String) -> void:
 	GameState.launch_game_project(project_id, _get_game_launch_config())
+
+
+func _add_publisher_contract_controls(project: Dictionary, parent: VBoxContainer) -> void:
+	var publisher_id := str(project.get("publisher_id", ""))
+	var contract_status := str(project.get("publisher_contract_status", "none"))
+	if publisher_id.is_empty() or publisher_id == "self_publish" or contract_status == "none":
+		return
+	var project_id := str(project.get("project_id", ""))
+	var remaining_days := maxi(0, int(project.get("publisher_contract_days_remaining", project.get("publisher_contract_term_days", 0))))
+	var settlement_fee := maxi(0, int(project.get("publisher_advance_remaining", 0)))
+	var panel := _make_card()
+	parent.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	box.add_child(_make_label("PUBLISHER CONTRACT MANAGEMENT", 11, COLOR_ACCENT, true))
+	match contract_status:
+		"active":
+			box.add_child(_make_label(
+				"ACTIVE · %s days remaining · %d%% royalty share\nEarly termination requires settling the outstanding advance in full: %s." % [
+					_format_integer(remaining_days),
+					int(round(float(project.get("publisher_revenue_share", 0.0)) * 100.0)),
+					_format_currency(settlement_fee)
+				],
+				12, COLOR_MUTED, false
+			))
+			var terminate_button := _make_button("Terminate & Settle · %s" % _format_currency(settlement_fee), false)
+			terminate_button.disabled = GameState.cash < settlement_fee
+			terminate_button.pressed.connect(_on_terminate_publisher_contract_pressed.bind(project_id))
+			box.add_child(terminate_button)
+		"expired":
+			box.add_child(_make_label(
+				"EXPIRED · No further publisher royalty is charged. The outstanding advance remains due until renewed or settled: %s." % _format_currency(settlement_fee),
+				12, COLOR_MUTED, false
+			))
+			var renewal_terms_option := OptionButton.new()
+			renewal_terms_option.custom_minimum_size.y = 42
+			renewal_terms_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var terms: Variant = GameState.get_game_market_options().get("publisher_contract_terms", [])
+			if terms is Array:
+				for option in terms:
+					renewal_terms_option.add_item(str(option.get("name", "Renewal terms")))
+					renewal_terms_option.set_item_metadata(renewal_terms_option.item_count - 1, str(option.get("id", "standard")))
+			box.add_child(renewal_terms_option)
+			var renew_button := _make_button("Renew Publisher Contract", true)
+			renew_button.disabled = renewal_terms_option.item_count == 0
+			renew_button.pressed.connect(_on_renew_publisher_contract_pressed.bind(project_id, renewal_terms_option))
+			box.add_child(renew_button)
+			var settle_button := _make_button("Close & Settle · %s" % _format_currency(settlement_fee), false)
+			settle_button.disabled = GameState.cash < settlement_fee
+			settle_button.pressed.connect(_on_terminate_publisher_contract_pressed.bind(project_id))
+			box.add_child(settle_button)
+		"terminated":
+			box.add_child(_make_label(
+				"TERMINATED · Outstanding advance settled: %s. No further publisher royalties apply." % _format_currency(
+					int(project.get("publisher_advance_buyout_paid", 0))
+				),
+				12, COLOR_MUTED, false
+			))
+
+
+func _on_terminate_publisher_contract_pressed(project_id: String) -> void:
+	GameState.terminate_publisher_contract(project_id)
+
+
+func _on_renew_publisher_contract_pressed(project_id: String, terms_option: OptionButton) -> void:
+	if not is_instance_valid(terms_option) or terms_option.item_count == 0:
+		return
+	var terms_id := str(terms_option.get_item_metadata(terms_option.selected))
+	GameState.renew_publisher_contract(project_id, terms_id)
 
 
 func _show_startup_employees() -> void:
