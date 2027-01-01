@@ -407,7 +407,7 @@ static func _append_player_reviews(
 		var phrase_list: Variant = group.get("phrases", [])
 		if int(group.get("count", 0)) <= 0 or not phrase_list is Array or phrase_list.is_empty():
 			continue
-		var phrase_index := (sales_day + group_index + project_name.length()) % phrase_list.size()
+		var phrase_index: int = (sales_day + group_index + project_name.length()) % phrase_list.size()
 		samples.append({
 			"day": sales_day,
 			"sentiment": str(group.get("sentiment", "neutral")),
