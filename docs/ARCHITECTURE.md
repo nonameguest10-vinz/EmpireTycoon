@@ -1,45 +1,142 @@
 # Empire Tycoon — Technical Architecture
 
-## Current prototype boundaries
+## Product direction
 
-- `GameState` is the authoritative runtime state and coordinates catalogs, business actions, economy calculations, and persistence.
-- `EconomySimulation` is stateless. It receives explicit business, location, payroll, and productivity values and returns a result dictionary; it does not read UI nodes or mutate game state.
-- `SaveManager` owns local JSON persistence and attempts recovery from the previous save backup when the primary save cannot be parsed.
-- `CityMap` is a presentation/input component. It draws the schematic Nova City map, handles tap-to-move and property taps, and emits a property ID. It does not own money or business state.
-- Property, business, and employee definitions live in `data/` so balancing can be changed without rewriting the UI.
-- Main UI scripts build screens and forward player actions to `GameState`; they should not calculate finances.
+Empire Tycoon is an Android-first hybrid technology-business tycoon. The founder avatar can move around the office and Nova City and interact with contextual objects/NPCs. Business decisions remain primarily in management screens. The first company is a technology startup selected by the player at new-game creation.
+
+The architecture must support multiple industries without embedding industry rules in UI scripts or the core company state.
+
+## Architecture principles
+
+- **Shared core, modular industries:** finance, employees, properties, time, reputation, persistence, and progression are shared services. Product/project rules are industry modules.
+- **Data-driven catalogs:** industries, roles, products, project templates, properties, costs, and opportunities are defined in data files.
+- **Simulation separate from presentation:** simulation services accept explicit data and return results; they do not read UI nodes.
+- **Hybrid UI:** world scenes handle movement and contextual interaction; management screens handle detailed operations.
+- **Offline-first:** all core game state and simulation run locally.
+- **Save compatibility:** schema changes are versioned, with explicit migration and backup recovery.
+
+## Proposed module boundaries
+
+### Core state and services
+
+- `GameState`: authoritative runtime state and command coordinator. Holds founder, selected industry, company portfolio, cash/ledger, employees, projects, properties, day, reputation, and progression.
+- `CompanyModel`: company identity, industry ID, status, reputation, valuation, cash references, and owned assets.
+- `TimeSimulation`: advances day/week and dispatches scheduled simulation steps.
+- `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
+- `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
+- `ProjectService`: project lifecycle, staff assignment, progress, deadline, quality, completion, and outcome.
+- `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, and expansion opportunities.
+- `SaveManager`: versioned JSON persistence, backup, recovery, and migrations.
+
+### Industry modules
+
+Each industry module implements a narrow contract and owns its catalog and product-specific simulation. Suggested initial modules:
+
+- `GameDevelopmentModule`: game concept, genre/theme/platform, team fit, development, QA, launch, sales curve, DLC/royalties.
+- `SoftwareHouseModule`: client brief, proposal, estimate, development, QA, delivery, maintenance, project fees.
+- `AIAndAutomationModule`: use case, prototype, validation, deployment, compute/operating cost, licensing/subscriptions.
+- `DigitalMediaModule`: content planning, production, publishing, reach, engagement, advertising/subscriptions.
+- `HardwareIoTModule`: design, prototype, component/BOM cost, testing, manufacturing, inventory, sales, warranty.
+
+Industry modules must not directly manipulate scene nodes. They receive serializable inputs and return simulation results.
+
+## Data model direction
+
+Use stable string IDs rather than display labels.
+
+- `industry_id`: e.g. `game_dev`, `software_house`, `ai_automation`, `digital_media`, `hardware_iot`.
+- `company_id`: stable unique company identifier.
+- `employee_id`, `property_id`, `project_id`, `opportunity_id`: stable identifiers.
+- `project_type_id`: industry-specific template identifier.
+- Employee roles and skills are tagged; industry catalogs determine role eligibility and recommended specialties.
+
+A company should reference its industry by ID. Display name, descriptions, icons, starting budgets, available roles, project templates, and revenue model should come from industry data rather than hardcoded UI conditionals.
 
 ## Data flow
 
-1. The player selects a property in the city map.
-2. The UI asks `GameState` for the matching property definition.
-3. Renting validates availability and cash, deducts the deposit, and persists the selected property.
-4. Starting a restaurant validates the selected rental and setup capital.
-5. The player recruits staff from the available candidate catalog.
-6. The daily economy combines location demand, demand cycle, staff productivity, base operating costs, payroll, and rent.
-7. Revenue, costs, and profit update `GameState`; the state is saved and the UI refreshes through a signal.
+1. New-game UI collects founder identity and selected industry ID.
+2. `GameState` validates the industry catalog entry and creates the founder and startup company.
+3. Startup setup assigns starting cash, initial office/property, reputation, and available hiring candidates from the selected industry definition.
+4. The player moves the avatar in the office/city scene and triggers contextual interactions.
+5. Management UI sends commands to `GameState` (hire, rent, create project, assign staff, set budget, launch/deliver).
+6. Shared services validate and execute commands.
+7. The selected industry module calculates project-specific progress, quality, and revenue/outcome.
+8. `FinanceSimulation` applies the resulting income and costs; `TimeSimulation` advances the calendar.
+9. `GameState` emits state-change signals, saves, and the UI refreshes.
 
-## Persistence
+## Hybrid presentation boundaries
 
-The save uses a versioned JSON dictionary. Version 2 introduced property rental, location demand, and daily rent. Version 3 adds the hired employee roster and remaining starter candidate IDs.
+- `CityMap` and office scenes own rendering, avatar navigation, hit testing, and contextual interaction signals only.
+- A player controller owns tap-to-move path/target behavior; it does not own company finances.
+- Contextual interactables emit IDs/actions (e.g. `computer_terminal`, `meeting_room`, `property_001`).
+- Main UI routes actions to `GameState` and opens relevant management screens.
+- Routine management actions must remain possible from menus; avatar movement should add immersion and discovery, not become a repetitive prerequisite.
 
-The loader has a small migration path for prototype 0.1.0 saves that already contain a restaurant but do not have a property ID. A backup of the previous save is retained before writing the next save. If the primary JSON is invalid, the loader tries the backup.
+## Finance and simulation boundaries
 
-## Economy boundaries
+Shared finance categories include:
+- Revenue and other income.
+- Payroll and hiring costs.
+- Office rent, property, and utilities.
+- Equipment and capital expenditure.
+- Research/development and project expenses.
+- Production, hosting, compute, component, inventory, or support costs.
+- Marketing, taxes, financing, and maintenance.
 
-The first restaurant model is intentionally deterministic and transparent:
-- Location demand scales expected revenue.
-- A small day cycle varies demand.
-- A capped team productivity multiplier scales revenue.
-- Base operating costs, daily payroll, and daily rent reduce profit.
-- Employee hiring fees are paid once at recruitment.
+Industry modules provide industry-specific inputs; shared finance code handles ledger posting and totals. Avoid restaurant-only assumptions such as food inventory or customer table throughput in generic finance code.
 
-Balance values are placeholders and must be adjusted after playtesting.
+## Save and migration strategy
 
-## Future systems
+The existing prototype uses versioned JSON with a previous-save backup and recovery fallback. Preserve that safety mechanism.
 
-The same boundaries can support multiple businesses, employee training and promotions, generated opportunities, acquisitions, family relationships, and succession. Those systems should be modeled as data and simulation services, not embedded in scene scripts.
+The current version 3 schema includes restaurant/property/employee-specific fields. The technology-startup pivot should introduce an explicit next schema version with:
+- Founder profile.
+- Selected industry ID.
+- Generic company record.
+- Generic property/office reference.
+- Employee roster and candidate IDs.
+- Project/product records.
+- Finance ledger and time state.
+- Reputation and progression.
 
-## Validation status
+Migration policy:
+- Never silently reinterpret restaurant-only data as a technology company.
+- Preserve the original save backup before migration.
+- If a legacy restaurant save is loaded, either migrate it as a clearly labeled legacy company with its old business type retained, or present a safe new-game/legacy-save choice.
+- Unknown industry IDs or malformed project records must fail safely with a recoverable message.
+- Test both successful migration and backup recovery.
 
-GitHub Actions performs a headless Godot import and startup check. Android export and real-device testing remain separate validation steps and must not be considered complete until an APK is built and tested.
+## Testing strategy
+
+- Unit/smoke tests for industry catalog validity and unique IDs.
+- New-game tests for all five industry selections.
+- Shared finance tests for payroll, rent, project expenses, revenue, and profit.
+- Employee eligibility/capacity tests for industry-specific roles.
+- Project lifecycle tests: create, assign, advance, complete, and calculate outcome.
+- Industry module tests proving distinct outputs and mechanics.
+- Save/load round-trip tests for selected industry, employees, projects, company, and finance.
+- Migration/recovery tests for version 3 saves and corrupt primary files.
+- Headless Godot import/startup in CI.
+- Android export and physical-device testing remain separate; do not claim completion until verified.
+
+## Incremental implementation order
+
+1. Audit current restaurant-first prototype and identify reusable systems.
+2. Define industry/company/project schemas and catalogs.
+3. Add new-game industry selection and generic company creation.
+4. Replace restaurant-first startup/property assumptions with a startup office.
+5. Add shared project engine and finance integration.
+6. Add Game Development and Software House modules.
+7. Add hybrid office interactions and improve avatar movement.
+8. Add remaining industry modules, opportunities, competitors, and expansion.
+9. Validate Android build and physical-device behavior.
+
+## Current implementation status
+
+The 0.3.0 prototype has a Godot scaffold, founder profile, schematic Nova City map, property rental, restaurant setup/economy, employee hiring/payroll, local save version 3, and headless CI.
+
+These are baseline components, not proof that the revised technology-startup design is implemented. Property interaction, employee persistence, finance patterns, UI navigation, save backup/recovery, and time advancement may be reusable. Restaurant-specific setup, staff roles, economy calculations, labels, and data must be isolated or replaced.
+
+## Non-goals for the current MVP
+
+Do not implement detailed household needs, mandatory daily routines, full city crowds, advanced stock-market simulation, complex multiplayer, or full holding-company succession in the first MVP. Keep marriage/family/infidelity/succession as optional modular post-MVP systems.
