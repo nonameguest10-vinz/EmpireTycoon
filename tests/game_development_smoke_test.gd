@@ -97,7 +97,10 @@ func _init() -> void:
 	var self_publish_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 69000, "campaign_id": "community_push", "publisher_id": "self_publish"
 	}, market_options)
-	if cheaper_forecast.is_empty() or major_campaign_forecast.is_empty() or self_publish_forecast.is_empty():
+	var major_publisher_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
+		"price": 69000, "campaign_id": "community_push", "publisher_id": "major_publisher"
+	}, market_options)
+	if cheaper_forecast.is_empty() or major_campaign_forecast.is_empty() or self_publish_forecast.is_empty() or major_publisher_forecast.is_empty():
 		checks_passed = false
 	else:
 		if int(cheaper_forecast.get("target_units", 0)) <= int(forecast.get("target_units", 0)):
@@ -105,6 +108,14 @@ func _init() -> void:
 		if int(major_campaign_forecast.get("target_units", 0)) <= int(forecast.get("target_units", 0)):
 			checks_passed = false
 		if int(self_publish_forecast.get("estimated_publisher_share", 0)) != 0:
+			checks_passed = false
+		if int(forecast.get("publisher_advance", 0)) != 1500000:
+			checks_passed = false
+		if int(forecast.get("publisher_contract_term_days", 0)) != 180:
+			checks_passed = false
+		if int(major_publisher_forecast.get("publisher_advance", 0)) != 5000000:
+			checks_passed = false
+		if int(major_publisher_forecast.get("publisher_contract_term_days", 0)) != 365:
 			checks_passed = false
 		if int(forecast.get("campaign_cost", 0)) <= 0:
 			checks_passed = false
@@ -125,10 +136,18 @@ func _init() -> void:
 			checks_passed = false
 		if int(launch_result.get("marketing_cost", 0)) != int(forecast.get("campaign_cost", -1)):
 			checks_passed = false
+		if int(launch_result.get("publisher_advance", 0)) != 1500000:
+			checks_passed = false
+		if int(game_project.get("publisher_advance_remaining", 0)) != 1500000:
+			checks_passed = false
+		if int(game_project.get("review_count", -1)) != 0:
+			checks_passed = false
+		if int(game_project.get("estimated_review_count", 0)) <= 0:
+			checks_passed = false
 		var sales_total_units := 0
 		var sales_total_revenue := 0
 		for sales_day in range(30):
-			var sales_result := GameDevelopmentSimulation.advance_sales_day(game_project)
+			var sales_result := GameDevelopmentSimulation.advance_sales_day(game_project, market_options)
 			game_project = sales_result.get("project", game_project)
 			sales_total_units += int(sales_result.get("units_sold", 0))
 			sales_total_revenue += int(sales_result.get("revenue", 0))
@@ -138,10 +157,59 @@ func _init() -> void:
 			checks_passed = false
 		if sales_total_revenue != int(game_project.get("sales_net_revenue", 0)):
 			checks_passed = false
-		if int(game_project.get("sales_gross_revenue", 0)) <= sales_total_revenue:
+		if int(game_project.get("sales_gross_revenue", 0)) - sales_total_revenue != int(game_project.get("sales_publisher_cash_paid", -1)):
+			checks_passed = false
+		if int(game_project.get("sales_publisher_share_accrued", 0)) != (
+			int(game_project.get("sales_publisher_share_recouped", 0)) +
+			int(game_project.get("sales_publisher_cash_paid", 0))
+		):
+			checks_passed = false
+		if int(game_project.get("publisher_advance_received", 0)) != 1500000:
+			checks_passed = false
+		if int(game_project.get("publisher_advance_remaining", -1)) != (
+			1500000 - int(game_project.get("sales_publisher_share_recouped", 0))
+		):
+			checks_passed = false
+		if int(game_project.get("review_count", 0)) <= 0:
+			checks_passed = false
+		if int(game_project.get("review_positive_count", 0)) + int(game_project.get("review_neutral_count", 0)) + int(game_project.get("review_negative_count", 0)) != int(game_project.get("review_count", -1)):
+			checks_passed = false
+		if game_project.get("review_samples", []).is_empty():
+			checks_passed = false
+		if float(game_project.get("review_score", 0.0)) <= 0.0 or float(game_project.get("review_score", 0.0)) > 10.0:
 			checks_passed = false
 		if int(game_project.get("sales_days_remaining", -1)) != 0:
 			checks_passed = false
+
+	var high_review_project: Dictionary = game_project.duplicate(true)
+	high_review_project["stage"] = "launched"
+	high_review_project["sales_days_remaining"] = 30
+	high_review_project["sales_days_elapsed"] = 0
+	high_review_project["sales_units_sold"] = 0
+	high_review_project["sales_target_units"] = 1000
+	high_review_project["sales_daily_decay_rate"] = 0.90
+	high_review_project["review_score"] = 9.5
+	high_review_project["review_count"] = 0
+	high_review_project["review_positive_count"] = 0
+	high_review_project["review_neutral_count"] = 0
+	high_review_project["review_negative_count"] = 0
+	high_review_project["review_samples"] = []
+	high_review_project["quality_score"] = 98.0
+	var low_review_project: Dictionary = high_review_project.duplicate(true)
+	low_review_project["review_score"] = 3.0
+	low_review_project["quality_score"] = 30.0
+	var high_review_day := GameDevelopmentSimulation.advance_sales_day(high_review_project, market_options)
+	var low_review_day := GameDevelopmentSimulation.advance_sales_day(low_review_project, market_options)
+	var high_project_after_reviews: Dictionary = high_review_day.get("project", {})
+	var low_project_after_reviews: Dictionary = low_review_day.get("project", {})
+	if int(high_review_day.get("units_sold", 0)) <= int(low_review_day.get("units_sold", 0)):
+		checks_passed = false
+	if int(high_project_after_reviews.get("review_positive_count", 0)) <= int(high_project_after_reviews.get("review_negative_count", 0)):
+		checks_passed = false
+	if int(low_project_after_reviews.get("review_negative_count", 0)) <= int(low_project_after_reviews.get("review_positive_count", 0)):
+		checks_passed = false
+	if float(high_project_after_reviews.get("review_score", 0.0)) <= float(low_project_after_reviews.get("review_score", 0.0)):
+		checks_passed = false
 
 	var small_project := GameDevelopmentSimulation.apply_game_concept(base_project, {
 		"genre": "casual", "theme": "cozy", "platform": "mobile", "audience": "family", "scope": "small"
@@ -166,7 +234,7 @@ func _init() -> void:
 		push_error("Game Development gameplay smoke tests failed.")
 		quit(1)
 		return
-	print("Game Development tests passed: concept, scope, development, QA, reviews, pricing, marketing, publisher terms, and 30-day sales.")
+	print("Game Development tests passed: concept, QA, live review sentiment, rating-driven sales, recoupable publisher advances, pricing, marketing, and 30-day sales.")
 	quit(0)
 
 
