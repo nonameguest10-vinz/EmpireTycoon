@@ -517,7 +517,7 @@ func _show_startup_projects() -> void:
 				sales_progress.custom_minimum_size.y = 18
 				project_box.add_child(sales_progress)
 				project_box.add_child(_make_label(
-					"Sales day %d/%d · Units sold %s/%s\nGross sales: %s · Publisher cash payout: %s\nStudio net sales revenue: %s\nLast sales day: %d units · %s" % [
+					"Sales day %d/%d · Units sold %s/%s\nGross sales: %s · Platform fees: %s · Publisher cash payout: %s\nStudio net sales revenue: %s\nLast sales day: %d units · %s" % [
 						int(project.get("sales_days_elapsed", 0)),
 						sales_days_total,
 						_format_integer(int(project.get("sales_units_sold", 0))),
@@ -538,7 +538,7 @@ func _show_startup_projects() -> void:
 					project_box.add_child(_make_label("Sales period completed.", 12, COLOR_ACCENT, true))
 			elif stage == "sales_ended":
 				project_box.add_child(_make_label(
-					"FINAL MARKET RESULTS\nPlayer rating: %.1f/10 (%s reviews)\nPositive: %s · Neutral: %s · Negative: %s\nUnits sold: %s · Gross sales: %s\nPublisher advance: %s · Unrecouped: %s\nRoyalties accrued: %s · Recouped: %s · Cash payout: %s\nStudio net sales revenue: %s\nMarketing spend: %s" % [
+					"FINAL MARKET RESULTS\nPlayer rating: %.1f/10 (%s reviews)\nPositive: %s · Neutral: %s · Negative: %s\nUnits sold: %s · Gross sales: %s\nStore: %s · Platform fees paid: %s · Listing fee: %s\nPublisher advance: %s · Unrecouped: %s\nRoyalties accrued: %s · Recouped: %s · Cash payout: %s\nStudio net sales revenue: %s\nMarketing spend: %s" % [
 						float(project.get("review_score", 0.0)),
 						_format_integer(int(project.get("review_count", 0))),
 						_format_integer(int(project.get("review_positive_count", 0))),
@@ -546,6 +546,9 @@ func _show_startup_projects() -> void:
 						_format_integer(int(project.get("review_negative_count", 0))),
 						_format_integer(int(project.get("sales_units_sold", 0))),
 						_format_currency(int(project.get("sales_gross_revenue", 0))),
+						str(project.get("distribution_name", "Direct Distribution")),
+						_format_currency(int(project.get("sales_platform_fee_paid", 0))),
+						_format_currency(int(project.get("distribution_listing_fee", 0))),
 						_format_currency(int(project.get("publisher_advance_received", 0))),
 						_format_currency(int(project.get("publisher_advance_remaining", 0))),
 						_format_currency(int(project.get("sales_publisher_share_accrued", 0))),
