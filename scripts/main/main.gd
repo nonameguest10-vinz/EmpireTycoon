@@ -28,6 +28,10 @@ var industry_description_label: Label
 var office_description_label: Label
 var startup_feedback_label: Label
 var startup_city_detail_label: Label
+var project_template_option: OptionButton
+var project_name_input: LineEdit
+var project_template_description_label: Label
+var project_feedback_label: Label
 
 var city_map: Control
 var property_title_label: Label
@@ -96,7 +100,7 @@ func _build_shell() -> void:
 	_add_navigation_button(navigation, "Nova City", "city")
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("MANAGEMENT", 11, COLOR_MUTED, true))
-	_add_navigation_button(navigation, "Business · Soon", "dashboard", false)
+	_add_navigation_button(navigation, "Projects", "projects")
 	_add_navigation_button(navigation, "Employees", "employees")
 	_add_navigation_button(navigation, "Finance · Soon", "dashboard", false)
 	_add_navigation_button(navigation, "Career · Soon", "dashboard", false)
@@ -353,6 +357,9 @@ func _show_startup_dashboard() -> void:
 	var staff_button := _make_button("Manage Employees", false)
 	staff_button.pressed.connect(_show_startup_employees)
 	action_row.add_child(staff_button)
+	var projects_button := _make_button("Open Projects", false)
+	projects_button.pressed.connect(_show_startup_projects)
+	action_row.add_child(projects_button)
 	var city_button := _make_button("Explore Nova City", true)
 	city_button.pressed.connect(_show_startup_city)
 	action_row.add_child(city_button)
@@ -361,6 +368,146 @@ func _show_startup_dashboard() -> void:
 		"Foundation build 0.4.0 · New Game, industry selection, office setup, and company save are active. Product/project simulation is the next milestone.",
 		10, COLOR_MUTED, false
 	))
+
+
+
+func _show_startup_projects() -> void:
+	current_screen = "projects"
+	_update_navigation_styles()
+	_clear_screen()
+	var industry := GameState.get_current_industry()
+	screen_host.add_child(_make_label("Projects & Products", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Develop products that match your %s startup. Project costs, team fit, and quality influence the final result." % str(industry.get("name", "technology")),
+		13, COLOR_MUTED, false
+	))
+
+	var projects := GameState.get_projects()
+	for project in projects:
+		var project_panel := _make_card()
+		screen_host.add_child(project_panel)
+		var project_box := VBoxContainer.new()
+		project_box.add_theme_constant_override("separation", 8)
+		project_panel.add_child(project_box)
+		var completed := str(project.get("status", "")) == "completed"
+		project_box.add_child(_make_label(
+			"COMPLETED PROJECT" if completed else "ACTIVE PROJECT",
+			11, COLOR_ACCENT, true
+		))
+		project_box.add_child(_make_label(str(project.get("name", "Project")), 20, COLOR_TEXT, true))
+		project_box.add_child(_make_label(
+			"%s · Day %d of %d · Quality %.0f/100" % [
+				str(project.get("status", "in_progress")).capitalize(),
+				int(project.get("elapsed_days", 0)),
+				int(project.get("duration_days", 1)),
+				float(project.get("quality_score", 0.0))
+			], 12, COLOR_MUTED, false
+		))
+		if completed:
+			project_box.add_child(_make_label(
+				"Completion revenue: %s · Operating costs: %s · Model: %s" % [
+					_format_currency(int(project.get("completion_revenue", 0))),
+					_format_currency(int(project.get("total_operating_costs", 0))),
+					str(project.get("revenue_model", "project_revenue")).replace("_", " ").capitalize()
+				], 12, COLOR_MUTED, false
+			))
+		else:
+			var progress_bar := ProgressBar.new()
+			progress_bar.min_value = 0.0
+			progress_bar.max_value = 100.0
+			progress_bar.value = float(project.get("progress", 0.0))
+			progress_bar.custom_minimum_size.y = 18
+			project_box.add_child(progress_bar)
+			project_box.add_child(_make_label(
+				"Daily project cost: %s · Assigned team: %d specialist(s)" % [
+					_format_currency(int(project.get("daily_operating_cost", 0))),
+					(project.get("assigned_employee_ids", []) as Array).size()
+				], 12, COLOR_MUTED, false
+			))
+			var advance_button := _make_button("Advance one project day", true)
+			advance_button.pressed.connect(_on_advance_project_day_pressed)
+			project_box.add_child(advance_button)
+
+	if GameState.get_active_project().is_empty():
+		_show_project_creation_panel()
+
+
+func _show_project_creation_panel() -> void:
+	var create_panel := _make_card()
+	screen_host.add_child(create_panel)
+	var create_box := VBoxContainer.new()
+	create_box.add_theme_constant_override("separation", 8)
+	create_panel.add_child(create_box)
+	create_box.add_child(_make_label("START A NEW PROJECT", 11, COLOR_ACCENT, true))
+	project_template_option = OptionButton.new()
+	project_template_option.custom_minimum_size.y = 44
+	project_template_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var templates := GameState.get_project_templates()
+	for template in templates:
+		project_template_option.add_item(str(template.get("name", "Project")))
+		project_template_option.set_item_metadata(project_template_option.item_count - 1, str(template.get("id", "")))
+	create_box.add_child(project_template_option)
+	project_name_input = LineEdit.new()
+	project_name_input.placeholder_text = "Project name"
+	project_name_input.custom_minimum_size.y = 42
+	if not templates.is_empty():
+		project_name_input.text = str(templates[0].get("default_project_name", "My First Project"))
+	create_box.add_child(project_name_input)
+	project_template_description_label = _make_label("", 12, COLOR_MUTED, false)
+	project_template_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	create_box.add_child(project_template_description_label)
+	project_feedback_label = _make_label("", 12, Color("#a04a3d"), false)
+	project_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	create_box.add_child(project_feedback_label)
+	var create_button := _make_button("Start Project", true)
+	create_button.disabled = templates.is_empty()
+	create_button.pressed.connect(_on_create_project_pressed)
+	create_box.add_child(create_button)
+	project_template_option.item_selected.connect(_on_project_template_selected)
+	if project_template_option.item_count > 0:
+		project_template_option.select(0)
+		_refresh_project_template_description()
+	else:
+		project_template_description_label.text = "No project template is available for this industry yet."
+
+
+func _selected_project_template_id() -> String:
+	if not is_instance_valid(project_template_option) or project_template_option.item_count == 0:
+		return ""
+	return str(project_template_option.get_item_metadata(project_template_option.selected))
+
+
+func _on_project_template_selected(_index: int) -> void:
+	_refresh_project_template_description()
+
+
+func _refresh_project_template_description() -> void:
+	if not is_instance_valid(project_template_option):
+		return
+	var template := GameState.get_project_template(_selected_project_template_id())
+	if template.is_empty():
+		return
+	var required_roles: Array = template.get("required_roles", [])
+	project_template_description_label.text = "%s\nDuration: %d days · Setup cost: %s · Daily operating cost: %s\nExpected completion revenue: %s\nRecommended roles: %s" % [
+		str(template.get("description", "")),
+		int(template.get("duration_days", 1)),
+		_format_currency(int(template.get("setup_cost", 0))),
+		_format_currency(int(template.get("daily_operating_cost", 0))),
+		_format_currency(int(template.get("base_completion_revenue", 0))),
+		", ".join(PackedStringArray(required_roles))
+	]
+
+
+func _on_create_project_pressed() -> void:
+	if not GameState.create_project(_selected_project_template_id(), project_name_input.text):
+		if is_instance_valid(project_feedback_label):
+			project_feedback_label.text = "The project could not be started. Check the selected template, project name, and available cash."
+		return
+	_show_startup_projects()
+
+
+func _on_advance_project_day_pressed() -> void:
+	GameState.advance_day()
 
 
 func _show_startup_employees() -> void:
@@ -513,7 +660,7 @@ func _add_navigation_button(parent: VBoxContainer, title: String, screen: String
 func _update_navigation_styles() -> void:
 	for title in nav_buttons.keys():
 		var button: Button = nav_buttons[title]
-		var active := (title == "Nova City" and current_screen == "city") or (title == "Dashboard" and current_screen == "dashboard") or (title == "Employees" and current_screen == "employees")
+		var active := (title == "Nova City" and current_screen == "city") or (title == "Dashboard" and current_screen == "dashboard") or (title == "Employees" and current_screen == "employees") or (title == "Projects" and current_screen == "projects")
 		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
 		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
 		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
@@ -528,6 +675,11 @@ func _on_navigation_pressed(screen: String) -> void:
 			_show_city()
 		"employees":
 			_show_employees()
+		"projects":
+			if GameState.has_new_startup:
+				_show_startup_projects()
+			else:
+				_show_dashboard()
 		_:
 			_show_dashboard()
 
@@ -540,6 +692,8 @@ func _on_game_state_changed() -> void:
 				_show_startup_city()
 			"employees":
 				_show_startup_employees()
+			"projects":
+				_show_startup_projects()
 			_:
 				_show_startup_dashboard()
 	elif GameState.legacy_mode:
