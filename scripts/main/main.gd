@@ -664,7 +664,7 @@ func _add_navigation_button(parent: VBoxContainer, title: String, screen: String
 func _update_navigation_styles() -> void:
 	for title in nav_buttons.keys():
 		var button: Button = nav_buttons[title]
-		var active := (title == "Nova City" and current_screen == "city") or (title == "Dashboard" and current_screen == "dashboard") or (title == "Employees" and current_screen == "employees") or (title == "Projects" and current_screen == "projects")
+		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects")
 		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
 		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
 		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
@@ -1202,8 +1202,8 @@ func _format_currency(amount: int) -> String:
 	var digits := str(absi(amount))
 	var groups := PackedStringArray()
 	while digits.length() > 3:
-		groups.push_front(digits.right(3))
+		groups.insert(0, digits.right(3))
 		digits = digits.left(digits.length() - 3)
-	groups.push_front(digits)
+	groups.insert(0, digits)
 	var prefix := "-" if amount < 0 else ""
 	return "%sRp %s" % [prefix, ".".join(groups)]
