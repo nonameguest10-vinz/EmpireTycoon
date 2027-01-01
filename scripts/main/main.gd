@@ -459,14 +459,41 @@ func _show_startup_projects() -> void:
 			elif stage == "launched":
 				var sales_days_total := int(project.get("sales_days_elapsed", 0)) + int(project.get("sales_days_remaining", 0))
 				project_box.add_child(_make_label(
-					"PLAYER REVIEWS\nRating: %.1f/10 · Estimated review count: %d\nPrice: %s · Campaign: %s · Publisher: %s (%d%% share)" % [
+					"PLAYER REVIEWS\nLive rating: %.1f/10 · %s reviews (launch estimate: %s)\nPositive: %s · Neutral: %s · Negative: %s" % [
 						float(project.get("review_score", 0.0)),
-						int(project.get("review_count", 0)),
+						_format_integer(int(project.get("review_count", 0))),
+						_format_integer(int(project.get("estimated_review_count", 0))),
+						_format_integer(int(project.get("review_positive_count", 0))),
+						_format_integer(int(project.get("review_neutral_count", 0))),
+						_format_integer(int(project.get("review_negative_count", 0)))
+					], 12, COLOR_ACCENT, true
+				))
+				var review_samples: Variant = project.get("review_samples", [])
+				if review_samples is Array:
+					for review_index in range(maxi(0, review_samples.size() - 3), review_samples.size()):
+						var review: Dictionary = review_samples[review_index]
+						project_box.add_child(_make_label(
+							"Day %d · %s · %.1f/5 · %s reviews\n“%s”" % [
+								int(review.get("day", 0)),
+								str(review.get("sentiment", "neutral")).capitalize(),
+								float(review.get("stars", 3.0)),
+								_format_integer(int(review.get("count", 0))),
+								str(review.get("text", ""))
+							], 11, COLOR_MUTED, false
+						))
+				project_box.add_child(_make_label(
+					"CONTRACT & SALES\nPrice: %s · Campaign: %s\nPublisher: %s · %d%% share · %d-day term\nAdvance received: %s · Unrecouped balance: %s\nRoyalties accrued: %s · Advance recouped: %s · Cash paid to publisher: %s" % [
 						_format_currency(int(project.get("launch_price", 0))),
 						str(project.get("marketing_campaign_name", "Organic")),
 						str(project.get("publisher_name", "Self-publish")),
-						int(round(float(project.get("publisher_revenue_share", 0.0)) * 100.0))
-					], 12, COLOR_ACCENT, true
+						int(round(float(project.get("publisher_revenue_share", 0.0)) * 100.0)),
+						int(project.get("publisher_contract_term_days", 0)),
+						_format_currency(int(project.get("publisher_advance_received", 0))),
+						_format_currency(int(project.get("publisher_advance_remaining", 0))),
+						_format_currency(int(project.get("sales_publisher_share_accrued", 0))),
+						_format_currency(int(project.get("sales_publisher_share_recouped", 0))),
+						_format_currency(int(project.get("sales_publisher_cash_paid", 0)))
+					], 12, COLOR_MUTED, false
 				))
 				var sales_progress := ProgressBar.new()
 				sales_progress.min_value = 0.0
@@ -475,16 +502,16 @@ func _show_startup_projects() -> void:
 				sales_progress.custom_minimum_size.y = 18
 				project_box.add_child(sales_progress)
 				project_box.add_child(_make_label(
-					"Sales day %d/%d · Units sold %s/%s\nGross sales: %s · Publisher share: %s\nStudio net revenue: %s\nLast sales day: %d units · %s" % [
+					"Sales day %d/%d · Units sold %s/%s\nGross sales: %s · Publisher cash payout: %s\nStudio net sales revenue: %s\nLast sales day: %d units · %s" % [
 						int(project.get("sales_days_elapsed", 0)),
 						sales_days_total,
 						_format_integer(int(project.get("sales_units_sold", 0))),
 						_format_integer(int(project.get("sales_target_units", 0))),
 						_format_currency(int(project.get("sales_gross_revenue", 0))),
-						_format_currency(int(project.get("sales_publisher_share_paid", 0))),
+						_format_currency(int(project.get("sales_publisher_cash_paid", 0))),
 						_format_currency(int(project.get("sales_net_revenue", 0))),
 						int(project.get("last_daily_units_sold", 0)),
-					_format_currency(int(project.get("last_daily_net_revenue", 0)))
+						_format_currency(int(project.get("last_daily_net_revenue", 0)))
 					], 12, COLOR_MUTED, false
 				))
 				if int(project.get("sales_days_remaining", 0)) > 0:
@@ -495,12 +522,19 @@ func _show_startup_projects() -> void:
 					project_box.add_child(_make_label("Sales period completed.", 12, COLOR_ACCENT, true))
 			elif stage == "sales_ended":
 				project_box.add_child(_make_label(
-					"FINAL MARKET RESULTS\nPlayer rating: %.1f/10 (%d reviews)\nUnits sold: %s · Gross sales: %s\nPublisher share: %s · Studio net revenue: %s\nMarketing spend: %s" % [
+					"FINAL MARKET RESULTS\nPlayer rating: %.1f/10 (%s reviews)\nPositive: %s · Neutral: %s · Negative: %s\nUnits sold: %s · Gross sales: %s\nPublisher advance: %s · Unrecouped: %s\nRoyalties accrued: %s · Recouped: %s · Cash payout: %s\nStudio net sales revenue: %s\nMarketing spend: %s" % [
 						float(project.get("review_score", 0.0)),
-						int(project.get("review_count", 0)),
+						_format_integer(int(project.get("review_count", 0))),
+						_format_integer(int(project.get("review_positive_count", 0))),
+						_format_integer(int(project.get("review_neutral_count", 0))),
+						_format_integer(int(project.get("review_negative_count", 0))),
 						_format_integer(int(project.get("sales_units_sold", 0))),
 						_format_currency(int(project.get("sales_gross_revenue", 0))),
-						_format_currency(int(project.get("sales_publisher_share_paid", 0))),
+						_format_currency(int(project.get("publisher_advance_received", 0))),
+						_format_currency(int(project.get("publisher_advance_remaining", 0))),
+						_format_currency(int(project.get("sales_publisher_share_accrued", 0))),
+						_format_currency(int(project.get("sales_publisher_share_recouped", 0))),
+						_format_currency(int(project.get("sales_publisher_cash_paid", 0))),
 						_format_currency(int(project.get("sales_net_revenue", 0))),
 						_format_currency(int(project.get("marketing_campaign_cost", 0)))
 					], 12, COLOR_ACCENT, true
@@ -714,9 +748,11 @@ func _add_game_launch_controls(project: Dictionary, parent: VBoxContainer) -> vo
 	if publishers is Array:
 		for publisher in publishers:
 			game_launch_publisher_option.add_item(
-				"%s · %d%% revenue share" % [
+				"%s · %s advance · %d%% share · %s days" % [
 					str(publisher.get("name", "Publisher")),
-					int(round(float(publisher.get("revenue_share", 0.0)) * 100.0))
+					_format_currency(int(publisher.get("advance", 0))),
+					int(round(float(publisher.get("revenue_share", 0.0)) * 100.0)),
+					_format_integer(int(publisher.get("contract_term_days", 0)))
 				]
 			)
 			game_launch_publisher_option.set_item_metadata(game_launch_publisher_option.item_count - 1, str(publisher.get("id", "")))
@@ -761,18 +797,20 @@ func _refresh_game_launch_forecast() -> void:
 			game_launch_button.disabled = true
 		return
 	var campaign_cost := int(forecast.get("campaign_cost", 0))
-	game_launch_forecast_label.text = "EXPECTED PLAYER REVIEWS\nRating: %.1f/10 · Approx. %s reviews\nEstimated sales: %s units\nGross revenue: %s\nPublisher share: %s\nStudio net revenue: %s\nCampaign cost: %s\nCash after campaign: %s" % [
+	game_launch_forecast_label.text = "EXPECTED PLAYER REVIEWS\nRating: %.1f/10 · Approx. %s reviews\nEstimated sales: %s units\nGross revenue: %s\nPublisher share: %s\nStudio net sales: %s\nPublisher advance: %s (recoupable) · %s-day term\nCampaign cost: %s\nCash after launch: %s" % [
 		float(forecast.get("review_score", 0.0)),
-		_format_integer(int(forecast.get("review_count", 0))),
+		_format_integer(int(forecast.get("estimated_review_count", 0))),
 		_format_integer(int(forecast.get("target_units", 0))),
 		_format_currency(int(forecast.get("estimated_gross_revenue", 0))),
 		_format_currency(int(forecast.get("estimated_publisher_share", 0))),
 		_format_currency(int(forecast.get("estimated_net_revenue", 0))),
+		_format_currency(int(forecast.get("publisher_advance", 0))),
+		_format_integer(int(forecast.get("publisher_contract_term_days", 0))),
 		_format_currency(campaign_cost),
-		_format_currency(GameState.cash - campaign_cost)
+		_format_currency(GameState.cash + int(forecast.get("publisher_advance", 0)) - campaign_cost)
 	]
 	if is_instance_valid(game_launch_button):
-		game_launch_button.disabled = GameState.cash < campaign_cost
+		game_launch_button.disabled = GameState.cash + int(forecast.get("publisher_advance", 0)) < campaign_cost
 
 
 func _on_advance_project_day_pressed() -> void:
