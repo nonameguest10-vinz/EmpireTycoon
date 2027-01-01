@@ -330,14 +330,16 @@ func launch_game_project(project_id: String, launch_config: Dictionary) -> bool:
 		if result.is_empty():
 			return false
 		var marketing_cost := int(result.get("marketing_cost", 0))
-		if cash < marketing_cost:
+		var publisher_advance := int(result.get("publisher_advance", 0))
+		if cash + publisher_advance < marketing_cost:
 			return false
 		projects[index] = result.get("project", projects[index])
-		cash -= marketing_cost
+		cash += publisher_advance - marketing_cost
+		startup_company["publisher_advances_received"] = int(startup_company.get("publisher_advances_received", 0)) + publisher_advance
 		lifetime_costs += marketing_cost
 		last_daily_revenue = 0
 		last_daily_costs = marketing_cost
-		last_daily_profit = -marketing_cost
+		last_daily_profit = publisher_advance - marketing_cost
 		business_reputation = minf(100.0, business_reputation + 0.15)
 		startup_company["projects"] = projects
 		startup_company["cash"] = cash
@@ -497,6 +499,7 @@ func advance_day() -> void:
 		var has_daily_activity := false
 		var project_daily_costs := 0
 		var daily_revenue := 0
+		var review_reputation_delta := 0.0
 		var updated_projects := projects.duplicate(true)
 
 		for index in range(updated_projects.size()):
@@ -512,10 +515,16 @@ func advance_day() -> void:
 			if not should_advance:
 				continue
 
-			var project_result: Dictionary = ProjectSimulationScript.advance_project(project, hired_employees, day_number)
+			var project_result: Dictionary = ProjectSimulationScript.advance_project(
+				project,
+				hired_employees,
+				day_number,
+				game_market_options
+			)
 			updated_projects[index] = project_result.get("project", project)
 			project_daily_costs += int(project_result.get("daily_cost", 0))
 			daily_revenue += int(project_result.get("revenue", 0))
+			review_reputation_delta += float(project_result.get("reputation_delta", 0.0))
 			has_daily_activity = true
 
 		if not has_daily_activity:
@@ -532,7 +541,9 @@ func advance_day() -> void:
 		lifetime_costs += last_daily_costs
 		business_days_operated += 1
 		cash += last_daily_profit
-		if last_daily_revenue > 0:
+		if absf(review_reputation_delta) > 0.0001:
+			business_reputation = clampf(business_reputation + review_reputation_delta, 0.0, 100.0)
+		elif last_daily_revenue > 0:
 			business_reputation = minf(100.0, business_reputation + 0.03)
 		else:
 			business_reputation = maxf(0.0, business_reputation - 0.02)
