@@ -11,6 +11,7 @@ func _init() -> void:
 	if templates is Array:
 		checks_passed = templates.size() == 5
 	var seen_industries: Dictionary = {}
+	var market_options := GameDevelopmentSimulation.get_market_options()
 	var employees: Array = [
 		{
 			"id": "test_specialist",
@@ -56,7 +57,7 @@ func _init() -> void:
 			for simulated_day in range(1, 40):
 				if industry_id == "game_dev" and str(project.get("stage", "")) == "ready_to_launch":
 					break
-				var result: Dictionary = ProjectSimulation.advance_project(project, employees, simulated_day + 1)
+				var result: Dictionary = ProjectSimulation.advance_project(project, employees, simulated_day + 1, market_options)
 				project = result.get("project", project)
 				daily_cost_total += int(result.get("daily_cost", 0))
 				completion_revenue += int(result.get("revenue", 0))
@@ -75,7 +76,7 @@ func _init() -> void:
 					}, market_options)
 					project = launch_result.get("project", project)
 					for sales_day in range(30):
-						var sales_result: Dictionary = ProjectSimulation.advance_project(project, employees, 21 + sales_day)
+						var sales_result: Dictionary = ProjectSimulation.advance_project(project, employees, 21 + sales_day, market_options)
 						project = sales_result.get("project", project)
 						completion_revenue += int(sales_result.get("revenue", 0))
 					if str(project.get("stage", "")) != "sales_ended":
