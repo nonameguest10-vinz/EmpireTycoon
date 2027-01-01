@@ -2,6 +2,20 @@
 
 All notable project changes are documented here.
 
+## [0.12.0] - 2027-01-02
+
+### Added
+- Data-driven post-launch hotfixes, quality/stability patches, and major updates with time and prepaid costs.
+- Released games continue earning sales while updates are being developed.
+- Completed updates improve quality, player rating, and company reputation, influencing remaining sales demand.
+- Persisted update progress and history with cost, duration, quality/rating/reputation changes, and sales earned during update work.
+- Game Studio product reports show active update progress, cumulative spend, and completed update impact.
+- Smoke tests cover invalid transitions, update progression, uninterrupted sales, quality/rating/reputation impact, and update history.
+
+### Changed
+- Project version updated to 0.12.0.
+- Existing version 4 saves remain compatible; update fields are optional project-level data.
+
 ## [0.11.0] - 2027-01-01
 
 ### Added
