@@ -391,3 +391,12 @@ Character switching should be an optional strategic feature, not a requirement t
 ### Family conflict and legacy
 
 Optional systems may include trust, disagreements, separation, divorce, infidelity, succession, and inheritance. Consequences should be contextual and understandable. A relationship event must not automatically seize or destroy a company; ownership agreements, legal structures, family decisions, and succession plans determine business outcomes.
+
+
+## Publisher contract lifecycle (Game Studio)
+
+Publisher agreements have an explicit lifecycle independent of the initial 30-day sales simulation. Each in-game day reduces the remaining contract term; the contract expires automatically when the countdown reaches zero. While active, the publisher royalty share applies to sales. After expiry or termination, new sales no longer accrue publisher royalties.
+
+An expired agreement can be renewed using one of the existing negotiation packages. Renewal changes the royalty share and term but does not issue a second upfront advance. The original outstanding advance remains tracked and can continue to be recouped by future product revenue.
+
+The player may close an active or expired agreement by settling the entire unrecouped advance balance. This buyout is charged immediately, clears the advance liability, and ends future publisher royalty obligations. The game records signed, renewed, and terminated contract events for reporting and future content lifecycle systems.
