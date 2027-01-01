@@ -2,6 +2,23 @@
 
 All notable project changes are documented here.
 
+## [0.6.0] - 2027-01-01
+
+### Added
+- Game launch price selection with configurable minimum/maximum price and price elasticity.
+- Quality/reputation-based player review rating estimates and review-volume forecasts.
+- Organic, community, digital, and major launch campaign choices with upfront marketing costs and demand multipliers.
+- Self-publishing, indie publisher, and major publisher distribution choices with visibility multipliers and sales revenue shares.
+- Launch forecast for expected units, gross sales, publisher share, studio net revenue, campaign cost, and remaining cash.
+- Thirty-day decaying sales curve with daily unit sales, gross revenue, publisher share, net studio revenue, and final sales summary.
+- Ongoing daily sales simulation integrated with company rent/payroll and cash flow.
+- Market & sales simulation smoke-test coverage for price elasticity, campaigns, publisher terms, invalid launch configuration, and complete sales aggregation.
+
+### Changed
+- Game Studio projects continue through a sales window after launch rather than receiving a one-time launch payment.
+- Project UI now shows launch strategy, reviews, daily sales performance, and final market results.
+- Project version updated to 0.6.0.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added
