@@ -18,6 +18,10 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
+## Startup foundation in progress
+
+The repository now includes data-driven definitions for the five technology starting industries, future business-sector families, startup office options, and a generic company/ownership model. These are validated by an additional headless smoke test in CI. The new-game UI and active company simulation are still being migrated; the old restaurant-first flow remains a legacy prototype until that work is complete.
+
 ## Current prototype baseline — 0.3.0
 
 The current Draft PR contains an early restaurant-first prototype used to establish technical foundations:
