@@ -70,7 +70,8 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Add project scope choices with development duration, setup cost, daily cost, and launch revenue trade-offs for Game Studio.
 - [ ] Project milestones, budget allocation, and change requests.
 - [ ] Dedicated QA/rework mechanics for non-game industries.
-- [ ] Marketing spend, market conditions, and demand forecasting.
+- [x] Game Studio launch pricing, marketing spend, publisher visibility/revenue share, and unit/revenue forecast.
+- [ ] Cross-industry market conditions and dynamic demand forecasting.
 - [ ] Recurring revenue, post-launch support, and repeatable project contracts.
 - [ ] Comprehensive project persistence and save-recovery tests.
 
