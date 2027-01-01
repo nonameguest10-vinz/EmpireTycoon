@@ -68,7 +68,6 @@ func _init() -> void:
 				if str(project.get("stage", "")) != "ready_to_launch":
 					checks_passed = false
 				else:
-					var market_options := GameDevelopmentSimulation.get_market_options()
 					var launch_result := GameDevelopmentSimulation.launch_game_project(project, 10.0, 20, {
 						"price": 69000,
 						"campaign_id": "organic",
