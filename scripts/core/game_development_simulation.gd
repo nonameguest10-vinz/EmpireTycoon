@@ -410,7 +410,7 @@ static func renew_publisher_contract(
 	var terms := _find_option(market_options.get("publisher_contract_terms", []), contract_terms_id)
 	if publisher.is_empty() or terms.is_empty():
 		return {}
-	var renewal_days := maxi(1, int(round(float(publisher.get("contract_term_days", 0)) * float(terms.get("term_multiplier", 1.0))))
+	var renewal_days := maxi(1, int(round(float(publisher.get("contract_term_days", 0)) * float(terms.get("term_multiplier", 1.0)))))
 	var renewed_share := clampf(float(publisher.get("revenue_share", 0.0)) * float(terms.get("share_multiplier", 1.0)), 0.0, 0.80)
 	var renewed_visibility := maxf(0.1, float(publisher.get("visibility_multiplier", 1.0)) * float(terms.get("visibility_multiplier", 1.0)))
 	var updated := project.duplicate(true)
