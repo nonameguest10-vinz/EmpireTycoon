@@ -377,6 +377,62 @@ func _init() -> void:
 	if not GameDevelopmentSimulation.terminate_publisher_contract(terminated_contract, 61).is_empty():
 		checks_passed = false
 
+	var update_project: Dictionary = game_project.duplicate(true)
+	update_project["stage"] = "launched"
+	update_project["sales_days_remaining"] = 10
+	update_project["sales_days_elapsed"] = 0
+	update_project["sales_target_units"] = 1000
+	update_project["sales_units_sold"] = 0
+	update_project["sales_gross_revenue"] = 0
+	update_project["sales_net_revenue"] = 0
+	update_project["sales_platform_fee_paid"] = 0
+	update_project["sales_publisher_share_accrued"] = 0
+	update_project["sales_publisher_share_recouped"] = 0
+	update_project["sales_publisher_cash_paid"] = 0
+	update_project["review_score"] = 5.0
+	update_project["quality_score"] = 55.0
+	update_project["publisher_contract_status"] = "none"
+	update_project["publisher_contract_days_remaining"] = 0
+	if not GameDevelopmentSimulation.start_post_launch_update(game_project, "stability_patch", market_options, 70).is_empty():
+		checks_passed = false
+	var update_start := GameDevelopmentSimulation.start_post_launch_update(update_project, "stability_patch", market_options, 70)
+	if update_start.is_empty() or int(update_start.get("total_cost", 0)) != 800000:
+		checks_passed = false
+	else:
+		update_project = update_start.get("project", update_project)
+		if not GameDevelopmentSimulation.start_post_launch_update(update_project, "hotfix", market_options, 70).is_empty():
+			checks_passed = false
+		var update_units := 0
+		var update_reputation := 0.0
+		for update_day in range(4):
+			var update_result := GameDevelopmentSimulation.advance_game_project(update_project, employees, 71 + update_day, market_options)
+			update_project = update_result.get("project", update_project)
+			update_units += int(update_result.get("units_sold", 0))
+			update_reputation += float(update_result.get("reputation_delta", 0.0))
+		if update_units <= 0 or int(update_project.get("sales_units_sold", 0)) <= 0:
+			checks_passed = false
+		if not (update_project.get("post_launch_update_active", {}) as Dictionary).is_empty():
+			checks_passed = false
+		if float(update_project.get("quality_score", 0.0)) <= 55.0 or float(update_project.get("review_score", 0.0)) <= 5.0 or update_reputation <= 0.0:
+			checks_passed = false
+		var update_history: Array = update_project.get("post_launch_update_history", [])
+		if update_history.size() != 1 or int(update_history[0].get("sales_units_during_update", 0)) <= 0 or int(update_history[0].get("gross_sales_during_update", 0)) <= 0:
+			checks_passed = false
+		if int(update_project.get("post_launch_update_total_costs", 0)) != 800000:
+			checks_passed = false
+	var completed_sales_project: Dictionary = update_project.duplicate(true)
+	completed_sales_project["stage"] = "sales_ended"
+	var ended_start := GameDevelopmentSimulation.start_post_launch_update(completed_sales_project, "hotfix", market_options, 80)
+	if ended_start.is_empty():
+		checks_passed = false
+	else:
+		completed_sales_project = ended_start.get("project", completed_sales_project)
+		var units_before := int(completed_sales_project.get("sales_units_sold", 0))
+		var ended_day := GameDevelopmentSimulation.advance_game_project(completed_sales_project, employees, 81, market_options)
+		completed_sales_project = ended_day.get("project", completed_sales_project)
+		if int(completed_sales_project.get("sales_units_sold", -1)) != units_before or int(completed_sales_project.get("post_launch_update_active", {}).get("days_remaining", 0)) != 1:
+			checks_passed = false
+
 	if daily_cost_total <= 0:
 		checks_passed = false
 
