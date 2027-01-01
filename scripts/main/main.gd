@@ -89,7 +89,7 @@ func _build_shell() -> void:
 	_add_navigation_button(navigation, "Finance · Soon", "dashboard", false)
 	_add_navigation_button(navigation, "Career · Soon", "dashboard", false)
 	navigation.add_child(_make_spacer(false))
-	navigation.add_child(_make_label("Prototype 0.2.0", 10, COLOR_MUTED, false))
+	navigation.add_child(_make_label("Prototype 0.3.0", 10, COLOR_MUTED, false))
 
 	screen_host = VBoxContainer.new()
 	screen_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
