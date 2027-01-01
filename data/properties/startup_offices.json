@@ -1,0 +1,35 @@
+[
+  {
+    "id": "nova_coworking",
+    "name": "Nova Coworking Suite",
+    "district": "Commercial District",
+    "description": "A small shared office with low fixed costs, suitable for a first startup team.",
+    "deposit": 1500000,
+    "daily_rent": 90000,
+    "setup_cost": 1200000,
+    "employee_capacity": 4,
+    "office_type": "small_tech_office"
+  },
+  {
+    "id": "midtown_office_suite",
+    "name": "Midtown Office Suite",
+    "district": "Downtown / Financial District",
+    "description": "A more professional office with room for client meetings and a growing team.",
+    "deposit": 3200000,
+    "daily_rent": 185000,
+    "setup_cost": 2200000,
+    "employee_capacity": 8,
+    "office_type": "small_tech_office"
+  },
+  {
+    "id": "tech_park_loft",
+    "name": "Technology Park Loft",
+    "district": "Technology Park",
+    "description": "A flexible workspace near technology firms, universities, and specialist talent.",
+    "deposit": 4200000,
+    "daily_rent": 230000,
+    "setup_cost": 3500000,
+    "employee_capacity": 10,
+    "office_type": "tech_park_workshop"
+  }
+]
