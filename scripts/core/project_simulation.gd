@@ -49,9 +49,9 @@ static func create_project(
 	}
 
 
-static func advance_project(project: Dictionary, employees: Array, day_number: int) -> Dictionary:
+static func advance_project(project: Dictionary, employees: Array, day_number: int, market_options: Dictionary = {}) -> Dictionary:
 	if str(project.get("industry_id", "")) == "game_dev":
-		return GameDevelopmentSimulation.advance_game_project(project, employees, day_number)
+		return GameDevelopmentSimulation.advance_game_project(project, employees, day_number, market_options)
 	var updated := project.duplicate(true)
 	if str(updated.get("status", "")) != "in_progress":
 		return {"project": updated, "daily_cost": 0, "revenue": 0}
