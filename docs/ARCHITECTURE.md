@@ -25,7 +25,10 @@ The architecture must support multiple industries without embedding industry rul
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
 - `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
 - `ProjectService`: project lifecycle, staff assignment, progress, deadline, quality, completion, and outcome.
-- `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, and expansion opportunities.
+- `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, acquisition, and expansion opportunities.
+- `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
+- `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
+- `HouseholdCharacterService` (post-MVP): tracks playable household characters, active character, career roles, and character-specific permissions.
 - `SaveManager`: versioned JSON persistence, backup, recovery, and migrations.
 
 ### Industry modules
@@ -137,6 +140,25 @@ The 0.3.0 prototype has a Godot scaffold, founder profile, schematic Nova City m
 
 These are baseline components, not proof that the revised technology-startup design is implemented. Property interaction, employee persistence, finance patterns, UI navigation, save backup/recovery, and time advancement may be reusable. Restaurant-specific setup, staff roles, economy calculations, labels, and data must be isolated or replaced.
 
+## Cross-industry portfolio and family-business architecture
+
+The starting industry identifies the first company only. The portfolio model must allow additional companies from unrelated sectors, such as education, healthcare, hospitality, retail, property, logistics, manufacturing, and energy. Each sector uses a business module/catalog that provides its own roles, operating inputs, facilities, revenue model, and simulation rules.
+
+A portfolio contains company references and ownership records; a company remains an independent entity with its own cash, employees, obligations, executives, and reputation. A holding company may consolidate reporting and allocate capital, but must not collapse subsidiary books into one mutable cash balance. Acquisitions, investments, joint ventures, and family-business connections create explicit ownership/management relationships.
+
+### Family businesses and playable household (post-MVP)
+
+Model these concepts separately:
+- `Character`: identity, skills, career history, relationships, and active location.
+- `Relationship`: type, status, trust, family links, and event history.
+- `CompanyOwnership`: shareholder/owner ID, company ID, share percentage, and effective dates.
+- `ManagementAppointment`: character ID, company ID, role, authority scope, and appointment status.
+- `FamilyBusinessLink`: family/group relationship to a business; it does not imply equity ownership.
+
+`HouseholdCharacterService` manages the active playable character and validates whether the selected character can perform an action. Switching from founder to spouse changes the controlled avatar and management perspective only. It must not transfer assets, company cash, ownership shares, or decision rights. A spouse may manage a family-owned hospital while the founder manages a technology company, provided each has an explicit appointment or authority. Non-active companies continue operating through their managers/CEOs and scheduled simulation.
+
+Marriage may unlock introductions, investment discussions, board opportunities, or family-company management paths. It must never grant automatic ownership. Inheritance, divorce, infidelity, and succession are event-driven and depend on ownership agreements and legal/business decisions modeled by the game.
+
 ## Non-goals for the current MVP
 
-Do not implement detailed household needs, mandatory daily routines, full city crowds, advanced stock-market simulation, complex multiplayer, or full holding-company succession in the first MVP. Keep marriage/family/infidelity/succession as optional modular post-MVP systems.
+Do not implement detailed household needs, mandatory daily routines, full city crowds, advanced stock-market simulation, complex multiplayer, family relationship simulation, character switching, or full holding-company succession in the first MVP. Keep multi-company portfolio expansion as a planned progression system, and marriage/family/infidelity/succession as optional modular post-MVP systems.
