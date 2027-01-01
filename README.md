@@ -18,11 +18,20 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Startup foundation in progress
+## Current prototype — 0.4.0
 
-The repository now includes data-driven definitions for the five technology starting industries, future business-sector families, startup office options, and a generic company/ownership model. These are validated by an additional headless smoke test in CI. The new-game UI and active company simulation are still being migrated; the old restaurant-first flow remains a legacy prototype until that work is complete.
+The new-game flow now lets the player:
+- Create a founder profile.
+- Select Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT.
+- Name the company and choose an office compatible with the selected industry.
+- Start with industry-specific capital and an office whose deposit, setup cost, rent, and capacity are shown before confirmation.
+- Recruit candidates from the selected industry's starter role pool.
+- Explore the Nova City startup office map and view company/finance summaries.
+- Save the selected industry and company using save schema version 4.
 
-## Current prototype baseline — 0.3.0
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. The current startup build does not yet include product/project simulation or final Android APK validation.
+
+## Retained prototype baseline — 0.3.0
 
 The current Draft PR contains an early restaurant-first prototype used to establish technical foundations:
 
@@ -34,7 +43,7 @@ The current Draft PR contains an early restaurant-first prototype used to establ
 - Local JSON save with backup recovery.
 - Godot headless CI checks.
 
-This baseline is not the final technology-startup gameplay. The next implementation phase will replace restaurant-first setup and assumptions with a generic startup/company model. Reusable systems will be audited before replacement; no Android APK is claimed as verified.
+This baseline supplied reusable navigation, city-map, save-recovery, and employee-management patterns. Restaurant-specific setup remains available only to preserve old saves; new games now use the technology-startup flow. No Android APK is claimed as verified.
 
 ## Gameplay direction
 
