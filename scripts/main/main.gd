@@ -40,7 +40,7 @@ func _ready() -> void:
 	_build_shell()
 	GameState.state_changed.connect(_on_game_state_changed)
 	_refresh_header()
-	if GameState.has_new_startup():
+	if GameState.has_new_startup:
 		_show_startup_dashboard()
 	elif GameState.legacy_mode:
 		_show_dashboard()
@@ -528,7 +528,7 @@ func _on_navigation_pressed(screen: String) -> void:
 
 func _on_game_state_changed() -> void:
 	_refresh_header()
-	if GameState.has_new_startup():
+	if GameState.has_new_startup:
 		match current_screen:
 			"city":
 				_show_startup_city()
@@ -562,7 +562,7 @@ func _clear_screen() -> void:
 
 
 func _show_dashboard() -> void:
-	if GameState.has_new_startup():
+	if GameState.has_new_startup:
 		_show_startup_dashboard()
 		return
 	if not GameState.legacy_mode:
@@ -697,7 +697,7 @@ func _show_dashboard() -> void:
 
 
 func _show_employees() -> void:
-	if GameState.has_new_startup():
+	if GameState.has_new_startup:
 		_show_startup_employees()
 		return
 	current_screen = "employees"
@@ -827,7 +827,7 @@ func _on_hire_employee_pressed(candidate_id: String) -> void:
 
 
 func _show_city() -> void:
-	if GameState.has_new_startup():
+	if GameState.has_new_startup:
 		_show_startup_city()
 		return
 	current_screen = "city"
