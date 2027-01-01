@@ -495,6 +495,16 @@ func _show_startup_projects() -> void:
 						_format_currency(int(project.get("sales_publisher_cash_paid", 0)))
 					], 12, COLOR_MUTED, false
 				))
+				project_box.add_child(_make_label(
+					"MARKETING PERFORMANCE\\nForecast incremental units: %s · Attributed so far: %s\\nIncremental gross sales attributed: %s\\nCampaign spend: %s · Cost per incremental unit: %s\\nRealized campaign ROI: %.1f%%" % [
+						_format_integer(int(project.get("marketing_incremental_units_forecast", 0))),
+						_format_integer(int(project.get("marketing_incremental_units_attributed", 0))),
+						_format_currency(int(project.get("marketing_incremental_gross_revenue_attributed", 0))),
+						_format_currency(int(project.get("marketing_campaign_cost", 0))),
+						_format_currency(int(round(float(project.get("marketing_cost_per_incremental_unit", 0.0))))),
+						float(project.get("marketing_campaign_roi", 0.0)) * 100.0
+					], 12, COLOR_ACCENT, true
+				))
 				var sales_progress := ProgressBar.new()
 				sales_progress.min_value = 0.0
 				sales_progress.max_value = 100.0
@@ -801,6 +811,10 @@ func _refresh_game_launch_forecast() -> void:
 		float(forecast.get("review_score", 0.0)),
 		_format_integer(int(forecast.get("estimated_review_count", 0))),
 		_format_integer(int(forecast.get("target_units", 0))),
+		_format_integer(int(forecast.get("organic_target_units", 0))),
+		_format_integer(int(forecast.get("campaign_incremental_units", 0))),
+		_format_currency(int(forecast.get("estimated_incremental_gross_revenue", 0))),
+		float(forecast.get("estimated_campaign_roi", 0.0)) * 100.0,
 		_format_currency(int(forecast.get("estimated_gross_revenue", 0))),
 		_format_currency(int(forecast.get("estimated_publisher_share", 0))),
 		_format_currency(int(forecast.get("estimated_publisher_cash_paid", 0))),
