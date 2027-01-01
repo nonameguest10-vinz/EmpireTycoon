@@ -1,0 +1,10 @@
+{
+  "id": "restaurant_basic",
+  "name": "Corner Bistro",
+  "type": "restaurant",
+  "category": "hospitality",
+  "startup_cost": 8000000,
+  "base_daily_revenue": 1250000,
+  "base_daily_costs": 650000,
+  "description": "A small neighborhood restaurant and the first available business in the prototype."
+}
