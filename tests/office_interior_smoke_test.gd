@@ -54,7 +54,7 @@ func _init() -> void:
 		checks_passed = false
 	if office.pending_interactable_id != "recruitment_npc":
 		checks_passed = false
-	if office.target_position.distance_to(Vector2(770, 270)) > 0.1:
+	if office.target_position.distance_to(Vector2(890, 270)) > 0.1:
 		checks_passed = false
 	if office.request_interaction("unknown_interaction"):
 		checks_passed = false
