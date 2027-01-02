@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.15.0
+**Current prototype version:** 0.16.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
@@ -241,7 +241,7 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 
 ## 13. Current prototype implementation (0.15.0)
 
-The 0.14.0 Software House module adds a client proposal and brief, explicit contract acceptance, contract value/deadline/acceptance criteria, milestone billing, paid scope changes, deadline penalties, delivery acceptance, and recurring maintenance with daily support costs.
+The 0.16.0 office milestone adds a compact, playable startup interior with tap-to-move and keyboard movement, interactive desk/workstation/meeting/entrance hotspots, recruitment and business-advisor NPC interactions, and three persistent founder outfit presets. These interactions route into the existing company, project, employee, and city management screens; deeper client/investor opportunity simulation remains future work.\n\nThe 0.14.0 Software House module adds a client proposal and brief, explicit contract acceptance, contract value/deadline/acceptance criteria, milestone billing, paid scope changes, deadline penalties, delivery acceptance, and recurring maintenance with daily support costs.
 
 The 0.15.0 AI & Automation module adds use-case discovery, data-readiness scoring, prototype iterations, accuracy validation with bounded rework, adoption forecasting, deployment cost, implementation-fee revenue, and recurring subscription billing with daily compute/support costs.
 
@@ -289,7 +289,7 @@ Not yet implemented or verified:
 - Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
 - Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
 - Game Studio, Software House, and AI & Automation are implemented as distinct playable modules; Digital Media and Hardware & IoT still need their deeper specialized mechanics.
-- A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
+- Office upgrade actions, richer NPC dialogue, and live client/investor/opportunity generation beyond the current navigation-linked interactions.
 - Automated full live GameState save/load round-trip and legacy-save recovery tests.
 - Android export, APK artifact verification, installation, and physical-device testing.
 
@@ -314,11 +314,11 @@ Not yet implemented or verified:
 - [ ] Add a unified finance ledger and richer industry-aware day simulation.
 
 ### Phase 2 — Hybrid office and city
-- Add a compact office interior as the first hub.
-- Make the founder avatar controllable by tap-to-move.
-- Add contextual interactions for desk, computer, meeting area, office upgrade, and NPC.
-- Keep dashboard and management screens accessible from navigation at all times.
-- Reuse the city/property map where practical, replacing restaurant-specific property labels and balancing.
+- [x] Add a compact office interior as the first hub.
+- [x] Make the founder avatar controllable by tap-to-move and keyboard.
+- [~] Add contextual interactions for desk, computer, meeting area, and NPC; office upgrades and deeper opportunity actions remain.
+- [x] Keep dashboard and management screens accessible from navigation at all times.
+- [~] Reuse the city/property map; richer city navigation and building interiors remain future work.
 
 ### Phase 3 — Shared project and product engine
 - [x] Add shared project creation from an industry-specific template.
