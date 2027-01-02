@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.10.0
+**Current prototype version:** 0.15.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
@@ -239,7 +239,9 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.10.0)
+## 13. Current prototype implementation (0.15.0)
+
+The 0.15.0 AI & Automation module adds use-case discovery, data-readiness scoring, prototype iterations, accuracy validation with bounded rework, adoption forecasting, deployment cost, implementation-fee revenue, and recurring subscription billing with daily compute/support costs.
 
 The 0.10.0 slice extends the Game Studio market loop with live player reviews, sentiment-driven sales, recoupable publisher advances, platform store economics, campaign attribution, and negotiable publisher contract packages. The other four starting industries still use shared starter project templates and should not yet be considered fully distinct, playable business systems.
 
@@ -283,7 +285,7 @@ Not yet implemented or verified:
 - Reviewer identities/profiles, a larger varied review feed, sentiment trend analytics, and more detailed reputation effects.
 - Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
 - Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
-- Fully distinct gameplay loops for Software House, AI & Automation, Digital Media, and Hardware & IoT.
+- Fully distinct gameplay loops for Digital Media and Hardware & IoT; Software House and AI & Automation have their first dedicated playable loops.
 - A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
 - Automated full live GameState save/load round-trip and legacy-save recovery tests.
 - Android export, APK artifact verification, installation, and physical-device testing.
