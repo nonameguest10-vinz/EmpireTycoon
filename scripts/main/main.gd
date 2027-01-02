@@ -568,6 +568,56 @@ func _show_startup_projects() -> void:
 				_add_publisher_contract_controls(project, project_box)
 				_add_post_launch_update_controls(project, project_box)
 				_add_franchise_controls(project, project_box)
+		elif project_industry_id == "ai_automation":
+			var ai_stage := str(project.get("stage", "discovery"))
+			project_box.add_child(_make_label(
+				"USE CASE: %s · PIPELINE: %s" % [str(project.get("use_case_name", "Automation")), ai_stage.replace("_", " ").to_upper()],
+				12, COLOR_ACCENT, true
+			))
+			project_box.add_child(_make_label(str(project.get("use_case_description", "")), 12, COLOR_MUTED, false))
+			var ai_progress := ProgressBar.new()
+			ai_progress.min_value = 0.0
+			ai_progress.max_value = 100.0
+			ai_progress.value = float(project.get("progress", 0.0))
+			ai_progress.custom_minimum_size.y = 18
+			project_box.add_child(ai_progress)
+			project_box.add_child(_make_label(
+				"Data readiness: %.0f/100 (target %.0f)\nModel accuracy: %.1f%% (target %.0f%%) · Adoption forecast: %.1f%%\nPrototype iterations: %d · Validation attempts: %d\nCompute cost: %s/day · Accumulated compute: %s" % [
+					float(project.get("data_readiness_score", 0.0)),
+					float(project.get("data_readiness_threshold", 0.0)),
+					float(project.get("accuracy_score", 0.0)),
+					float(project.get("target_accuracy", 0.0)),
+					float(project.get("adoption_score", 0.0)),
+					int(project.get("prototype_iterations", 0)),
+					int(project.get("validation_attempts", 0)),
+					_format_currency(int(project.get("compute_cost_per_day", 0))),
+					_format_currency(int(project.get("compute_cost_total", 0)))
+				], 12, COLOR_MUTED, false
+			))
+			if completed:
+				project_box.add_child(_make_label(
+					"DEPLOYED · Implementation fee: %s\nSubscription: %s / 30 days · Revenue collected: %s\nNext invoice in %d days · Daily support + compute: %s" % [
+						_format_currency(int(project.get("completion_revenue", 0))),
+						_format_currency(int(project.get("subscription_monthly_fee", 0))),
+						_format_currency(int(project.get("subscription_revenue", 0))),
+						int(project.get("subscription_days_until_invoice", 30)),
+						_format_currency(int(project.get("daily_operating_cost", 0)) + int(project.get("compute_cost_per_day", 0)))
+					], 12, COLOR_ACCENT, true
+				))
+				var subscription_button := _make_button("Advance Subscription Day", true)
+				subscription_button.pressed.connect(_on_advance_project_day_pressed)
+				project_box.add_child(subscription_button)
+			else:
+				project_box.add_child(_make_label(
+					"Stage days remaining: %d · Deployment fee: %s · Implementation fee: %s" % [
+						int(project.get("phase_days_remaining", 0)),
+						_format_currency(int(project.get("deployment_cost", 0))),
+						_format_currency(int(project.get("implementation_fee", 0)))
+					], 12, COLOR_MUTED, false
+				))
+				var ai_advance_button := _make_button("Advance AI Pipeline Day", true)
+				ai_advance_button.pressed.connect(_on_advance_project_day_pressed)
+				project_box.add_child(ai_advance_button)
 		else:
 			if completed:
 				project_box.add_child(_make_label(
