@@ -27,6 +27,7 @@ var movement_speed := 225.0
 var _pixel_texture: ImageTexture
 var _avatar_texture: ImageTexture
 var _animation_clock := 0.0
+var _ambient_clock := 0.0
 var _animation_frame := 0
 var _traffic_offset := 0.0
 var _last_size := Vector2.ZERO
@@ -83,11 +84,16 @@ func set_startup_mode(enabled: bool) -> void:
 
 func _process(delta: float) -> void:
 	_animation_clock += delta
+	_ambient_clock += delta
 	_traffic_offset = fmod(_traffic_offset + delta * 22.0, float(VIEW_SIZE.x + 48))
 	if _animation_clock >= 0.16:
 		_animation_clock = 0.0
 		_animation_frame = (_animation_frame + 1) % 4
 		_refresh_avatar_texture()
+		queue_redraw()
+	if _ambient_clock >= 0.72:
+		_ambient_clock = 0.0
+		_render_pixel_city()
 		queue_redraw()
 
 	var keyboard_direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -95,7 +101,13 @@ func _process(delta: float) -> void:
 		target_position = _clamp_to_walkable(player_position + keyboard_direction.normalized() * movement_speed * delta * 2.0)
 
 	var previous_position := player_position
-	player_position = player_position.move_toward(target_position, movement_speed * delta)
+	var desired := player_position.move_toward(target_position, movement_speed * delta)
+	var candidate_x := Vector2(desired.x, player_position.y)
+	if _is_walkable(candidate_x):
+		player_position.x = candidate_x.x
+	var candidate_y := Vector2(player_position.x, desired.y)
+	if _is_walkable(candidate_y):
+		player_position.y = candidate_y.y
 	if previous_position.distance_squared_to(player_position) > 0.01:
 		queue_redraw()
 
@@ -129,6 +141,18 @@ func _clamp_to_walkable(point: Vector2) -> Vector2:
 		clampf(point.x, 22.0, maxf(22.0, size.x - 22.0)),
 		clampf(point.y, 22.0, maxf(22.0, size.y - 22.0))
 	)
+
+
+func _is_walkable(point: Vector2) -> bool:
+	var clamped := _clamp_to_walkable(point)
+	if clamped.distance_squared_to(point) > 0.1:
+		return false
+	for visual in property_visuals:
+		var center := Vector2(size.x * float(visual["x"]), size.y * float(visual["y"]))
+		var building_blocker := Rect2(center - Vector2(38.0, 27.0), Vector2(76.0, 54.0))
+		if building_blocker.has_point(point):
+			return false
+	return true
 
 
 func _property_rect(visual: Dictionary) -> Rect2:
@@ -221,8 +245,8 @@ func _render_pixel_city() -> void:
 	var car_x := int(_traffic_offset) - 30
 	_draw_car(image, car_x, 116, Color("#e8d16e"))
 	_draw_car(image, int(fmod(_traffic_offset + 170.0, 368.0)) - 24, 137, Color("#d97967"))
-	_draw_pedestrian(image, Vector2i(118, 161), Color("#a76b55"), _animation_frame)
-	_draw_pedestrian(image, Vector2i(188, 88), Color("#597a9d"), _animation_frame + 1)
+	_draw_pedestrian(image, Vector2i(118 + (_animation_frame % 4) * 2, 161), Color("#a76b55"), _animation_frame)
+	_draw_pedestrian(image, Vector2i(188 - (_animation_frame % 4) * 2, 88), Color("#597a9d"), _animation_frame + 1)
 
 	_pixel_texture = ImageTexture.create_from_image(image)
 
