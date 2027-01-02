@@ -26,6 +26,7 @@ const CURRENT_SAVE_VERSION := 4
 
 var player_name: String = "Alex"
 var player_gender: String = "Not set"
+var avatar_style_id: String = "classic"
 var current_day: int = 1
 var cash: int = STARTING_CASH
 
@@ -611,6 +612,15 @@ func set_player_identity(name: String, gender: String) -> void:
 	state_changed.emit()
 
 
+func set_avatar_style(style_id: String) -> void:
+	if style_id not in ["classic", "creative", "modern"]:
+		return
+	avatar_style_id = style_id
+	if has_new_startup or legacy_mode:
+		_save_game()
+	state_changed.emit()
+
+
 func get_property(property_id: String) -> Dictionary:
 	for property_data in property_catalog:
 		if str(property_data.get("id", "")) == property_id:
@@ -865,6 +875,7 @@ func _save_game() -> void:
 		"save_version": CURRENT_SAVE_VERSION,
 		"player_name": player_name,
 		"player_gender": player_gender,
+		"avatar_style_id": avatar_style_id,
 		"current_day": current_day,
 		"cash": cash,
 		"rented_property_id": rented_property_id,
@@ -909,6 +920,9 @@ func _load_game() -> void:
 
 	player_name = str(data.get("player_name", player_name))
 	player_gender = str(data.get("player_gender", player_gender))
+	avatar_style_id = str(data.get("avatar_style_id", "classic"))
+	if avatar_style_id not in ["classic", "creative", "modern"]:
+		avatar_style_id = "classic"
 	current_day = maxi(1, int(data.get("current_day", current_day)))
 	cash = int(data.get("cash", cash))
 
