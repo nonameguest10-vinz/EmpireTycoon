@@ -25,14 +25,14 @@ The architecture must support multiple industries without embedding industry rul
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
 - `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
 - `ProjectSimulation`: shared project creation, matching-role team assignment input, progress, daily operating cost, quality, completion, and outcome for starter projects.
-- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, price elasticity, review generation/sentiment, review-driven sales weighting, publisher advance/royalty recoupment, daily sales allocation, contract countdown/expiry, negotiated renewal, advance-buyout termination, and post-launch update scheduling/progression/impact.
+- `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, price elasticity, review generation/sentiment, review-driven sales weighting, publisher advance/royalty recoupment, daily sales allocation, contract countdown/expiry, negotiated renewal, advance-buyout termination, post-launch update scheduling/progression/impact, DLC product creation and sales, sequel lineage, and franchise revenue aggregation.
 - `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, acquisition, and expansion opportunities.
 - `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
 - `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
 - `HouseholdCharacterService` (post-MVP): tracks playable household characters, active character, career roles, and character-specific permissions.
 - `SaveManager`: versioned JSON persistence, backup, recovery, and migrations.
 
-### Industry modules
+### Game Studio franchise lifecycle\n\n`GameFranchiseSimulation` owns serializable franchise product records. DLC records have their own development countdown, quality, price, demand, 14-day sales window, and net receipts. Sequel creation clones the original game concept and parent lineage but resets all independent project lifecycle data so the sequel must complete development, QA, and launch on its own. The parent project stores DLC products and franchise-level revenue aggregation. Active DLC products continue advancing after the original game sales window ends.\n\n### Industry modules
 
 Each industry module implements a narrow contract and owns its catalog and product-specific simulation. Suggested initial modules:
 
@@ -53,7 +53,7 @@ The first data-only implementation slice defines:
 - `data/projects/industry_project_templates.json`: one starter project template per starting industry.
 - `data/employees/technology_candidates.json`: role-tagged candidate pools for the five starting industries, including dedicated Game Studio QA, production, marketing, and sound roles.
 - `data/game_development/game_design_options.json`: genre, theme, platform, audience, and scope options for the Game Studio concept screen.
-- `data/game_development/market_options.json`: pricing bounds/elasticity, sales-window settings, marketing campaigns, review sentiment thresholds/text samples, publisher visibility, base publisher terms, negotiable contract packages, and recoupable advance amounts.
+- `data/game_development/market_options.json`: pricing bounds/elasticity, sales-window settings, marketing campaigns, review sentiment thresholds/text samples, publisher visibility, base publisher terms, negotiable contract packages, recoupable advance amounts, and DLC expansion offers.
 - `IndustryCatalog`: loads and validates starting industry definitions.
 - `CompanyModel`: creates and validates a generic startup company record with explicit ownership and management appointment data.
 - `ProjectSimulation`: calculates project progress, daily operating costs, team-driven speed/quality, and completion revenue.

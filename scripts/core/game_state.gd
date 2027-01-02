@@ -8,6 +8,7 @@ const IndustryCatalogScript = preload("res://scripts/core/industry_catalog.gd")
 const CompanyModelScript = preload("res://scripts/core/company_model.gd")
 const ProjectSimulationScript = preload("res://scripts/core/project_simulation.gd")
 const GameDevelopmentSimulationScript = preload("res://scripts/core/game_development_simulation.gd")
+const GameFranchiseSimulationScript = preload("res://scripts/core/game_franchise_simulation.gd")
 
 const PROPERTY_DATA_PATH := "res://data/properties/nova_city_properties.json"
 const BUSINESS_DATA_PATH := "res://data/businesses/restaurant_basic.json"
@@ -230,6 +231,25 @@ func get_projects() -> Array:
 	return []
 
 
+func get_game_franchise_summary(root_project_id: String) -> Dictionary:
+	var total_revenue := 0
+	var dlc_count := 0
+	var sequel_count := 0
+	var product_count := 0
+	for project in get_projects():
+		var project_id := str(project.get("project_id", ""))
+		var root_id := str(project.get("game_franchise_root_id", project_id))
+		if project_id != root_project_id and root_id != root_project_id:
+			continue
+		var summary := GameFranchiseSimulationScript.get_franchise_summary(project)
+		total_revenue += int(summary.get("total_revenue", 0))
+		dlc_count += int(summary.get("dlc_count", 0))
+		product_count += int(summary.get("product_count", 0))
+		if str(project.get("game_franchise_type", "")) == "sequel":
+			sequel_count += 1
+	return {"total_revenue": total_revenue, "dlc_count": dlc_count, "sequel_count": sequel_count, "product_count": product_count}
+
+
 func get_active_project() -> Dictionary:
 	for project in get_projects():
 		if str(project.get("status", "")) == "in_progress":
@@ -378,6 +398,86 @@ func start_post_launch_update(project_id: String, update_id: String) -> bool:
 		state_changed.emit()
 		return true
 	return false
+
+
+func create_game_dlc(parent_project_id: String, dlc_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "game_dev":
+		return false
+	var projects: Array = startup_company.get("projects", []).duplicate(true)
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) != parent_project_id:
+			continue
+		var result := GameFranchiseSimulationScript.create_dlc(projects[index], dlc_id, game_market_options, current_day)
+		if result.is_empty():
+			return false
+		var cost := int(result.get("cost", 0))
+		if cost <= 0 or cash < cost:
+			return false
+		projects[index] = result.get("project", projects[index])
+		cash -= cost
+		lifetime_costs += cost
+		startup_company["franchise_development_costs_paid"] = int(startup_company.get("franchise_development_costs_paid", 0)) + cost
+		startup_company["projects"] = projects
+		startup_company["cash"] = cash
+		last_daily_revenue = 0
+		last_daily_costs = cost
+		last_daily_profit = -cost
+		_save_game()
+		state_changed.emit()
+		return true
+	return false
+
+
+func create_game_sequel(parent_project_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "game_dev":
+		return false
+	var projects: Array = startup_company.get("projects", []).duplicate(true)
+	var parent_index := -1
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) == parent_project_id:
+			parent_index = index
+			break
+	if parent_index < 0 or not get_active_project().is_empty():
+		return false
+	var parent: Dictionary = projects[parent_index]
+	var project_number := projects.size() + 1
+	var root_id := str(parent.get("game_franchise_root_id", parent.get("project_id", "")))
+	var sequel_number := 1
+	for existing_project in projects:
+		var existing_root := str(existing_project.get("game_franchise_root_id", existing_project.get("project_id", "")))
+		if existing_root == root_id and str(existing_project.get("game_franchise_type", "")) == "sequel":
+			sequel_number += 1
+	var franchise_name := str(parent.get("name", "Game"))
+	for existing_project in projects:
+		if str(existing_project.get("project_id", "")) == root_id:
+			franchise_name = str(existing_project.get("name", franchise_name))
+			break
+	var sequel_name := "%s %s" % [franchise_name, "II" if sequel_number == 1 else "III" if sequel_number == 2 else "IV" if sequel_number == 3 else "Sequel %d" % (sequel_number + 1)]
+	var sequel := GameFranchiseSimulationScript.create_sequel(
+		parent, "%s_project_%03d" % [str(startup_company.get("company_id", "company")), project_number],
+		sequel_name, current_day
+	)
+	if sequel.is_empty():
+		return false
+	sequel["game_franchise_root_id"] = root_id
+	sequel["game_franchise_sequel_number"] = sequel_number
+	var cost := maxi(0, int(sequel.get("setup_cost", 0)))
+	if cost <= 0 or cash < cost:
+		return false
+	cash -= cost
+	lifetime_costs += cost
+	var project_ids: Array = startup_company.get("project_ids", []).duplicate()
+	project_ids.append(str(sequel.get("project_id", "")))
+	projects.append(sequel)
+	startup_company["project_ids"] = project_ids
+	startup_company["projects"] = projects
+	startup_company["cash"] = cash
+	last_daily_revenue = 0
+	last_daily_costs = cost
+	last_daily_profit = -cost
+	_save_game()
+	state_changed.emit()
+	return true
 
 
 func renew_publisher_contract(project_id: String, contract_terms_id: String) -> bool:
@@ -595,14 +695,20 @@ func advance_day() -> void:
 			var has_active_publisher_contract := contract_status == "active"
 			var active_update: Dictionary = project.get("post_launch_update_active", {})
 			var has_active_post_launch_update := not active_update.is_empty()
+			var franchise_products: Array = project.get("franchise_products", [])
+			var has_active_franchise_products := false
+			for franchise_product in franchise_products:
+				if str(franchise_product.get("stage", "")) in ["development", "released"]:
+					has_active_franchise_products = true
+					break
 			if status == "in_progress" and (industry_id != "game_dev" or stage in ["development", "qa"]):
 				should_advance = true
 			elif industry_id == "game_dev" and stage == "launched" and (
-				int(project.get("sales_days_remaining", 0)) > 0 or has_active_publisher_contract or has_active_post_launch_update
+				int(project.get("sales_days_remaining", 0)) > 0 or has_active_publisher_contract or has_active_post_launch_update or has_active_franchise_products
 			):
 				should_advance = true
 			elif industry_id == "game_dev" and stage == "sales_ended" and (
-				has_active_publisher_contract or has_active_post_launch_update
+				has_active_publisher_contract or has_active_post_launch_update or has_active_franchise_products
 			):
 				should_advance = true
 			if not should_advance:
@@ -615,8 +721,10 @@ func advance_day() -> void:
 				game_market_options
 			)
 			updated_projects[index] = project_result.get("project", project)
+			var franchise_result := GameFranchiseSimulationScript.advance_products(updated_projects[index], day_number)
+			updated_projects[index] = franchise_result.get("project", updated_projects[index])
 			project_daily_costs += int(project_result.get("daily_cost", 0))
-			daily_revenue += int(project_result.get("revenue", 0))
+			daily_revenue += int(project_result.get("revenue", 0)) + int(franchise_result.get("revenue", 0))
 			review_reputation_delta += float(project_result.get("reputation_delta", 0.0))
 			has_daily_activity = true
 

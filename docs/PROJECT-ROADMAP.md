@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.12.0 (Post-launch updates)  
+**Current project version:** 0.13.0 (DLC, sequels, and franchise management)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-02
@@ -104,7 +104,11 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Continue sales while post-launch updates are in progress.
 - [x] Apply quality, rating, reputation, and remaining-demand impact when updates complete.
 - [x] Persist update history and report duration, cost, quality/rating/reputation changes, and sales during update work.
-- [ ] DLC, sequels, and franchise lifecycle.
+- [~] Data-driven DLC expansion options with independent cost, duration, quality, price, and demand.
+- [~] DLC development and sales lifecycle with platform and active publisher deductions.
+- [~] Franchise product history and aggregate revenue reporting.
+- [~] Sequel creation linked to the original game with inherited concept and review-informed quality baseline.
+- [~] Sequel state reset for independent development, QA, launch, sales, and publisher lifecycle.
 
 ### Software House — second module
 
@@ -167,7 +171,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ## Current implementation milestone
 
-**0.12 target — Post-launch updates**
+**0.13 target — DLC, sequels, and franchise management**
 
 1. Select a released Game Studio product in either its active sales period or completed-sales state.
 2. Choose a Critical Bug Fix, Quality & Stability Patch, or Major Post-Launch Update.

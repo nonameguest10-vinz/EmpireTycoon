@@ -407,6 +407,8 @@ func _show_startup_projects() -> void:
 			11, COLOR_ACCENT, true
 		))
 		project_box.add_child(_make_label(str(project.get("name", "Project")), 20, COLOR_TEXT, true))
+		if str(project.get("game_franchise_type", "")) == "sequel":
+			project_box.add_child(_make_label("SEQUEL OF %s" % str(project.get("game_franchise_parent_name", "Original Game")), 11, COLOR_ACCENT, true))
 		project_box.add_child(_make_label(
 			"%s · Day %d · Quality %.0f/100" % [
 				str(project.get("stage", project.get("status", "in_progress"))).replace("_", " ").capitalize(),
@@ -540,6 +542,7 @@ func _show_startup_projects() -> void:
 					project_box.add_child(_make_label("Sales period completed.", 12, COLOR_ACCENT, true))
 				_add_publisher_contract_controls(project, project_box)
 				_add_post_launch_update_controls(project, project_box)
+				_add_franchise_controls(project, project_box)
 			elif stage == "sales_ended":
 				project_box.add_child(_make_label(
 					"FINAL MARKET RESULTS\nPlayer rating: %.1f/10 (%s reviews)\nPositive: %s · Neutral: %s · Negative: %s\nUnits sold: %s · Gross sales: %s\nStore: %s · Platform fees paid: %s · Listing fee: %s\nPublisher advance: %s · Unrecouped: %s\nRoyalties accrued: %s · Recouped: %s · Cash payout: %s\nStudio net sales revenue: %s\nMarketing spend: %s" % [
@@ -564,6 +567,7 @@ func _show_startup_projects() -> void:
 				))
 				_add_publisher_contract_controls(project, project_box)
 				_add_post_launch_update_controls(project, project_box)
+				_add_franchise_controls(project, project_box)
 		else:
 			if completed:
 				project_box.add_child(_make_label(
@@ -1035,6 +1039,63 @@ func _add_post_launch_update_controls(project: Dictionary, parent: VBoxContainer
 				_format_integer(int(record.get("sales_units_during_update", 0))),
 				_format_currency(int(record.get("gross_sales_during_update", 0)))
 			], 11, COLOR_MUTED, false))
+
+
+func _add_franchise_controls(project: Dictionary, parent: VBoxContainer) -> void:
+	var project_id := str(project.get("project_id", ""))
+	var products: Array = project.get("franchise_products", [])
+	var panel := _make_card()
+	parent.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 7)
+	panel.add_child(box)
+	box.add_child(_make_label("FRANCHISE MANAGEMENT", 11, COLOR_ACCENT, true))
+	var franchise_root_id := str(project.get("game_franchise_root_id", project_id))
+	var franchise_summary := GameState.get_game_franchise_summary(franchise_root_id)
+	var dlc_count := int(franchise_summary.get("dlc_count", 0))
+	var active_products := false
+	for product in products:
+		if str(product.get("stage", "")) in ["development", "released"]:
+			active_products = true
+	box.add_child(_make_label("DLC products: %d · Sequels: %d · Franchise net revenue: %s" % [dlc_count, int(franchise_summary.get("sequel_count", 0)), _format_currency(int(franchise_summary.get("total_revenue", 0)))], 12, COLOR_MUTED, false))
+	for product in products:
+		box.add_child(_make_label("%s · %s · %d/%d days · Units %s · Net %s" % [
+			str(product.get("name", "Franchise product")),
+			str(product.get("stage", "development")).replace("_", " ").capitalize(),
+			int(product.get("duration_days", 0)) - int(product.get("days_remaining", 0)),
+			int(product.get("duration_days", 0)),
+			_format_integer(int(product.get("sales_units_sold", 0))),
+			_format_currency(int(product.get("net_revenue", 0)))
+		], 11, COLOR_MUTED, false))
+	if not active_products:
+		var dlc_options: Array = GameState.get_game_market_options().get("dlc_options", [])
+		for option in dlc_options:
+			var option_id := str(option.get("id", ""))
+			var cost := maxi(0, int(option.get("development_cost", 0)))
+			var button := _make_button("Develop %s · %d days · %s" % [
+				str(option.get("name", "Expansion")), int(option.get("duration_days", 1)), _format_currency(cost)
+			], true)
+			button.disabled = GameState.cash < cost
+			button.pressed.connect(_on_create_game_dlc_pressed.bind(project_id, option_id))
+			box.add_child(button)
+		var sequel_button := _make_button("Develop Sequel · Setup %s" % _format_currency(int(round(float(project.get("setup_cost", 0)) * 1.25))), true)
+		sequel_button.disabled = not GameState.get_active_project().is_empty() or GameState.cash < int(round(float(project.get("setup_cost", 0)) * 1.25))
+		sequel_button.pressed.connect(_on_create_game_sequel_pressed.bind(project_id))
+		box.add_child(sequel_button)
+	else:
+		var advance_button := _make_button("Advance Franchise Day", true)
+		advance_button.pressed.connect(_on_advance_project_day_pressed)
+		box.add_child(advance_button)
+
+
+func _on_create_game_dlc_pressed(project_id: String, dlc_id: String) -> void:
+	if GameState.create_game_dlc(project_id, dlc_id):
+		_show_startup_projects()
+
+
+func _on_create_game_sequel_pressed(project_id: String) -> void:
+	if GameState.create_game_sequel(project_id):
+		_show_startup_projects()
 
 
 func _on_post_launch_update_selection_changed(index: int, options: Array, start_button: Button) -> void:
