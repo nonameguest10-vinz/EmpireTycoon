@@ -54,6 +54,7 @@ static func summarize(entries: Array, current_balance: int) -> Dictionary:
 	var expense_total := 0
 	var financing_total := 0
 	var opening_balance := 0
+	var net_cash_flow := 0
 	var categories: Dictionary = {}
 
 	for value in entries:
@@ -75,6 +76,7 @@ static func summarize(entries: Array, current_balance: int) -> Dictionary:
 		var category_total: Dictionary = categories[category]
 		category_total["transaction_count"] = int(category_total.get("transaction_count", 0)) + 1
 		category_total["net_cash_flow"] = int(category_total.get("net_cash_flow", 0)) + cash_delta
+		net_cash_flow += cash_delta
 
 		match entry_type:
 			"income":
@@ -90,7 +92,6 @@ static func summarize(entries: Array, current_balance: int) -> Dictionary:
 				opening_balance += int(entry.get("balance_after", 0))
 		categories[category] = category_total
 
-	var net_cash_flow := income_total + financing_total - expense_total
 	var calculated_balance := opening_balance + net_cash_flow
 	return {
 		"current_balance": current_balance,
@@ -125,24 +126,69 @@ static func recent_entries(entries: Array, category_filter: String = "", limit: 
 static func validate_entries(entries: Array) -> Array:
 	var errors: Array = []
 	var seen_ids: Dictionary = {}
+	var expected_balance := 0
+	var previous_day := 0
+	var opening_balance_seen := false
+
 	for index in range(entries.size()):
 		var value: Variant = entries[index]
 		if not value is Dictionary:
 			errors.append("Ledger entry %d is not a dictionary." % index)
 			continue
 		var entry: Dictionary = value
-		for required_key in ["transaction_id", "day", "category", "type", "amount", "cash_delta", "balance_after", "description"]:
+		var required_keys := ["transaction_id", "day", "category", "type", "amount", "cash_delta", "balance_after", "description"]
+		var missing_fields: Array = []
+		for required_key in required_keys:
 			if not entry.has(required_key):
-				errors.append("Ledger entry %d is missing '%s'." % [index, required_key])
-		var transaction_id := str(entry.get("transaction_id", ""))
+				missing_fields.append(required_key)
+		if not missing_fields.is_empty():
+			errors.append("Ledger entry %d is missing fields: %s." % [index, ", ".join(missing_fields)])
+			continue
+
+		var transaction_id := str(entry.get("transaction_id", "")).strip_edges()
+		var category := str(entry.get("category", "")).strip_edges()
+		var entry_type := str(entry.get("type", ""))
+		var day_number := int(entry.get("day", 0))
+		var amount := int(entry.get("amount", -1))
+		var cash_delta := int(entry.get("cash_delta", 0))
+		var balance_after := int(entry.get("balance_after", 0))
+
 		if transaction_id.is_empty():
 			errors.append("Ledger entry %d has an empty transaction ID." % index)
 		elif seen_ids.has(transaction_id):
 			errors.append("Ledger contains duplicate transaction ID '%s'." % transaction_id)
 		else:
 			seen_ids[transaction_id] = true
-		if int(entry.get("amount", -1)) < 0:
+		if category.is_empty():
+			errors.append("Ledger entry '%s' has an empty category." % transaction_id)
+		if day_number < 1:
+			errors.append("Ledger entry '%s' has an invalid in-game day." % transaction_id)
+		elif day_number < previous_day:
+			errors.append("Ledger entry '%s' moves the in-game day backwards." % transaction_id)
+		else:
+			previous_day = day_number
+		if amount < 0:
 			errors.append("Ledger entry '%s' has a negative amount." % transaction_id)
-		if str(entry.get("type", "")) not in ["income", "expense", "financing", "opening_balance"]:
-			errors.append("Ledger entry '%s' has an unknown transaction type." % transaction_id)
+
+		match entry_type:
+			"income", "financing":
+				if amount <= 0 or cash_delta != amount:
+					errors.append("Ledger entry '%s' must record a positive amount and matching positive cash delta." % transaction_id)
+				if balance_after != expected_balance + cash_delta:
+					errors.append("Ledger entry '%s' has a discontinuous resulting balance." % transaction_id)
+				expected_balance = balance_after
+			"expense":
+				if amount <= 0 or cash_delta != -amount:
+					errors.append("Ledger entry '%s' must record a positive amount and matching negative cash delta." % transaction_id)
+				if balance_after != expected_balance + cash_delta:
+					errors.append("Ledger entry '%s' has a discontinuous resulting balance." % transaction_id)
+				expected_balance = balance_after
+			"opening_balance":
+				if index != 0 or opening_balance_seen or amount != 0 or cash_delta != 0 or category != "opening_balance":
+					errors.append("Ledger opening balance must be the first and only zero-movement entry.")
+				if amount == 0 and cash_delta == 0:
+					expected_balance = balance_after
+				opening_balance_seen = true
+			_:
+				errors.append("Ledger entry '%s' has an unknown transaction type." % transaction_id)
 	return errors
