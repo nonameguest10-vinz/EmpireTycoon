@@ -1,6 +1,6 @@
 # Empire Tycoon — Game Design Document
 
-**Document version:** 0.5.0 (pixel-world visual pivot)
+**Document version:** 0.6.0 (immersive world-first presentation)
 **Current prototype version:** 0.19.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
@@ -35,7 +35,7 @@ The game takes high-level inspiration from business and game-development tycoon 
 - Use a three-quarter / elevated perspective for room and building art, strong silhouettes, warm floor tiles, readable furniture, small character sprites, and a coherent limited palette.
 - Office and city screens are explorable spaces, not schematic diagrams. The founder moves by tap-to-walk and keyboard arrows; tappable objects and people become approach-and-interact hotspots.
 - Employees and NPCs should be represented as visible characters in the world. Office population should grow with team size; ambient city pedestrians and traffic make districts feel inhabited.
-- Management screens remain available from compact in-world navigation. Avoid persistent desktop-style sidebars while the player is exploring.
+- World exploration must occupy the primary canvas: hide the desktop sidebar and permanent right-hand inspector while in the office or city. Keep a compact status/navigation strip above the world and a contextual interaction tray at the bottom; show detailed management panels only after the player chooses them.
 - Rendering must remain legible on landscape Android devices, use nearest-neighbour scaling for pixel art, and keep touch targets larger than the underlying art.
 
 ## 3. New-game flow and starting company
@@ -251,7 +251,7 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 
 ## 13. Current prototype implementation (0.18.0)
 
-The 0.18.0 growth milestone adds a persistent business-opportunity board. Current offers include industry-filtered client leads, a minority angel-investor offer that exchanges funding for an ownership share, and non-dilutive grant opportunities unlocked by reputation and completed work. Accepting a client lead creates an industry-specific starter project and preserves existing manual proposal acceptance for Software House. Investor acceptance adds a shareholder record, reduces the founder's percentage, and posts the cash inflow to the finance ledger; accepting a grant records financing without equity dilution. Accepted offers are not regenerated on save/load. Seven career tiers use lifetime revenue, company reputation, team size, and completed projects, with visible requirements toward the next tier. Two data-driven office upgrades add team capacity or company reputation, and their purchase costs are posted to the finance ledger.
+The 0.20.0 presentation milestone removes the persistent desktop sidebar and right-hand inspector from office/city exploration. The walkable world fills the available play canvas; compact status and navigation remain above it, while selected-object details and actions appear in a contextual tray at the bottom. Office upgrades remain available from a dedicated management screen so this presentation change does not remove existing functionality. The 0.18.0 growth milestone adds a persistent business-opportunity board. Current offers include industry-filtered client leads, a minority angel-investor offer that exchanges funding for an ownership share, and non-dilutive grant opportunities unlocked by reputation and completed work. Accepting a client lead creates an industry-specific starter project and preserves existing manual proposal acceptance for Software House. Investor acceptance adds a shareholder record, reduces the founder's percentage, and posts the cash inflow to the finance ledger; accepting a grant records financing without equity dilution. Accepted offers are not regenerated on save/load. Seven career tiers use lifetime revenue, company reputation, team size, and completed projects, with visible requirements toward the next tier. Two data-driven office upgrades add team capacity or company reputation, and their purchase costs are posted to the finance ledger.
 
 Android setup includes a landscape ARM64 debug export preset, Java 17 and Android SDK setup in CI, matching Godot 4.3 export templates, and the required ETC2/ASTC texture-import setting. CI exports a debug APK and verifies its archive, package identity, and signature before uploading an artifact. Physical-device installation and UX testing remain separate release gates.
 
