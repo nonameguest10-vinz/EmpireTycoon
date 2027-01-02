@@ -488,7 +488,10 @@ func _add_world_toolbar(show_office_view: bool) -> void:
 	screen_host.add_child(toolbar)
 
 	var world_button := _make_button("NOVA CITY" if show_office_view else "ENTER OFFICE", false)
-	world_button.pressed.connect(_show_startup_city if show_office_view else _show_startup_office)
+	if show_office_view:
+		world_button.pressed.connect(_show_startup_city)
+	else:
+		world_button.pressed.connect(_show_startup_office)
 	toolbar.add_child(world_button)
 
 	var company_button := _make_button("COMPANY", false)
