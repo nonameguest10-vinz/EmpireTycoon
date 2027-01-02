@@ -285,7 +285,7 @@ Not yet implemented or verified:
 - Reviewer identities/profiles, a larger varied review feed, sentiment trend analytics, and more detailed reputation effects.
 - Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
 - Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
-- Fully distinct gameplay loops for Digital Media and Hardware & IoT; Software House and AI & Automation have their first dedicated playable loops.
+- Fully distinct gameplay loops for Game Studio and AI & Automation are implemented as first playable modules; Software House, Digital Media, and Hardware & IoT still need their deeper specialized mechanics.
 - A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
 - Automated full live GameState save/load round-trip and legacy-save recovery tests.
 - Android export, APK artifact verification, installation, and physical-device testing.
