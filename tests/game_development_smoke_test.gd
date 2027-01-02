@@ -510,6 +510,8 @@ func _init() -> void:
 			checks_passed = false
 		if int(sequel.get("sales_units_sold", -1)) != 0 or int(sequel.get("sales_net_revenue", -1)) != 0:
 			checks_passed = false
+		if int(sequel.get("total_operating_costs", -1)) != 0 or int(sequel.get("completion_revenue", -1)) != 0:
+			checks_passed = false
 		sequel["stage"] = "sales_ended"
 		var next_sequel := GameFranchiseSimulation.create_sequel(sequel, "company_project_1000", "Test Game III", 122)
 		if next_sequel.is_empty() or int(next_sequel.get("game_franchise_sequel_number", 0)) != 2:
