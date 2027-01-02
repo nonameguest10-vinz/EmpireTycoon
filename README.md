@@ -39,7 +39,7 @@ The new-game flow now lets the player:
 - Track publisher contract days independently of the sales window, with automatic expiry, negotiated renewal, and early termination/expiry settlement of any outstanding advance.
 - Compare each paid campaign's forecast incremental units and gross sales against an organic baseline.
 - Track campaign-attributed incremental units, incremental gross sales, realized ROI, and cost per incremental unit throughout the sales window.
-- Start post-launch hotfixes, quality patches, and major updates with transparent upfront/per-day costs and development time.
+- Start post-launch hotfixes, quality patches, and major updates with transparent upfront/per-day costs and development time.\n- Develop DLC expansions with independent cost, schedule, quality, price, sales, and platform/publisher deductions.\n- Launch sequels as separate projects linked to the original game, and track total franchise revenue across the IP lineage.
 - Keep released-game sales running while updates are being developed; completed updates improve quality, player rating, reputation, and remaining sales demand.
 - Review update history and impact, including cost, duration, quality/rating/reputation changes, and sales earned during update work.
 - View final market results and marketing performance after the sales window, with store fees separated from publisher royalties.
@@ -48,7 +48,7 @@ The new-game flow now lets the player:
 - Explore the Nova City startup office map and view company/finance summaries.
 - Save the selected industry, company, team, and project using save schema version 4.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, DLC, and sequel/franchise mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Other industries currently use simplified shared project templates. Final Android APK/device validation has not been completed.
 
 ## Retained prototype baseline — 0.3.0
 
