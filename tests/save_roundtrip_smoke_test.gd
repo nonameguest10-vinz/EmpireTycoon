@@ -111,6 +111,8 @@ func _init() -> void:
 	_check(_same_json(recovered.available_candidate_ids, expected_candidates), "Backup recovery changed available candidate IDs.", failures)
 	_check(int(recovered.next_finance_transaction_id) == expected_next_transaction_id, "Backup recovery changed the next finance transaction ID.", failures)
 	_check(int(recovered.get_finance_summary().get("reconciliation_delta", 1)) == 0, "Recovered finance ledger does not reconcile to cash.", failures)
+	var repaired_primary_after_syntax: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE_PATH))
+	_check(repaired_primary_after_syntax is Dictionary and str(repaired_primary_after_syntax.get("selected_industry_id", "")) == "software_house", "Malformed-primary recovery did not repair the primary save file.", failures)
 
 	# A syntactically valid JSON file can still contain broken game references.
 	# Semantic validation must reject it and recover the valid backup as well.
@@ -133,6 +135,8 @@ func _init() -> void:
 	_check(_same_json(semantic_recovered.startup_company, expected_company), "Semantic backup recovery changed company state.", failures)
 	_check(_same_json(semantic_recovered.get_projects(), expected_projects), "Semantic backup recovery changed project lifecycle state.", failures)
 	_check(_same_json(semantic_recovered.finance_ledger, expected_ledger), "Semantic backup recovery changed finance ledger entries.", failures)
+	var repaired_primary_after_semantic: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE_PATH))
+	_check(repaired_primary_after_semantic is Dictionary and str(repaired_primary_after_semantic.get("selected_industry_id", "")) == "software_house", "Semantic backup recovery did not repair the primary save file.", failures)
 
 	_finish(original, loaded, recovered, semantic_recovered, failures)
 
@@ -185,5 +189,5 @@ func _finish(
 			push_error("Persistence test: " + str(failure))
 		quit(1)
 		return
-	print("Empire Tycoon persistence tests passed: startup, employees, project lifecycle, finance ledger round-trip, daily cash posting, and syntax/semantic backup recovery.")
+	print("Empire Tycoon persistence tests passed: startup, employees, project lifecycle, finance ledger round-trip, daily cash posting, and syntax/semantic backup recovery with primary-file repair.")
 	quit(0)
