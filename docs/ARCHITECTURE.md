@@ -110,7 +110,7 @@ Industry modules provide industry-specific inputs; shared finance code handles l
 
 ## Save and migration strategy
 
-The existing prototype uses versioned JSON with a previous-save backup and recovery fallback. The primary snapshot is checked for JSON readability and, when loaded into GameState, valid industry/office references and finance-ledger reconciliation. A malformed or semantically invalid primary snapshot falls back to the latest valid backup.
+The existing prototype uses versioned JSON with a previous-save backup and recovery fallback. The primary snapshot is checked for JSON readability and, when loaded into GameState, valid industry/office references and finance-ledger reconciliation. A malformed or semantically invalid primary snapshot falls back to the latest valid backup, which is also written back to repair the primary file before future saves.
 
 The version 4 schema retains the legacy version 3 fields for compatibility and adds:
 - Founder profile.
