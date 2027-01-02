@@ -24,7 +24,7 @@ func _init() -> void:
 	)
 	_check(started, "Could not create the Software House test startup.", failures)
 	if not started:
-		_finish(original, null, null, failures)
+		_finish(original, null, null, null, failures)
 		return
 
 	original.set_avatar_style("modern")
@@ -39,6 +39,11 @@ func _init() -> void:
 		project_id = str(projects_before[0].get("project_id", ""))
 		_check(original.accept_software_proposal(project_id), "Could not accept the Software House proposal.", failures)
 
+	# Advance an accepted project so persistence covers a live simulation day,
+	# including project operating costs, rent, and payroll ledger entries.
+	original.advance_day()
+	_check(int(original.current_day) == 2, "The accepted Software House project did not advance one simulation day.", failures)
+
 	# Force the most recent complete snapshot into both the primary and backup files.
 	original._save_game()
 	var expected_cash: int = int(original.cash)
@@ -46,11 +51,19 @@ func _init() -> void:
 	var expected_employees: Array = original.hired_employees.duplicate(true)
 	var expected_projects: Array = original.get_projects()
 	var expected_ledger: Array = original.finance_ledger.duplicate(true)
+	var expected_candidates: Array = original.available_candidate_ids.duplicate(true)
 	var expected_style: String = str(original.avatar_style_id)
 	var expected_day: int = int(original.current_day)
+	var expected_next_transaction_id: int = int(original.next_finance_transaction_id)
 	_check(expected_projects.size() == 1 and not project_id.is_empty(), "Project snapshot was incomplete.", failures)
-	_check(expected_ledger.size() >= 5, "Expected funding, office, hiring, and project entries in the finance ledger.", failures)
+	_check(expected_ledger.size() >= 8, "Expected funding, office, hiring, project, operating-cost, rent, and payroll entries in the finance ledger.", failures)
 	_check(FinanceLedger.validate_entries(expected_ledger).is_empty(), "Finance ledger snapshot failed validation.", failures)
+	var daily_categories: Array = []
+	for entry in expected_ledger:
+		if int(entry.get("day", 0)) == expected_day:
+			daily_categories.append(str(entry.get("category", "")))
+	for required_category in ["project_operating_cost", "office_rent", "payroll"]:
+		_check(daily_categories.has(required_category), "Missing daily finance category: %s." % required_category, failures)
 	var expected_summary: Dictionary = original.get_finance_summary()
 	_check(int(expected_summary.get("reconciliation_delta", 1)) == 0, "Original GameState ledger does not reconcile to cash.", failures)
 	_check(FileAccess.file_exists(TEST_SAVE_PATH), "Primary test save file was not written.", failures)
@@ -62,6 +75,8 @@ func _init() -> void:
 	_check(str(loaded.player_name) == "QA Founder" and str(loaded.avatar_style_id) == expected_style, "Round-trip load changed founder identity or appearance.", failures)
 	_check(int(loaded.current_day) == expected_day, "Round-trip load changed the current day.", failures)
 	_check(str(loaded.selected_industry_id) == "software_house" and str(loaded.startup_office_id) == "nova_coworking", "Round-trip load changed the selected industry or office.", failures)
+	_check(_same_json(loaded.available_candidate_ids, expected_candidates), "Round-trip load changed available candidate IDs.", failures)
+	_check(int(loaded.next_finance_transaction_id) == expected_next_transaction_id, "Round-trip load changed the next finance transaction ID.", failures)
 	if not _same_json(loaded.startup_company, expected_company):
 		_debug_difference("Round-trip company", expected_company, loaded.startup_company)
 	_check(_same_json(loaded.startup_company, expected_company), "Round-trip load changed company state.", failures)
@@ -91,8 +106,35 @@ func _init() -> void:
 	_check(_same_json(recovered.hired_employees, expected_employees), "Backup recovery changed hired employees.", failures)
 	_check(_same_json(recovered.get_projects(), expected_projects), "Backup recovery changed project lifecycle state.", failures)
 	_check(_same_json(recovered.finance_ledger, expected_ledger), "Backup recovery changed finance ledger entries.", failures)
+	_check(str(recovered.selected_industry_id) == "software_house" and str(recovered.startup_office_id) == "nova_coworking", "Backup recovery changed the selected industry or office.", failures)
+	_check(str(recovered.avatar_style_id) == expected_style and int(recovered.current_day) == expected_day, "Backup recovery changed founder appearance or current day.", failures)
+	_check(_same_json(recovered.available_candidate_ids, expected_candidates), "Backup recovery changed available candidate IDs.", failures)
+	_check(int(recovered.next_finance_transaction_id) == expected_next_transaction_id, "Backup recovery changed the next finance transaction ID.", failures)
+	_check(int(recovered.get_finance_summary().get("reconciliation_delta", 1)) == 0, "Recovered finance ledger does not reconcile to cash.", failures)
 
-	_finish(original, loaded, recovered, failures)
+	# A syntactically valid JSON file can still contain broken game references.
+	# Semantic validation must reject it and recover the valid backup as well.
+	var backup_content := FileAccess.get_file_as_string(TEST_BACKUP_PATH)
+	var semantic_corruption: Variant = JSON.parse_string(backup_content)
+	_check(semantic_corruption is Dictionary, "Could not read the valid backup before semantic-corruption test.", failures)
+	if semantic_corruption is Dictionary:
+		semantic_corruption["selected_industry_id"] = "missing_industry"
+		var semantic_file := FileAccess.open(TEST_SAVE_PATH, FileAccess.WRITE)
+		_check(semantic_file != null, "Could not write semantic corruption to primary save.", failures)
+		if semantic_file != null:
+			semantic_file.store_string(JSON.stringify(semantic_corruption, "\t"))
+			semantic_file.flush()
+			semantic_file.close()
+
+	var semantic_recovered: Variant = _create_test_state()
+	_check(semantic_recovered.has_new_startup, "Semantic backup recovery did not restore startup state.", failures)
+	_check(str(semantic_recovered.selected_industry_id) == "software_house", "Semantic backup recovery did not restore the valid industry.", failures)
+	_check(int(semantic_recovered.cash) == expected_cash, "Semantic backup recovery changed company cash.", failures)
+	_check(_same_json(semantic_recovered.startup_company, expected_company), "Semantic backup recovery changed company state.", failures)
+	_check(_same_json(semantic_recovered.get_projects(), expected_projects), "Semantic backup recovery changed project lifecycle state.", failures)
+	_check(_same_json(semantic_recovered.finance_ledger, expected_ledger), "Semantic backup recovery changed finance ledger entries.", failures)
+
+	_finish(original, loaded, recovered, semantic_recovered, failures)
 
 
 func _same_json(expected: Variant, actual: Variant) -> bool:
@@ -131,9 +173,10 @@ func _finish(
 	original: Variant,
 	loaded: Variant,
 	recovered: Variant,
+	semantic_recovered: Variant,
 	failures: Array
 ) -> void:
-	for value in [original, loaded, recovered]:
+	for value in [original, loaded, recovered, semantic_recovered]:
 		if is_instance_valid(value):
 			value.free()
 	_remove_test_files()
@@ -142,5 +185,5 @@ func _finish(
 			push_error("Persistence test: " + str(failure))
 		quit(1)
 		return
-	print("Empire Tycoon persistence tests passed: startup, employees, project lifecycle, finance ledger round-trip, and complete backup recovery.")
+	print("Empire Tycoon persistence tests passed: startup, employees, project lifecycle, finance ledger round-trip, daily cash posting, and syntax/semantic backup recovery.")
 	quit(0)
