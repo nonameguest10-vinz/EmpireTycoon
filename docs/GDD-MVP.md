@@ -239,7 +239,7 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.15.0)
+## 13. Current prototype implementation (0.16.0)
 
 The 0.16.0 office milestone adds a compact, playable startup interior with tap-to-move and keyboard movement, interactive desk/workstation/meeting/entrance hotspots, recruitment and business-advisor NPC interactions, and three persistent founder outfit presets. These interactions route into the existing company, project, employee, and city management screens; deeper client/investor opportunity simulation remains future work.\n\nThe 0.14.0 Software House module adds a client proposal and brief, explicit contract acceptance, contract value/deadline/acceptance criteria, milestone billing, paid scope changes, deadline penalties, delivery acceptance, and recurring maintenance with daily support costs.
 
