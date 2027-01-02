@@ -307,6 +307,8 @@ func _draw() -> void:
 
 
 func _refresh_avatar_texture() -> void:
+	if not is_inside_tree():
+		return
 	var outfit := Color("#356e68")
 	var hair := Color("#45352f")
 	if avatar_style_id == "creative":
@@ -322,6 +324,8 @@ func _refresh_avatar_texture() -> void:
 
 
 func _render_pixel_world() -> void:
+	if not is_inside_tree():
+		return
 	var image := Image.create(VIEW_SIZE.x, VIEW_SIZE.y, false, Image.FORMAT_RGBA8)
 	image.fill(Color("#d4a96d"))
 
