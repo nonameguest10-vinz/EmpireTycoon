@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.16.0 (playable startup office and contextual interactions)  
+**Current project version:** 0.17.0 (categorized finance ledger and persistence validation)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-02
@@ -12,7 +12,7 @@
 
 | Scope | Current estimate | Meaning |
 |---|---:|---|
-| MVP prototype | **63%** | Startup creation and three distinct industry loops are in place; the compact office now supports tap-to-move, keyboard movement, contextual object/NPC interactions, and founder appearance presets. Deeper opportunity workflows, broader industry systems, and Android device validation remain. |
+| MVP prototype | **67%** | The playable office, three distinct industry loops, categorized cash ledger, and live GameState save/load plus backup recovery validation are in place. Office upgrades, broader opportunity workflows, additional industry depth, and Android device validation remain. |
 | Full long-term game vision | **28%** | The first industry now includes live market feedback, publisher financing/royalty recoupment, marketing attribution, and platform distribution economics; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
@@ -33,7 +33,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Document the GDD and technical architecture.
 - [x] Establish feature-branch and Draft-PR workflow.
 
-## 2. New Game and startup foundation — 80%
+## 2. New Game and startup foundation — 95%
 
 - [x] Founder name and basic profile input.
 - [x] Initial industry selection.
@@ -43,8 +43,8 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Industry-filtered candidate pools and basic recruitment.
 - [x] Version 4 startup save schema.
 - [x] Preserve version 3 restaurant saves in legacy mode, including after version 4 re-save.
-- [ ] Automated full save/load round-trip tests for startup, employee, and project state.
-- [ ] Unified finance ledger with categorized transactions and richer reporting.
+- [x] Automated full GameState save/load round-trip test for startup, employee, project, and finance-ledger state.
+- [x] Unified finance ledger with categorized transactions, cash-balance reconciliation, and recent transaction reporting.
 - [ ] New-game difficulty and optional starting-condition settings.
 
 ## 3. Hybrid office and city — 55%
@@ -77,7 +77,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Forecast net sales reconciled against recoupable advance terms.
 - [x] Platform-compatible store distribution with visibility multipliers, listing fees, and platform fee accounting.\n- [ ] Cross-industry market conditions and dynamic demand forecasting.
 - [ ] Recurring revenue, post-launch support, and repeatable project contracts.
-- [ ] Comprehensive project persistence and save-recovery tests.
+- [~] Live GameState round-trip and corrupted-primary backup recovery are CI-tested for a Software House project; broaden coverage across every industry-specific project lifecycle and legacy-save migration.
 
 ## 5. Industry-specific gameplay — 30%
 
@@ -170,6 +170,15 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [ ] Produce a release APK only after successful build and artifact verification.
 
 ## Current implementation milestone
+
+**0.17 target — Categorized finance ledger and persistence validation**
+
+1. Record initial founder funding separately from operating revenue.
+2. Categorize office deposit/setup, hiring, project setup, scope changes, marketing, distribution, rent, payroll, project operating costs, publisher financing, and franchise expenses.
+3. Show current cash, operating income, expenses, financing inflows, category totals, and recent transactions in the Finance screen.
+4. Reconcile the running cash balance against the persisted journal.
+5. Preserve compatibility with existing version 4 saves by adding an opening balance when historical ledger entries do not exist; do not invent historical transactions.
+6. Verify full startup, employee, project, and ledger save/load round-trip plus recovery from a corrupted primary save using the latest valid backup.
 
 **0.15 target — AI & Automation pipeline and recurring subscriptions**
 
