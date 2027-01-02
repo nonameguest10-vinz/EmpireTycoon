@@ -101,7 +101,7 @@ func _init() -> void:
 	_finish(state, failures)
 
 
-func _create_test_state() -> Node:
+func _create_test_state() -> Variant:
 	var state: Node = GameStateScript.new()
 	state.set("save_file_path", TEST_SAVE_PATH)
 	state.set("backup_file_path", TEST_BACKUP_PATH)
@@ -121,7 +121,7 @@ func _check(condition: bool, message: String, failures: Array) -> void:
 		failures.append(message)
 
 
-func _finish(state: Node, failures: Array) -> void:
+func _finish(state: Variant, failures: Array) -> void:
 	if is_instance_valid(state):
 		state.free()
 	_remove_test_files()
