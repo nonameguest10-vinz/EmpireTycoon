@@ -64,6 +64,7 @@ jobs:
         run: |
           godot --headless --editor --path . --quit
           godot --headless --path . --script tests/android_export_config_smoke_test.gd
+          godot --headless --path . --script tests/business_growth_smoke_test.gd
 
       - name: Export ARM64 debug APK
         run: |
