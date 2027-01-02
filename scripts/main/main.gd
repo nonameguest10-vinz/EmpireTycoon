@@ -1949,7 +1949,7 @@ func _update_navigation_styles() -> void:
 		button.add_theme_color_override("font_disabled_color", COLOR_MUTED)
 
 	if is_instance_valid(sidebar_container):
-		sidebar_container.visible = current_screen != "office" and current_screen != "city"
+		sidebar_container.visible = current_screen != "office" and (current_screen != "city" or not GameState.has_new_startup)
 
 
 func _on_navigation_pressed(screen: String) -> void:
