@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## [0.19.0] - 2027-01-02
+
+### Added
+- Replaced the flat vector office and schematic city presentation with original low-resolution pixel-art world rendering.
+- Added a character-led startup office with pixel furniture, room details, founder sprite animation, visible team members, recruiter/advisor NPCs, and six preserved approach-and-interact hotspots.
+- Added a pixel-art Nova City district with distinct property façades, parks, roads, moving traffic, pedestrians, and a controllable founder sprite.
+- Added compact world navigation between the office, Nova City, company overview, team, projects, and finance.
+
+### Changed
+- Office and city exploration now hide the persistent management sidebar so the playable world receives the available screen space.
+- Cached pixel-art scene textures and render the founder sprite separately to reduce per-frame image generation on Android.
+- Updated the visual direction to an original Kairosoft-inspired pixel-art style while retaining Empire Tycoon's own characters, buildings, and art.
+
+### Validation
+- Godot CI validation is required for this visual milestone; physical Android layout, touch, and performance checks remain manual gates.
+
+
 ### Fixed
 - Fixed a duplicate local variable declaration in the Game Development simulation that prevented Godot from parsing the script.
 - Reset sequel launch timestamp and project accounting, publisher-contract, launch/distribution, marketing, review, and daily-sales state so each sequel begins with clean lifecycle ledgers while retaining franchise lineage and game concept.
