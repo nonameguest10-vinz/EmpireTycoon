@@ -407,6 +407,8 @@ func _show_startup_projects() -> void:
 			11, COLOR_ACCENT, true
 		))
 		project_box.add_child(_make_label(str(project.get("name", "Project")), 20, COLOR_TEXT, true))
+		if str(project.get("game_franchise_type", "")) == "sequel":
+			project_box.add_child(_make_label("SEQUEL OF %s" % str(project.get("game_franchise_parent_name", "Original Game")), 11, COLOR_ACCENT, true))
 		project_box.add_child(_make_label(
 			"%s · Day %d · Quality %.0f/100" % [
 				str(project.get("stage", project.get("status", "in_progress"))).replace("_", " ").capitalize(),
