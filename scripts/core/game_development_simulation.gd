@@ -154,7 +154,7 @@ static func advance_game_project(project: Dictionary, employees: Array, day_numb
 	var updated := project.duplicate(true)
 	if str(updated.get("status", "")) != "in_progress":
 		return {"project": updated, "daily_cost": 0, "revenue": 0}
-	var stage := str(updated.get("stage", "development"))
+	stage = str(updated.get("stage", "development"))
 	var assigned_ids: Array = updated.get("assigned_employee_ids", [])
 	var assigned_count := 0
 	var productivity_total := 0.0
