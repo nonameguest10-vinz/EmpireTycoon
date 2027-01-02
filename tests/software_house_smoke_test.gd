@@ -59,6 +59,15 @@ func _init() -> void:
 		checks = false
 	if not SoftwareHouseSimulation.request_scope_change(delivery, "minor").is_empty():
 		checks = false
+	var late_template: Dictionary = template.duplicate(true)
+	late_template["deadline_days"] = 1
+	late_template["base_daily_progress"] = 1.0
+	var late_project := ProjectSimulation.create_project("sw_project_late", "test_company", late_template, "Delayed Client Work", 1, [])
+	late_project = SoftwareHouseSimulation.accept_proposal(late_project)
+	var late_result := ProjectSimulation.advance_project(late_project, [], 2)
+	var delayed := late_result.get("project", late_project)
+	if int(delayed.get("contract_penalties", 0)) <= 0 or int(late_result.get("daily_cost", 0)) <= int(delayed.get("daily_operating_cost", 0)):
+		checks = false
 	if not checks:
 		push_error("Software House contract lifecycle smoke tests failed.")
 		quit(1)
