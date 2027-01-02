@@ -88,6 +88,7 @@ var founder_display_name := "Founder"
 var avatar_style_id := "classic"
 var employee_count := 0
 var _pixel_texture: ImageTexture
+var _avatar_texture: ImageTexture
 var _animation_clock := 0.0
 var _animation_frame := 0
 var _last_size := Vector2.ZERO
@@ -125,6 +126,8 @@ func _ready() -> void:
 	set_process(true)
 	resized.connect(_on_resized)
 	_reset_player_position()
+	_render_pixel_world()
+	_refresh_avatar_texture()
 
 
 func _on_resized() -> void:
@@ -158,11 +161,13 @@ func set_founder_appearance(display_name: String, style_id: String) -> void:
 			valid_style = true
 			break
 	avatar_style_id = style_id if valid_style else "classic"
+	_refresh_avatar_texture()
 	queue_redraw()
 
 
 func set_employee_count(count: int) -> void:
 	employee_count = clampi(count, 0, 8)
+	_render_pixel_world()
 	queue_redraw()
 
 
@@ -177,6 +182,7 @@ func request_interaction(interactable_id: String) -> bool:
 	pending_interactable_id = interactable_id
 	var stand: Vector2 = info.get("stand_position", Vector2(0.5, 0.8))
 	target_position = Vector2(stand.x * size.x, stand.y * size.y)
+	_render_pixel_world()
 	_try_complete_pending_interaction()
 	queue_redraw()
 	return true
@@ -187,6 +193,7 @@ func _process(delta: float) -> void:
 	if _animation_clock >= 0.16:
 		_animation_clock = 0.0
 		_animation_frame = (_animation_frame + 1) % 4
+		_refresh_avatar_texture()
 		queue_redraw()
 
 	var keyboard_direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -228,6 +235,7 @@ func _handle_tap(point: Vector2) -> void:
 			return
 	pending_interactable_id = ""
 	target_position = _clamp_to_walkable(point)
+	_render_pixel_world()
 	queue_redraw()
 
 
@@ -243,6 +251,7 @@ func _try_complete_pending_interaction() -> void:
 	if player_position.distance_to(stand_position) <= 22.0:
 		var completed_id := pending_interactable_id
 		pending_interactable_id = ""
+		_render_pixel_world()
 		interaction_ready.emit(completed_id)
 
 
@@ -276,9 +285,33 @@ func _normalized_rect(rect: Rect2) -> Rect2:
 func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
-	_render_pixel_world()
+	if _pixel_texture == null:
+		_render_pixel_world()
 	if _pixel_texture != null:
 		draw_texture_rect(_pixel_texture, Rect2(Vector2.ZERO, size), false)
+	if _avatar_texture != null:
+		var avatar_position := Vector2(
+			player_position.x / size.x * VIEW_SIZE.x,
+			player_position.y / size.y * VIEW_SIZE.y
+		)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(size.x / VIEW_SIZE.x, size.y / VIEW_SIZE.y))
+		draw_texture(_avatar_texture, Vector2(avatar_position.x - 16.0, avatar_position.y - 28.0))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _refresh_avatar_texture() -> void:
+	var outfit := Color("#356e68")
+	var hair := Color("#45352f")
+	if avatar_style_id == "creative":
+		outfit = Color("#9b654f")
+		hair = Color("#342f3d")
+	elif avatar_style_id == "modern":
+		outfit = Color("#536a85")
+		hair = Color("#493a32")
+	var sprite := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	sprite.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_draw_character(sprite, Vector2i(16, 18), outfit, hair, Color("#f0bd95"), _animation_frame)
+	_avatar_texture = ImageTexture.create_from_image(sprite)
 
 
 func _render_pixel_world() -> void:
@@ -378,20 +411,6 @@ func _render_pixel_world() -> void:
 			int(bounds.size.y * VIEW_SIZE.y)
 		)
 		_px_outline(image, px_rect, Color("#ffe38a"))
-
-	var avatar_color := Color("#356e68")
-	var avatar_hair := Color("#45352f")
-	if avatar_style_id == "creative":
-		avatar_color = Color("#9b654f")
-		avatar_hair = Color("#342f3d")
-	elif avatar_style_id == "modern":
-		avatar_color = Color("#536a85")
-		avatar_hair = Color("#493a32")
-	var avatar_position := Vector2i(
-		int(round(player_position.x / size.x * VIEW_SIZE.x)),
-		int(round(player_position.y / size.y * VIEW_SIZE.y))
-	)
-	_draw_character(image, avatar_position, avatar_color, avatar_hair, Color("#f0bd95"), _animation_frame)
 
 	_pixel_texture = ImageTexture.create_from_image(image)
 
