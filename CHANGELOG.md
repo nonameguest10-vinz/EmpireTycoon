@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## [0.20.0] - 2027-01-02
+
+### Changed
+- Rebuilt startup office and Nova City presentation as immersive world-first screens: the play space now fills the available canvas without a persistent desktop sidebar or right-hand inspector.
+- Added compact in-world navigation and top status HUD, plus bottom contextual interaction trays for office objects and city locations.
+- Moved office capacity and workspace upgrades into a dedicated management screen so they remain accessible without covering the walkable room.
+- Preserved office interaction routes, city property selection, and the existing company/team/projects/finance management screens.
+- Updated project version to 0.20.0.
+
+### UX guardrails
+- Keep the founder, furniture, employees, streets, and buildings as the primary visual focus while exploring.
+- Keep routine management one tap away, but present detailed decisions only after the player opens the relevant screen.
+- Use original pixel art and UI assets; do not copy proprietary Kairosoft sprites or artwork.
+
+
 ## [0.19.0] - 2027-01-02
 
 ### Added
