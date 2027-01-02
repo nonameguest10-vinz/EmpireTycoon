@@ -1,6 +1,7 @@
 extends Control
 
 const CityMapScript = preload("res://scripts/world/city_map.gd")
+const OfficeInteriorScript = preload("res://scripts/world/office_interior.gd")
 
 const COLOR_BACKGROUND := Color("#f2f2ec")
 const COLOR_PANEL := Color("#fffefa")
@@ -21,6 +22,7 @@ var nav_buttons: Dictionary = {}
 
 var profile_name_input: LineEdit
 var gender_option: OptionButton
+var avatar_style_option: OptionButton
 var industry_option: OptionButton
 var company_name_input: LineEdit
 var office_option: OptionButton
@@ -43,6 +45,11 @@ var game_launch_project_id: String = ""
 var game_launch_button: Button
 
 var city_map: Control
+var office_interior: Control
+var office_interaction_title_label: Label
+var office_interaction_detail_label: Label
+var office_interaction_button: Button
+var office_interaction_action_id := ""
 var property_title_label: Label
 var property_detail_label: Label
 var property_status_label: Label
@@ -106,6 +113,7 @@ func _build_shell() -> void:
 	sidebar.add_child(navigation)
 	navigation.add_child(_make_label("COMPANY", 11, COLOR_MUTED, true))
 	_add_navigation_button(navigation, "Dashboard", "dashboard")
+	_add_navigation_button(navigation, "Office", "office")
 	_add_navigation_button(navigation, "Nova City", "city")
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("MANAGEMENT", 11, COLOR_MUTED, true))
@@ -163,6 +171,17 @@ func _show_new_game() -> void:
 	gender_option.add_item("Female")
 	gender_option.select(0)
 	founder_row.add_child(gender_option)
+
+	var appearance_row := HBoxContainer.new()
+	appearance_row.add_theme_constant_override("separation", 10)
+	founder_box.add_child(appearance_row)
+	appearance_row.add_child(_make_label("FOUNDER LOOK", 11, COLOR_MUTED, true))
+	avatar_style_option = OptionButton.new()
+	avatar_style_option.custom_minimum_size = Vector2(240, 40)
+	for appearance in OfficeInteriorScript.get_appearance_options():
+		avatar_style_option.add_item(str(appearance.get("label", "Classic Executive")))
+		avatar_style_option.set_item_metadata(avatar_style_option.item_count - 1, str(appearance.get("id", "classic")))
+	appearance_row.add_child(avatar_style_option)
 
 	var industry_panel := _make_card()
 	screen_host.add_child(industry_panel)
@@ -295,6 +314,10 @@ func _on_establish_startup_pressed() -> void:
 	if not success:
 		startup_feedback_label.text = "Unable to create the startup. Check the founder/company name and selected industry/office."
 		return
+	var selected_style_id := "classic"
+	if is_instance_valid(avatar_style_option) and avatar_style_option.item_count > 0:
+		selected_style_id = str(avatar_style_option.get_item_metadata(avatar_style_option.selected))
+	GameState.set_avatar_style(selected_style_id)
 	_show_startup_dashboard()
 
 
@@ -369,6 +392,9 @@ func _show_startup_dashboard() -> void:
 	var projects_button := _make_button("Open Projects", false)
 	projects_button.pressed.connect(_show_startup_projects)
 	action_row.add_child(projects_button)
+	var office_button := _make_button("Enter Office", false)
+	office_button.pressed.connect(_show_startup_office)
+	action_row.add_child(office_button)
 	var city_button := _make_button("Explore Nova City", true)
 	city_button.pressed.connect(_show_startup_city)
 	action_row.add_child(city_button)
@@ -378,6 +404,98 @@ func _show_startup_dashboard() -> void:
 		10, COLOR_MUTED, false
 	))
 
+
+
+func _show_startup_office() -> void:
+	if not GameState.has_new_startup:
+		_show_city()
+		return
+	current_screen = "office"
+	_update_navigation_styles()
+	_clear_screen()
+	screen_host.add_child(_make_label("STARTUP OFFICE", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Move around your office by tapping the floor. Tap a workstation, meeting space, or person to approach and interact.",
+		13, COLOR_MUTED, false
+	))
+
+	var office_content := HBoxContainer.new()
+	office_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	office_content.add_theme_constant_override("separation", 12)
+	screen_host.add_child(office_content)
+
+	var room_panel := _make_card()
+	room_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	room_panel.custom_minimum_size = Vector2(680, 520)
+	office_content.add_child(room_panel)
+
+	office_interior = OfficeInteriorScript.new()
+	office_interior.custom_minimum_size = Vector2(680, 520)
+	office_interior.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	office_interior.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	office_interior.set_founder_appearance(GameState.player_name, GameState.avatar_style_id)
+	office_interior.interaction_ready.connect(_on_office_interaction_ready)
+	room_panel.add_child(office_interior)
+
+	var details_panel := _make_card()
+	details_panel.custom_minimum_size = Vector2(258, 0)
+	details_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	office_content.add_child(details_panel)
+	var details_box := VBoxContainer.new()
+	details_box.add_theme_constant_override("separation", 10)
+	details_panel.add_child(details_box)
+	details_box.add_child(_make_label("OFFICE INTERACTION", 11, COLOR_ACCENT, true))
+	office_interaction_title_label = _make_label("Select an object or person", 20, COLOR_TEXT, true)
+	office_interaction_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_box.add_child(office_interaction_title_label)
+	office_interaction_detail_label = _make_label(
+		"Walk close to a highlighted object or person to reveal its available action.",
+		13, COLOR_MUTED, false
+	)
+	office_interaction_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_box.add_child(office_interaction_detail_label)
+	office_interaction_button = _make_button("Interact", true)
+	office_interaction_button.disabled = true
+	office_interaction_button.pressed.connect(_on_office_interaction_pressed)
+	details_box.add_child(office_interaction_button)
+	details_box.add_child(_make_spacer(false))
+	details_box.add_child(_make_label(
+		"CONTROLS", 11, COLOR_ACCENT, true
+	))
+	var controls_note := _make_label(
+		"Touch: tap the floor to move or tap an object/person to approach. Keyboard: use the arrow keys.",
+		11, COLOR_MUTED, false
+	)
+	controls_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_box.add_child(controls_note)
+
+
+func _on_office_interaction_ready(interactable_id: String) -> void:
+	if not is_instance_valid(office_interaction_title_label):
+		return
+	var info := OfficeInteriorScript.get_interactable_info(interactable_id)
+	if info.is_empty():
+		return
+	office_interaction_action_id = interactable_id
+	office_interaction_title_label.text = str(info.get("label", "Office interaction"))
+	office_interaction_detail_label.text = str(info.get("description", ""))
+	office_interaction_button.text = str(info.get("action_label", "Interact"))
+	office_interaction_button.disabled = false
+
+
+func _on_office_interaction_pressed() -> void:
+	match office_interaction_action_id:
+		"founder_desk", "business_advisor_npc":
+			_show_startup_dashboard()
+		"workstation", "meeting_room":
+			_show_startup_projects()
+		"recruitment_npc":
+			_show_startup_employees()
+		"city_exit":
+			_show_startup_city()
+		_:
+			office_interaction_button.disabled = true
 
 
 func _show_startup_projects() -> void:
@@ -1412,7 +1530,7 @@ func _add_navigation_button(parent: VBoxContainer, title: String, screen: String
 func _update_navigation_styles() -> void:
 	for title in nav_buttons.keys():
 		var button: Button = nav_buttons[title]
-		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects")
+		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Office" and current_screen == "office") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects")
 		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
 		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
 		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
@@ -1425,6 +1543,8 @@ func _on_navigation_pressed(screen: String) -> void:
 	match screen:
 		"city":
 			_show_city()
+		"office":
+			_show_startup_office()
 		"employees":
 			_show_employees()
 		"projects":
@@ -1442,6 +1562,8 @@ func _on_game_state_changed() -> void:
 		match current_screen:
 			"city":
 				_show_startup_city()
+			"office":
+				_show_startup_office()
 			"employees":
 				_show_startup_employees()
 			"projects":
