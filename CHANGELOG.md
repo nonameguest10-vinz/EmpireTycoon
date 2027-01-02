@@ -2,6 +2,21 @@
 
 All notable project changes are documented here.
 
+## [0.13.0] - 2027-01-02
+
+### Added
+- Data-driven DLC expansion options with independent development duration, upfront cost, quality bonus, pricing, and returning-player demand.
+- DLC development and 14-day sales lifecycle, with platform fees and active publisher revenue share applied to net receipts.
+- Franchise product records and aggregate franchise revenue reporting on the original game.
+- Sequel creation linked to its parent game, inheriting the franchise concept and review-driven quality baseline while resetting sales, review, publisher, and post-launch lifecycle state.
+- Game Studio franchise management UI for DLC progress, product sales, franchise revenue, and sequel creation.
+- Smoke tests for invalid DLC/sequel transitions, duplicate active DLC prevention, DLC development/sales accounting, franchise totals, and sequel lineage/reset state.
+
+### Changed
+- Project version updated to 0.13.0.
+- Existing version 4 saves remain compatible; franchise fields are optional project-level data.
+
+
 ## [0.12.0] - 2027-01-02
 
 ### Added
