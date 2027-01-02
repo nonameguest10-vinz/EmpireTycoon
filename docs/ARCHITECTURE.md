@@ -86,8 +86,10 @@ A company should reference its industry by ID. Display name, descriptions, icons
 
 ## Hybrid presentation boundaries
 
-- `CityMap` and office scenes own rendering, avatar navigation, hit testing, and contextual interaction signals only.
-- A player controller owns tap-to-move path/target behavior; it does not own company finances.
+- `CityMap` owns schematic city rendering, property hit testing, and city movement presentation.
+- `OfficeInterior` owns compact office rendering, tap-to-move/keyboard movement, walkable bounds, interactable hotspots, approach targets, and interaction-ready signals. It does not mutate company state.
+- Main UI routes office interaction IDs to existing dashboard, project, employee, or city screens; business simulation remains in `GameState` and industry services.
+- A player movement controller owns navigation behavior; it does not own company finances.
 - Contextual interactables emit IDs/actions (e.g. `computer_terminal`, `meeting_room`, `property_001`).
 - Main UI routes actions to `GameState` and opens relevant management screens.
 - Routine management actions must remain possible from menus; avatar movement should add immersion and discovery, not become a repetitive prerequisite.
