@@ -34,7 +34,7 @@ func _init() -> void:
 	)
 	var game_project := GameDevelopmentSimulation.apply_game_concept(base_project, concept, options)
 	if game_project.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(1)
 
 	var invalid_project := GameDevelopmentSimulation.apply_game_concept(base_project, {
 		"genre": "not_a_genre",
@@ -44,7 +44,7 @@ func _init() -> void:
 		"scope": "standard"
 	}, options)
 	if not invalid_project.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(2)
 
 	var employees: Array = [
 		{"id": "programmer_1", "role_id": "programmer", "productivity": 1.10, "experience_years": 3},
@@ -65,11 +65,11 @@ func _init() -> void:
 			development_completed = true
 
 	if not development_completed or not qa_completed:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(3)
 	if int(game_project.get("bug_count", -1)) != 0:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(4)
 	if int(game_project.get("qa_days_remaining", -1)) != 0:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(5)
 
 	var launch_config := {
 		"price": 69000,
@@ -79,32 +79,32 @@ func _init() -> void:
 	}
 	var forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, launch_config, market_options)
 	if forecast.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(6)
 	else:
 		if float(forecast.get("review_score", 0.0)) < 1.0 or float(forecast.get("review_score", 0.0)) > 10.0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(7)
 		if int(forecast.get("estimated_review_count", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(8)
 		if int(forecast.get("target_units", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(9)
 		if int(forecast.get("estimated_net_revenue", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(10)
 		if int(forecast.get("estimated_publisher_share", 0)) != (
 			int(forecast.get("estimated_advance_recouped", 0)) +
 			int(forecast.get("estimated_publisher_cash_paid", 0))
 		):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(11)
 		if int(forecast.get("estimated_net_revenue", 0)) != (
 			int(forecast.get("estimated_gross_revenue", 0)) -
 			int(forecast.get("estimated_platform_fee", 0)) -
 			int(forecast.get("estimated_publisher_cash_paid", 0))
 		):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(12)
 		if int(forecast.get("estimated_publisher_advance_remaining", -1)) != (
 			int(forecast.get("publisher_advance", 0)) -
 			int(forecast.get("estimated_advance_recouped", 0))
 		):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(13)
 
 	var cheaper_forecast := GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 49000, "campaign_id": "community_push", "distribution_id": "indie_pc_store", "publisher_id": "indie_publisher"
@@ -130,101 +130,101 @@ func _init() -> void:
 		"price": 69000, "campaign_id": "community_push", "distribution_id": "indie_pc_store", "publisher_id": "major_publisher"
 	}, market_options)
 	if cheaper_forecast.is_empty() or major_campaign_forecast.is_empty() or self_publish_forecast.is_empty() or major_publisher_forecast.is_empty() or organic_forecast.is_empty() or lower_royalty_forecast.is_empty() or marketing_support_forecast.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(14)
 	else:
 		if int(cheaper_forecast.get("target_units", 0)) <= int(forecast.get("target_units", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(15)
 		if int(major_campaign_forecast.get("target_units", 0)) <= int(forecast.get("target_units", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(16)
 		if int(self_publish_forecast.get("estimated_publisher_share", 0)) != 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(17)
 		if int(forecast.get("publisher_advance", 0)) != 1500000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(18)
 		if int(forecast.get("publisher_contract_term_days", 0)) != 180:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(19)
 		if int(major_publisher_forecast.get("publisher_advance", 0)) != 5000000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(20)
 		if int(major_publisher_forecast.get("publisher_contract_term_days", 0)) != 365:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(21)
 		if float(lower_royalty_forecast.get("publisher_share", 1.0)) >= float(forecast.get("publisher_share", 0.0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(22)
 		if int(lower_royalty_forecast.get("publisher_advance", -1)) >= int(forecast.get("publisher_advance", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(23)
 		if float(marketing_support_forecast.get("publisher_share", 0.0)) <= float(forecast.get("publisher_share", 1.0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(24)
 		if int(marketing_support_forecast.get("publisher_advance", 0)) <= int(forecast.get("publisher_advance", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(25)
 		if float(marketing_support_forecast.get("publisher_visibility_multiplier", 0.0)) <= float(forecast.get("publisher_visibility_multiplier", 1.0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(26)
 		if int(marketing_support_forecast.get("publisher_contract_term_days", 0)) <= int(forecast.get("publisher_contract_term_days", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(27)
 		if str(lower_royalty_forecast.get("contract_terms_id", "")) != "lower_royalty":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(28)
 		if int(forecast.get("campaign_cost", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(29)
 		if str(forecast.get("distribution_id", "")) != "indie_pc_store":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(30)
 		if int(forecast.get("listing_fee", 0)) != 250000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(31)
 		if int(forecast.get("estimated_platform_fee", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(32)
 		if int(forecast.get("total_launch_cost", 0)) != int(forecast.get("campaign_cost", 0)) + 250000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(33)
 		if int(forecast.get("organic_target_units", 0)) != int(organic_forecast.get("target_units", -1)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(34)
 		if int(forecast.get("campaign_incremental_units", 0)) != (
 			int(forecast.get("target_units", 0)) - int(forecast.get("organic_target_units", 0))
 		):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(35)
 		if int(forecast.get("campaign_incremental_units", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(36)
 		if int(forecast.get("estimated_incremental_gross_revenue", 0)) != (
 			int(forecast.get("campaign_incremental_units", 0)) * int(forecast.get("price", 0))
 		):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(37)
 
 	if not GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 0, "campaign_id": "organic", "distribution_id": "indie_pc_store", "publisher_id": "self_publish"
 	}, market_options).is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(38)
 	if not GameDevelopmentSimulation.get_launch_forecast(game_project, 12.0, {
 		"price": 69000, "campaign_id": "organic", "distribution_id": "mobile_app_store", "publisher_id": "self_publish"
 	}, market_options).is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(39)
 
 	var launch_result := GameDevelopmentSimulation.launch_game_project(game_project, 12.0, 25, launch_config, market_options)
 	if launch_result.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(40)
 	else:
 		game_project = launch_result.get("project", {})
 		if str(game_project.get("stage", "")) != "launched":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(41)
 		if int(game_project.get("launch_revenue", -1)) != 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(42)
 		if int(launch_result.get("marketing_cost", 0)) != int(forecast.get("campaign_cost", -1)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(43)
 		if int(launch_result.get("distribution_listing_fee", 0)) != 250000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(44)
 		if int(launch_result.get("total_launch_cost", 0)) != int(forecast.get("total_launch_cost", -1)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(45)
 		if float(game_project.get("platform_fee_rate", 0.0)) != 0.12:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(46)
 		if int(launch_result.get("publisher_advance", 0)) != 1500000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(47)
 		if str(game_project.get("publisher_contract_terms_id", "")) != "standard":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(48)
 		if str(game_project.get("publisher_contract_status", "")) != "active":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(49)
 		if int(game_project.get("publisher_contract_days_remaining", 0)) != 180:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(50)
 		if int(game_project.get("publisher_advance_remaining", 0)) != 1500000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(51)
 		if int(game_project.get("review_count", -1)) != 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(52)
 		if int(game_project.get("estimated_review_count", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(53)
 		if int(game_project.get("marketing_incremental_units_forecast", -1)) != int(forecast.get("campaign_incremental_units", -2)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(54)
 		var sales_total_units := 0
 		var sales_total_revenue := 0
 		for sales_day in range(30):
@@ -233,46 +233,46 @@ func _init() -> void:
 			sales_total_units += int(sales_result.get("units_sold", 0))
 			sales_total_revenue += int(sales_result.get("revenue", 0))
 		if str(game_project.get("stage", "")) != "sales_ended":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(55)
 		if sales_total_units != int(forecast.get("target_units", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(56)
 		if sales_total_revenue != int(game_project.get("sales_net_revenue", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(57)
 		if int(game_project.get("sales_gross_revenue", 0)) - int(game_project.get("sales_platform_fee_paid", 0)) - sales_total_revenue != int(game_project.get("sales_publisher_cash_paid", -1)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(58)
 		if int(game_project.get("sales_platform_fee_paid", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(59)
 		if int(game_project.get("sales_publisher_share_accrued", 0)) != (
 			int(game_project.get("sales_publisher_share_recouped", 0)) +
 			int(game_project.get("sales_publisher_cash_paid", 0))
 		):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(60)
 		if int(game_project.get("publisher_advance_received", 0)) != 1500000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(61)
 		if int(game_project.get("publisher_advance_remaining", -1)) != (
 			1500000 - int(game_project.get("sales_publisher_share_recouped", 0))
 		):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(62)
 		if int(game_project.get("review_count", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(63)
 		if int(game_project.get("review_positive_count", 0)) + int(game_project.get("review_neutral_count", 0)) + int(game_project.get("review_negative_count", 0)) != int(game_project.get("review_count", -1)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(64)
 		if game_project.get("review_samples", []).is_empty():
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(65)
 		if float(game_project.get("review_score", 0.0)) <= 0.0 or float(game_project.get("review_score", 0.0)) > 10.0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(66)
 		if int(game_project.get("sales_days_remaining", -1)) != 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(67)
 		if game_project.get("marketing_campaign_daily_history", []).size() != 30:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(68)
 		if int(game_project.get("marketing_incremental_units_attributed", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(69)
 		if int(game_project.get("marketing_incremental_gross_revenue_attributed", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(70)
 		if float(game_project.get("marketing_campaign_roi", -99.0)) <= -1.0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(71)
 		if float(game_project.get("marketing_cost_per_incremental_unit", 0.0)) <= 0.0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(72)
 
 	var high_review_project: Dictionary = game_project.duplicate(true)
 	high_review_project["stage"] = "launched"
@@ -296,13 +296,13 @@ func _init() -> void:
 	var high_project_after_reviews: Dictionary = high_review_day.get("project", {})
 	var low_project_after_reviews: Dictionary = low_review_day.get("project", {})
 	if int(high_review_day.get("units_sold", 0)) <= int(low_review_day.get("units_sold", 0)):
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(73)
 	if int(high_project_after_reviews.get("review_positive_count", 0)) <= int(high_project_after_reviews.get("review_negative_count", 0)):
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(74)
 	if int(low_project_after_reviews.get("review_negative_count", 0)) <= int(low_project_after_reviews.get("review_positive_count", 0)):
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(75)
 	if float(high_project_after_reviews.get("review_score", 0.0)) <= float(low_project_after_reviews.get("review_score", 0.0)):
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(76)
 
 	var small_project := GameDevelopmentSimulation.apply_game_concept(base_project, {
 		"genre": "casual", "theme": "cozy", "platform": "mobile", "audience": "family", "scope": "small"
@@ -311,14 +311,14 @@ func _init() -> void:
 		"genre": "strategy", "theme": "sci_fi", "platform": "pc", "audience": "core", "scope": "ambitious"
 	}, options)
 	if small_project.is_empty() or ambitious_project.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(77)
 	else:
 		if int(ambitious_project.get("setup_cost", 0)) <= int(small_project.get("setup_cost", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(78)
 		if int(ambitious_project.get("duration_days", 0)) <= int(small_project.get("duration_days", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(79)
 		if int(ambitious_project.get("base_completion_revenue", 0)) <= int(small_project.get("base_completion_revenue", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(80)
 
 	var contract_lifecycle_project: Dictionary = game_project.duplicate(true)
 	contract_lifecycle_project["stage"] = "launched"
@@ -331,27 +331,27 @@ func _init() -> void:
 	var contract_day_two := GameDevelopmentSimulation.advance_game_project(contract_day_one.get("project", contract_lifecycle_project), employees, 57, market_options)
 	var expired_contract: Dictionary = contract_day_two.get("project", {})
 	if int(expired_contract.get("publisher_contract_days_remaining", -1)) != 0:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(81)
 	if str(expired_contract.get("publisher_contract_status", "")) != "expired":
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(82)
 
 	var renewal_result := GameDevelopmentSimulation.renew_publisher_contract(expired_contract, "lower_royalty", market_options, 58)
 	var renewed_contract: Dictionary = renewal_result.get("project", {})
 	if renewed_contract.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(83)
 	else:
 		if str(renewed_contract.get("publisher_contract_status", "")) != "active":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(84)
 		if int(renewed_contract.get("publisher_contract_days_remaining", 0)) != 180:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(85)
 		if float(renewed_contract.get("publisher_revenue_share", 1.0)) >= 0.12:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(86)
 		if int(renewed_contract.get("publisher_advance_received", -1)) != 1500000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(87)
 		if int(renewed_contract.get("publisher_contract_renewal_count", 0)) != 1:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(88)
 	if not GameDevelopmentSimulation.renew_publisher_contract(contract_lifecycle_project, "standard", market_options, 59).is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(89)
 
 	var termination_project: Dictionary = game_project.duplicate(true)
 	termination_project["stage"] = "launched"
@@ -365,18 +365,18 @@ func _init() -> void:
 	var termination_result := GameDevelopmentSimulation.terminate_publisher_contract(termination_project, 60)
 	var terminated_contract: Dictionary = termination_result.get("project", {})
 	if int(termination_result.get("termination_fee", -1)) != 600000:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(90)
 	if str(terminated_contract.get("publisher_contract_status", "")) != "terminated":
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(91)
 	if int(terminated_contract.get("publisher_advance_remaining", -1)) != 0:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(92)
 	if int(terminated_contract.get("publisher_advance_buyout_paid", 0)) != 600000:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(93)
 	var post_termination_sales := GameDevelopmentSimulation.advance_sales_day(terminated_contract, market_options)
 	if int(post_termination_sales.get("publisher_share", -1)) != 0:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(94)
 	if not GameDevelopmentSimulation.terminate_publisher_contract(terminated_contract, 61).is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(95)
 
 	var update_project: Dictionary = game_project.duplicate(true)
 	update_project["stage"] = "launched"
@@ -397,14 +397,14 @@ func _init() -> void:
 	var invalid_update_project: Dictionary = game_project.duplicate(true)
 	invalid_update_project["stage"] = "ready_to_launch"
 	if not GameDevelopmentSimulation.start_post_launch_update(invalid_update_project, "stability_patch", market_options, 70).is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(96)
 	var update_start := GameDevelopmentSimulation.start_post_launch_update(update_project, "stability_patch", market_options, 70)
 	if update_start.is_empty() or int(update_start.get("total_cost", 0)) != 800000:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(97)
 	else:
 		update_project = update_start.get("project", update_project)
 		if not GameDevelopmentSimulation.start_post_launch_update(update_project, "hotfix", market_options, 70).is_empty():
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(98)
 		var update_units := 0
 		var update_reputation := 0.0
 		for update_day in range(4):
@@ -413,28 +413,28 @@ func _init() -> void:
 			update_units += int(update_result.get("units_sold", 0))
 			update_reputation += float(update_result.get("reputation_delta", 0.0))
 		if update_units <= 0 or int(update_project.get("sales_units_sold", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(99)
 		if not (update_project.get("post_launch_update_active", {}) as Dictionary).is_empty():
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(100)
 		if float(update_project.get("quality_score", 0.0)) <= 55.0 or float(update_project.get("review_score", 0.0)) <= 5.0 or update_reputation <= 0.0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(101)
 		var update_history: Array = update_project.get("post_launch_update_history", [])
 		if update_history.size() != 1 or int(update_history[0].get("sales_units_during_update", 0)) <= 0 or int(update_history[0].get("gross_sales_during_update", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(102)
 		if int(update_project.get("post_launch_update_total_costs", 0)) != 800000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(103)
 	var completed_sales_project: Dictionary = update_project.duplicate(true)
 	completed_sales_project["stage"] = "sales_ended"
 	var ended_start := GameDevelopmentSimulation.start_post_launch_update(completed_sales_project, "hotfix", market_options, 80)
 	if ended_start.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(104)
 	else:
 		completed_sales_project = ended_start.get("project", completed_sales_project)
 		var units_before := int(completed_sales_project.get("sales_units_sold", 0))
 		var ended_day := GameDevelopmentSimulation.advance_game_project(completed_sales_project, employees, 81, market_options)
 		completed_sales_project = ended_day.get("project", completed_sales_project)
 		if int(completed_sales_project.get("sales_units_sold", -1)) != units_before or int(completed_sales_project.get("post_launch_update_active", {}).get("days_remaining", 0)) != 1:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(105)
 
 
 	var franchise_parent: Dictionary = update_project.duplicate(true)
@@ -446,20 +446,20 @@ func _init() -> void:
 	franchise_parent["publisher_revenue_share"] = 0.12
 	var invalid_dlc := GameFranchiseSimulation.create_dlc(invalid_update_project, "expansion_pack", market_options, 90)
 	if not invalid_dlc.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(106)
 	var dlc_start := GameFranchiseSimulation.create_dlc(franchise_parent, "expansion_pack", market_options, 90)
 	if dlc_start.is_empty() or int(dlc_start.get("cost", 0)) != 650000:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(107)
 	else:
 		franchise_parent = dlc_start.get("project", franchise_parent)
 		if not GameFranchiseSimulation.create_dlc(franchise_parent, "premium_expansion", market_options, 91).is_empty():
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(108)
 		for dlc_day in range(5):
 			var dlc_result := GameFranchiseSimulation.advance_products(franchise_parent, 91 + dlc_day)
 			franchise_parent = dlc_result.get("project", franchise_parent)
 		var dlc_products: Array = franchise_parent.get("franchise_products", [])
 		if dlc_products.size() != 1 or str(dlc_products[0].get("stage", "")) != "released":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(109)
 		var dlc_revenue := 0
 		for dlc_sales_day in range(14):
 			var dlc_sales := GameFranchiseSimulation.advance_products(franchise_parent, 96 + dlc_sales_day)
@@ -467,12 +467,12 @@ func _init() -> void:
 			dlc_revenue += int(dlc_sales.get("revenue", 0))
 		dlc_products = franchise_parent.get("franchise_products", [])
 		if str(dlc_products[0].get("stage", "")) != "sales_ended" or int(dlc_products[0].get("sales_units_sold", 0)) <= 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(110)
 		if dlc_revenue <= 0 or int(dlc_products[0].get("net_revenue", 0)) != dlc_revenue:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(111)
 		var franchise_summary := GameFranchiseSimulation.get_franchise_summary(franchise_parent)
 		if int(franchise_summary.get("dlc_count", 0)) != 1 or int(franchise_summary.get("total_revenue", 0)) <= int(franchise_parent.get("sales_net_revenue", 0)):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(112)
 
 
 	var publisher_dlc_parent: Dictionary = franchise_parent.duplicate(true)
@@ -483,7 +483,7 @@ func _init() -> void:
 	publisher_dlc_parent["publisher_revenue_share"] = 0.12
 	var publisher_dlc_start := GameFranchiseSimulation.create_dlc(publisher_dlc_parent, "expansion_pack", market_options, 115)
 	if publisher_dlc_start.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(113)
 	else:
 		publisher_dlc_parent = publisher_dlc_start.get("project", publisher_dlc_parent)
 		for publisher_dlc_day in range(5):
@@ -491,38 +491,38 @@ func _init() -> void:
 		for publisher_dlc_sales_day in range(14):
 			publisher_dlc_parent = GameFranchiseSimulation.advance_products(publisher_dlc_parent, 121 + publisher_dlc_sales_day).get("project", publisher_dlc_parent)
 		if int(publisher_dlc_parent.get("publisher_advance_remaining", 50000)) >= 50000:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(114)
 		if int(publisher_dlc_parent.get("sales_publisher_share_accrued", 0)) != (
 			int(publisher_dlc_parent.get("sales_publisher_share_recouped", 0)) +
 			int(publisher_dlc_parent.get("sales_publisher_cash_paid", 0))
 		):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(115)
 
 	var sequel := GameFranchiseSimulation.create_sequel(franchise_parent, "company_project_999", "Test Game II", 120)
 	if sequel.is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(116)
 	else:
 		if str(sequel.get("stage", "")) != "development" or str(sequel.get("status", "")) != "in_progress":
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(117)
 		if str(sequel.get("game_franchise_parent_id", "")) != str(franchise_parent.get("project_id", "")):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(118)
 		if str(sequel.get("game_franchise_type", "")) != "sequel" or int(sequel.get("game_franchise_sequel_number", 0)) != 1:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(119)
 		if int(sequel.get("sales_units_sold", -1)) != 0 or int(sequel.get("sales_net_revenue", -1)) != 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(120)
 		if int(sequel.get("total_operating_costs", -1)) != 0 or int(sequel.get("completion_revenue", -1)) != 0:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(121)
 		sequel["stage"] = "sales_ended"
 		var next_sequel := GameFranchiseSimulation.create_sequel(sequel, "company_project_1000", "Test Game III", 122)
 		if next_sequel.is_empty() or int(next_sequel.get("game_franchise_sequel_number", 0)) != 2:
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(122)
 		if str(next_sequel.get("game_franchise_root_id", "")) != str(franchise_parent.get("project_id", "")):
-			checks_passed = _mark_failed()
+			checks_passed = _mark_failed(123)
 	if not GameFranchiseSimulation.create_sequel(invalid_update_project, "bad_sequel", "Invalid Sequel", 121).is_empty():
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(124)
 
 	if daily_cost_total <= 0:
-		checks_passed = _mark_failed()
+		checks_passed = _mark_failed(125)
 
 	if not checks_passed:
 		push_error("Game Development gameplay smoke tests failed.")
@@ -538,7 +538,6 @@ func _load_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 
-func _mark_failed() -> bool:
-	var stack: Array = get_stack()
-	push_error("Game Development assertion failed. Call stack: %s" % [JSON.stringify(stack)])
+func _mark_failed(assertion_id: int) -> bool:
+	push_error("Game Development assertion failed at assertion #%d. Find this ID in tests/game_development_smoke_test.gd." % assertion_id)
 	return false
