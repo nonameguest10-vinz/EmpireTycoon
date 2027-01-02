@@ -18,6 +18,12 @@ var selected_property_id := "cedar_shop"
 var day_label: Label
 var cash_label: Label
 var screen_host: VBoxContainer
+var outer_container: MarginContainer
+var page_container: VBoxContainer
+var header_container: HBoxContainer
+var body_container: HBoxContainer
+var content_scroll: ScrollContainer
+var brand_label: Label
 var nav_buttons: Dictionary = {}
 
 var profile_name_input: LineEdit
@@ -77,6 +83,7 @@ func _build_shell() -> void:
 	add_child(background)
 
 	var outer := MarginContainer.new()
+	outer_container = outer
 	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	outer.add_theme_constant_override("margin_left", 22)
 	outer.add_theme_constant_override("margin_right", 22)
@@ -85,14 +92,16 @@ func _build_shell() -> void:
 	add_child(outer)
 
 	var page := VBoxContainer.new()
+	page_container = page
 	page.add_theme_constant_override("separation", 14)
 	outer.add_child(page)
 
 	var header := HBoxContainer.new()
+	header_container = header
 	header.add_theme_constant_override("separation", 18)
 	page.add_child(header)
-	var brand := _make_label("EMPIRE TYCOON", 25, COLOR_TEXT, true)
-	header.add_child(brand)
+	brand_label = _make_label("EMPIRE TYCOON", 25, COLOR_TEXT, true)
+	header.add_child(brand_label)
 	header.add_child(_make_spacer(true))
 	day_label = _make_label("DAY 01", 16, COLOR_MUTED, true)
 	header.add_child(day_label)
@@ -100,6 +109,7 @@ func _build_shell() -> void:
 	header.add_child(cash_label)
 
 	var body := HBoxContainer.new()
+	body_container = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	page.add_child(body)
@@ -128,6 +138,7 @@ func _build_shell() -> void:
 	navigation.add_child(_make_label("Prototype 0.4.0", 10, COLOR_MUTED, false))
 
 	var content_scroll := ScrollContainer.new()
+	self.content_scroll = content_scroll
 	content_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -424,71 +435,79 @@ func _show_startup_office() -> void:
 	current_screen = "office"
 	_update_navigation_styles()
 	_clear_screen()
-	screen_host.add_child(_make_label("NOVA STARTUP OFFICE  ·  DAY %02d" % GameState.current_day, 16, COLOR_TEXT, true))
 	_add_world_toolbar(true)
 
-	var office_content := HBoxContainer.new()
-	office_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	office_content.add_theme_constant_override("separation", 10)
-	office_content.alignment = BoxContainer.ALIGNMENT_CENTER
-	screen_host.add_child(office_content)
-
-	var room_panel := PanelContainer.new()
-	room_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	room_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	room_panel.custom_minimum_size = Vector2(760, 430)
-	room_panel.add_theme_stylebox_override("panel", _panel_style(Color("#365744"), 12))
-	office_content.add_child(room_panel)
+	var world_stage := Control.new()
+	world_stage.name = "OfficeWorldStage"
+	world_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	world_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	world_stage.custom_minimum_size = Vector2(640, 360)
+	world_stage.clip_contents = true
+	screen_host.add_child(world_stage)
 
 	office_interior = OfficeInteriorScript.new()
-	office_interior.custom_minimum_size = Vector2(760, 430)
-	office_interior.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	office_interior.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	office_interior.name = "OfficeInterior"
+	office_interior.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	office_interior.set_founder_appearance(GameState.player_name, GameState.avatar_style_id)
 	office_interior.set_employee_count(GameState.hired_employees.size())
 	office_interior.interaction_ready.connect(_on_office_interaction_ready)
-	room_panel.add_child(office_interior)
+	world_stage.add_child(office_interior)
 
-	var details_panel := _make_card()
-	details_panel.custom_minimum_size = Vector2(248, 0)
-	details_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	office_content.add_child(details_panel)
-	var details_box := VBoxContainer.new()
-	details_box.add_theme_constant_override("separation", 9)
-	details_panel.add_child(details_box)
-	details_box.add_child(_make_label("OFFICE ACTIVITY", 11, COLOR_ACCENT, true))
-	office_interaction_title_label = _make_label("Your startup floor", 19, COLOR_TEXT, true)
+	# The context tray replaces a permanent right-hand inspector.
+	var interaction_tray := PanelContainer.new()
+	interaction_tray.name = "OfficeInteractionTray"
+	interaction_tray.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	interaction_tray.offset_left = 10
+	interaction_tray.offset_top = -88
+	interaction_tray.offset_right = -10
+	interaction_tray.offset_bottom = -8
+	interaction_tray.custom_minimum_size.y = 70
+	interaction_tray.add_theme_stylebox_override("panel", _panel_style(Color("#f4e7c7"), 5))
+	world_stage.add_child(interaction_tray)
+
+	var tray_row := HBoxContainer.new()
+	tray_row.add_theme_constant_override("separation", 12)
+	interaction_tray.add_child(tray_row)
+
+	var interaction_copy := VBoxContainer.new()
+	interaction_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	interaction_copy.add_theme_constant_override("separation", 2)
+	tray_row.add_child(interaction_copy)
+
+	office_interaction_title_label = _make_label("NOVA STARTUP OFFICE", 14, COLOR_TEXT, true)
 	office_interaction_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details_box.add_child(office_interaction_title_label)
+	interaction_copy.add_child(office_interaction_title_label)
 	office_interaction_detail_label = _make_label(
-		"Walk around the office. Approach your desk, development stations, meeting table, or colleagues to interact.",
-		12, COLOR_MUTED, false
-	)
-	office_interaction_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details_box.add_child(office_interaction_detail_label)
-	office_interaction_button = _make_button("Choose an interaction", true)
-	office_interaction_button.disabled = true
-	office_interaction_button.pressed.connect(_on_office_interaction_pressed)
-	details_box.add_child(office_interaction_button)
-	details_box.add_child(_make_label(
-		"TEAM ON SITE  ·  %d / %d" % [GameState.hired_employees.size(), GameState.get_employee_capacity()],
-		11, COLOR_ACCENT, true
-	))
-	var controls_note := _make_label(
-		"Tap the floor to walk. Tap furniture or a person to approach. Use arrow keys on desktop.",
+		"Tap an open floor tile to walk. Tap a desk, workstation, meeting table, or colleague to approach.",
 		10, COLOR_MUTED, false
 	)
-	controls_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details_box.add_child(controls_note)
-	_add_office_upgrade_controls(details_box)
+	office_interaction_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	interaction_copy.add_child(office_interaction_detail_label)
+	interaction_copy.add_child(_make_label(
+		"TEAM  %d / %d" % [GameState.hired_employees.size(), GameState.get_employee_capacity()],
+		9, COLOR_ACCENT, true
+	))
+
+	office_interaction_button = _make_button("INTERACT", true)
+	office_interaction_button.custom_minimum_size = Vector2(132, 42)
+	office_interaction_button.disabled = true
+	office_interaction_button.pressed.connect(_on_office_interaction_pressed)
+	tray_row.add_child(office_interaction_button)
+
+
 
 
 func _add_world_toolbar(show_office_view: bool) -> void:
 	var toolbar := HBoxContainer.new()
-	toolbar.add_theme_constant_override("separation", 7)
+	toolbar.add_theme_constant_override("separation", 6)
 	screen_host.add_child(toolbar)
 
-	var world_button := _make_button("NOVA CITY" if show_office_view else "ENTER OFFICE", false)
+	var scene_label := _make_label("OFFICE" if show_office_view else "NOVA CITY", 12, COLOR_TEXT, true)
+	toolbar.add_child(scene_label)
+	toolbar.add_child(_make_spacer(true))
+
+	var world_button := _make_button("CITY" if show_office_view else "ENTER OFFICE", false)
+	world_button.custom_minimum_size.y = 34
 	if show_office_view:
 		world_button.pressed.connect(_show_startup_city)
 	else:
@@ -496,20 +515,59 @@ func _add_world_toolbar(show_office_view: bool) -> void:
 	toolbar.add_child(world_button)
 
 	var company_button := _make_button("COMPANY", false)
+	company_button.custom_minimum_size.y = 34
 	company_button.pressed.connect(_show_startup_dashboard)
 	toolbar.add_child(company_button)
 
 	var staff_button := _make_button("TEAM", false)
+	staff_button.custom_minimum_size.y = 34
 	staff_button.pressed.connect(_show_startup_employees)
 	toolbar.add_child(staff_button)
 
 	var projects_button := _make_button("PROJECTS", false)
+	projects_button.custom_minimum_size.y = 34
 	projects_button.pressed.connect(_show_startup_projects)
 	toolbar.add_child(projects_button)
 
 	var finance_button := _make_button("FINANCE", false)
+	finance_button.custom_minimum_size.y = 34
 	finance_button.pressed.connect(_show_startup_finance)
 	toolbar.add_child(finance_button)
+
+	if show_office_view:
+		var upgrades_button := _make_button("UPGRADES", true)
+		upgrades_button.custom_minimum_size.y = 34
+		upgrades_button.pressed.connect(_show_startup_office_upgrades)
+		toolbar.add_child(upgrades_button)
+
+
+func _show_startup_office_upgrades() -> void:
+	current_screen = "office_upgrades"
+	_update_navigation_styles()
+	_clear_screen()
+
+	screen_host.add_child(_make_label("OFFICE UPGRADES", 24, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Expand your workspace and improve the company environment.",
+		12, COLOR_MUTED, false
+	))
+
+	var actions := HBoxContainer.new()
+	screen_host.add_child(actions)
+	var back_button := _make_button("BACK TO OFFICE", false)
+	back_button.pressed.connect(_show_startup_office)
+	actions.add_child(back_button)
+
+	var upgrade_panel := _make_card()
+	screen_host.add_child(upgrade_panel)
+	var upgrade_box := VBoxContainer.new()
+	upgrade_box.add_theme_constant_override("separation", 10)
+	upgrade_panel.add_child(upgrade_box)
+	_add_office_upgrade_controls(upgrade_box)
+
+
+
+
 func _add_office_upgrade_controls(parent: VBoxContainer) -> void:
 	parent.add_child(_make_label("OFFICE UPGRADES", 11, COLOR_ACCENT, true))
 	for upgrade in GameState.get_office_upgrades():
@@ -1861,53 +1919,64 @@ func _show_startup_city() -> void:
 	current_screen = "city"
 	_update_navigation_styles()
 	_clear_screen()
-	screen_host.add_child(_make_label("NOVA CITY  ·  STARTUP DISTRICT", 16, COLOR_TEXT, true))
 	_add_world_toolbar(false)
 
-	var city_content := HBoxContainer.new()
-	city_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	city_content.add_theme_constant_override("separation", 10)
-	city_content.alignment = BoxContainer.ALIGNMENT_CENTER
-	screen_host.add_child(city_content)
-
-	var map_panel := PanelContainer.new()
-	map_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	map_panel.custom_minimum_size = Vector2(760, 430)
-	map_panel.add_theme_stylebox_override("panel", _panel_style(Color("#64885a"), 12))
-	city_content.add_child(map_panel)
+	var world_stage := Control.new()
+	world_stage.name = "NovaCityWorldStage"
+	world_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	world_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	world_stage.custom_minimum_size = Vector2(640, 360)
+	world_stage.clip_contents = true
+	screen_host.add_child(world_stage)
 
 	city_map = CityMapScript.new()
-	city_map.custom_minimum_size = Vector2(760, 430)
-	city_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	city_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	city_map.name = "NovaCityMap"
+	city_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	city_map.set_startup_mode(true)
 	city_map.set_selected_property(GameState.startup_office_id)
 	city_map.property_selected.connect(_on_startup_office_selected)
-	map_panel.add_child(city_map)
+	world_stage.add_child(city_map)
 
-	var detail_panel := _make_card()
-	detail_panel.custom_minimum_size = Vector2(248, 0)
-	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	city_content.add_child(detail_panel)
-	var detail_box := VBoxContainer.new()
-	detail_box.add_theme_constant_override("separation", 9)
-	detail_panel.add_child(detail_box)
-	detail_box.add_child(_make_label("CITY LOCATION", 11, COLOR_ACCENT, true))
-	startup_city_detail_label = _make_label("", 13, COLOR_MUTED, false)
+	var city_tray := PanelContainer.new()
+	city_tray.name = "CityLocationTray"
+	city_tray.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	city_tray.offset_left = 10
+	city_tray.offset_top = -104
+	city_tray.offset_right = -10
+	city_tray.offset_bottom = -8
+	city_tray.custom_minimum_size.y = 88
+	city_tray.add_theme_stylebox_override("panel", _panel_style(Color("#f4e7c7"), 5))
+	world_stage.add_child(city_tray)
+
+	var tray_row := HBoxContainer.new()
+	tray_row.add_theme_constant_override("separation", 12)
+	city_tray.add_child(tray_row)
+
+	var city_copy := VBoxContainer.new()
+	city_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	city_copy.add_theme_constant_override("separation", 2)
+	tray_row.add_child(city_copy)
+	city_copy.add_child(_make_label("LOCATION", 9, COLOR_ACCENT, true))
+	startup_city_detail_label = _make_label("Tap a building to inspect this district.", 11, COLOR_TEXT, true)
 	startup_city_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail_box.add_child(startup_city_detail_label)
-	var enter_office_button := _make_button("ENTER STARTUP OFFICE", true)
+	city_copy.add_child(startup_city_detail_label)
+	var city_hint := _make_label("Tap an open street tile to walk around Nova City.", 9, COLOR_MUTED, false)
+	city_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	city_copy.add_child(city_hint)
+
+	var enter_office_button := _make_button("ENTER OFFICE", true)
+	enter_office_button.custom_minimum_size = Vector2(136, 42)
 	enter_office_button.pressed.connect(_show_startup_office)
-	detail_box.add_child(enter_office_button)
-	var dashboard_button := _make_button("COMPANY OVERVIEW", false)
-	dashboard_button.pressed.connect(_show_startup_dashboard)
-	detail_box.add_child(dashboard_button)
-	detail_box.add_child(_make_label(
-		"Tap a building to inspect it, or tap the street to walk around Nova City.",
-		10, COLOR_MUTED, false
-	))
+	tray_row.add_child(enter_office_button)
+
+	var company_button := _make_button("COMPANY", false)
+	company_button.custom_minimum_size = Vector2(108, 42)
+	company_button.pressed.connect(_show_startup_dashboard)
+	tray_row.add_child(company_button)
+
 	_on_startup_office_selected(GameState.startup_office_id)
+
+
 
 
 func _on_startup_office_selected(office_id: String) -> void:
@@ -1940,6 +2009,8 @@ func _add_navigation_button(parent: VBoxContainer, title: String, screen: String
 
 
 func _update_navigation_styles() -> void:
+	var world_mode := GameState.has_new_startup and current_screen in ["office", "city"]
+	_set_world_presentation(world_mode)
 	for title in nav_buttons.keys():
 		var button: Button = nav_buttons[title]
 		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Office" and current_screen == "office") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects") or (str(title) == "Finance" and current_screen == "finance") or (str(title) == "Opportunities" and current_screen == "opportunities") or (str(title) == "Career" and current_screen == "career")
@@ -1951,7 +2022,7 @@ func _update_navigation_styles() -> void:
 		button.add_theme_color_override("font_disabled_color", COLOR_MUTED)
 
 	if is_instance_valid(sidebar_container):
-		sidebar_container.visible = current_screen != "office" and (current_screen != "city" or not GameState.has_new_startup)
+		sidebar_container.visible = not world_mode
 
 
 func _on_navigation_pressed(screen: String) -> void:
@@ -1973,8 +2044,12 @@ func _on_navigation_pressed(screen: String) -> void:
 			_show_startup_opportunities()
 		"career":
 			_show_startup_career()
+		"office_upgrades":
+			_show_startup_office_upgrades()
 		_:
 			_show_dashboard()
+
+
 
 
 func _on_game_state_changed() -> void:
@@ -1995,6 +2070,8 @@ func _on_game_state_changed() -> void:
 				_show_startup_opportunities()
 			"career":
 				_show_startup_career()
+			"office_upgrades":
+				_show_startup_office_upgrades()
 			_:
 				_show_startup_dashboard()
 	elif GameState.legacy_mode:
@@ -2009,7 +2086,36 @@ func _on_game_state_changed() -> void:
 		_show_new_game()
 
 
+func _set_world_presentation(enabled: bool) -> void:
+	if not is_instance_valid(outer_container):
+		return
+
+	var margin := 6 if enabled else 22
+	outer_container.add_theme_constant_override("margin_left", margin)
+	outer_container.add_theme_constant_override("margin_right", margin)
+	outer_container.add_theme_constant_override("margin_top", 5 if enabled else 16)
+	outer_container.add_theme_constant_override("margin_bottom", 5 if enabled else 16)
+	page_container.add_theme_constant_override("separation", 5 if enabled else 14)
+	header_container.add_theme_constant_override("separation", 10 if enabled else 18)
+	header_container.custom_minimum_size.y = 38 if enabled else 0
+	body_container.add_theme_constant_override("separation", 0 if enabled else 14)
+	content_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if enabled else ScrollContainer.SCROLL_MODE_AUTO
+	screen_host.size_flags_vertical = Control.SIZE_EXPAND_FILL if enabled else Control.SIZE_SHRINK_BEGIN
+	screen_host.add_theme_constant_override("separation", 5 if enabled else 12)
+
+	if is_instance_valid(brand_label):
+		brand_label.text = str(GameState.startup_company.get("name", "EMPIRE TYCOON")) if enabled else "EMPIRE TYCOON"
+		brand_label.add_theme_font_size_override("font_size", 15 if enabled else 25)
+		brand_label.add_theme_color_override("font_color", COLOR_TEXT)
+	if is_instance_valid(day_label):
+		day_label.add_theme_font_size_override("font_size", 13 if enabled else 16)
+	if is_instance_valid(cash_label):
+		cash_label.add_theme_font_size_override("font_size", 15 if enabled else 19)
+
+
 func _refresh_header() -> void:
+	if is_instance_valid(brand_label) and GameState.has_new_startup and current_screen in ["office", "city"]:
+		brand_label.text = str(GameState.startup_company.get("name", "EMPIRE TYCOON"))
 	if is_instance_valid(day_label):
 		day_label.text = "DAY %02d" % GameState.current_day
 	if is_instance_valid(cash_label):
