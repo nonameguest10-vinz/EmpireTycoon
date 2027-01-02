@@ -12,7 +12,6 @@ func _init() -> void:
 	var failures: Array = []
 
 	var original: Variant = _create_test_state()
-	root.add_child(original)
 	_check(original.has_new_startup == false, "Fresh test GameState unexpectedly loaded a startup.", failures)
 	_check(FileAccess.file_exists(TEST_SAVE_PATH) == false, "The isolated test save path was not applied.", failures)
 
@@ -58,7 +57,6 @@ func _init() -> void:
 	_check(FileAccess.file_exists(TEST_BACKUP_PATH), "Backup test save file was not written.", failures)
 
 	var loaded: Variant = _create_test_state()
-	root.add_child(loaded)
 	_check(loaded.has_new_startup, "Round-trip load did not restore startup state.", failures)
 	_check(int(loaded.cash) == expected_cash, "Round-trip load changed company cash.", failures)
 	_check(str(loaded.player_name) == "QA Founder" and str(loaded.avatar_style_id) == expected_style, "Round-trip load changed founder identity or appearance.", failures)
@@ -79,7 +77,6 @@ func _init() -> void:
 		corrupt_file.close()
 
 	var recovered: Variant = _create_test_state()
-	root.add_child(recovered)
 	_check(recovered.has_new_startup, "Backup recovery did not restore startup state.", failures)
 	_check(int(recovered.cash) == expected_cash, "Backup recovery changed company cash.", failures)
 	_check(recovered.startup_company == expected_company, "Backup recovery changed company state.", failures)
@@ -99,6 +96,8 @@ func _create_test_state() -> Variant:
 	var state: Node = GameStateScript.new()
 	state.set("save_file_path", TEST_SAVE_PATH)
 	state.set("backup_file_path", TEST_BACKUP_PATH)
+	state.call("_load_catalogs")
+	state.call("_load_game")
 	return state
 
 
