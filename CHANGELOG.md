@@ -20,6 +20,10 @@ All notable project changes are documented here.
 - Software House management UI for proposal review, contract progress, scope changes, delivery acceptance, and maintenance reporting.
 - Dedicated smoke tests for proposal transitions, scope changes, milestone revenue, delivery acceptance, and recurring maintenance.
 
+### Fixed
+- Updated the shared project smoke test to validate Software House's proposal-pending state separately from generic projects.
+- Explicitly typed Software House smoke-test simulation results to satisfy Godot 4.3's strict warning handling.
+
 ### Changed
 - Project version updated to 0.14.0.
 - Godot Validation now runs the Software House contract smoke test and accepts pull requests targeting the foundation feature branch.
