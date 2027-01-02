@@ -32,7 +32,7 @@ func _init() -> void:
 		accepted = scope.get("project", accepted)
 	var milestone_revenue := 0
 	for day in range(1, 30):
-		var result := ProjectSimulation.advance_project(accepted, employees, day + 1)
+		var result: Dictionary = ProjectSimulation.advance_project(accepted, employees, day + 1)
 		accepted = result.get("project", accepted)
 		milestone_revenue += int(result.get("revenue", 0))
 		if str(accepted.get("stage", "")) == "delivered":
@@ -48,7 +48,7 @@ func _init() -> void:
 		checks = false
 	var maintenance_revenue := 0
 	for day in range(30):
-		var maintenance := ProjectSimulation.advance_project(delivery, employees, 40 + day)
+		var maintenance: Dictionary = ProjectSimulation.advance_project(delivery, employees, 40 + day)
 		delivery = maintenance.get("project", delivery)
 		maintenance_revenue += int(maintenance.get("revenue", 0))
 		if int(maintenance.get("daily_cost", 0)) <= 0:
@@ -64,7 +64,7 @@ func _init() -> void:
 	late_template["base_daily_progress"] = 1.0
 	var late_project := ProjectSimulation.create_project("sw_project_late", "test_company", late_template, "Delayed Client Work", 1, [])
 	late_project = SoftwareHouseSimulation.accept_proposal(late_project)
-	var late_result := ProjectSimulation.advance_project(late_project, [], 2)
+	var late_result: Dictionary = ProjectSimulation.advance_project(late_project, [], 2)
 	var delayed := late_result.get("project", late_project)
 	if int(delayed.get("contract_penalties", 0)) <= 0 or int(late_result.get("daily_cost", 0)) <= int(delayed.get("daily_operating_cost", 0)):
 		checks = false
