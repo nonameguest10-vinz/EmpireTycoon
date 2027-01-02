@@ -2,12 +2,102 @@
 
 ## Unreleased
 
+## [0.20.0] - 2027-01-02
+
+### Changed
+- Rebuilt startup office and Nova City presentation as immersive world-first screens: the play space now fills the available canvas without a persistent desktop sidebar or right-hand inspector.
+- Added compact in-world navigation and top status HUD, plus bottom contextual interaction trays for office objects and city locations.
+- Moved office capacity and workspace upgrades into a dedicated management screen so they remain accessible without covering the walkable room.
+- Preserved office interaction routes, city property selection, and the existing company/team/projects/finance management screens.
+- Updated project version to 0.20.0.
+
+### UX guardrails
+- Keep the founder, furniture, employees, streets, and buildings as the primary visual focus while exploring.
+- Keep routine management one tap away, but present detailed decisions only after the player opens the relevant screen.
+- Use original pixel art and UI assets; do not copy proprietary Kairosoft sprites or artwork.
+
+
+## [0.19.0] - 2027-01-02
+
+### Added
+- Replaced the flat vector office and schematic city presentation with original low-resolution pixel-art world rendering.
+- Added a character-led startup office with pixel furniture, room details, founder sprite animation, visible team members, recruiter/advisor NPCs, and six preserved approach-and-interact hotspots.
+- Added a pixel-art Nova City district with distinct property façades, parks, roads, moving traffic, pedestrians, and a controllable founder sprite.
+- Added compact world navigation between the office, Nova City, company overview, team, projects, and finance.
+
+### Changed
+- Office and city exploration now hide the persistent management sidebar so the playable world receives the available screen space.
+- Cached pixel-art scene textures and render the founder sprite separately to reduce per-frame image generation on Android.
+- Updated the visual direction to an original Kairosoft-inspired pixel-art style while retaining Empire Tycoon's own characters, buildings, and art.
+
+### Validation
+- Android Debug APK run #35 passed ARM64 export, archive/package/signature verification, and artifact upload for head SHA `ec6320e2e4ba25555b7e228c225908830453bef4`: https://github.com/nonameguest10-vinz/EmpireTycoon/actions/runs/53274339415
+- Verified artifact: `empire-tycoon-android-debug`, 24,163,958 bytes, expires 2027-01-16.
+- Godot Validation run #414 is still running at the office visual-contract smoke-test step: https://github.com/nonameguest10-vinz/EmpireTycoon/actions/runs/53274339459
+- Physical Android layout, touch, and performance checks remain manual gates.
+
+
 ### Fixed
 - Fixed a duplicate local variable declaration in the Game Development simulation that prevented Godot from parsing the script.
 - Reset sequel launch timestamp and project accounting, publisher-contract, launch/distribution, marketing, review, and daily-sales state so each sequel begins with clean lifecycle ledgers while retaining franchise lineage and game concept.
 
 
 All notable project changes are documented here.
+
+## [0.18.0] - 2027-01-02
+
+### Added
+- Industry-filtered business opportunities for client leads, minority angel investment, and non-dilutive development grants.
+- Client-lead acceptance creates an industry-specific project while preserving explicit proposal acceptance for Software House.
+- Investor acceptance records an investor ownership share, founder dilution, and financing inflow in the finance ledger; accepted offers are not duplicated after save/load.
+- Seven career tiers with transparent revenue, reputation, team-size, and completed-project requirements.
+- Data-driven office upgrades: Team Pod increases employee capacity and Professional Meeting Room improves company reputation.
+- Growth smoke tests for client leads, ownership dilution, grants, career progression, office upgrades, finance reconciliation, and persistence.
+- Android landscape/ARM64 debug export preset and CI workflow for SDK setup, matching Godot templates, APK archive/package/signature verification, and artifact upload.
+
+### Changed
+- Project version updated to 0.18.0.
+- Enabled ETC2/ASTC texture import for Android export.
+- Save schema remains version 4; opportunities, investors, and office-upgrade fields are additive and optional.
+
+### Validation
+- Godot Validation run #389 passed all 12 checks, including growth and Android export configuration.
+- Android Debug APK run #12 exported and verified the APK and uploaded the debug artifact.
+- Physical-device installation and UX/performance testing remain pending.
+
+## [0.17.0] - 2027-01-02
+
+### Added
+- Persistent categorized finance ledger with stable transaction IDs, in-game day, source reference, signed cash delta, and resulting cash balance.
+- Separate financing inflows from operating income; categorized office deposits/setup, hiring, project setup, scope changes, delivery/project/franchise income, marketing, distribution, project operating costs, office rent, payroll, publisher advances, franchise development, and contract settlements.
+- Company Finance screen with cash position, operating income, expenses, financing inflows, category breakdown, recent transactions, and balance reconciliation.
+- Explicit opening-balance entry for existing version 4 saves that predate the ledger; historical transactions are not fabricated.
+- Isolated save/backup path support in SaveManager for safe persistence testing.
+- Full GameState round-trip and corrupted-primary backup-recovery tests for startup, employees, a live Software House project, and finance ledger.
+- Finance ledger and persistence smoke tests in GitHub Actions.
+- Finance ledger validation for transaction signs, non-decreasing in-game days, and per-entry balance continuity.
+- Persistence coverage for a live project simulation day, malformed JSON recovery, and semantically invalid primary-save recovery, including repair of the primary file after fallback.
+
+### Fixed
+- Calculate net cash movement from the journal's signed cash deltas rather than assuming transaction amounts are internally consistent.
+- Reject semantically invalid startup snapshots before loading them, fall back to the latest valid backup, and restore the repaired snapshot to the primary file.
+
+### Changed
+- Project version updated to 0.17.0.
+- Save data remains version 4 because finance-ledger fields are additive and optional; existing version 4 saves remain compatible.
+
+## [0.16.0] - 2027-01-02
+
+### Added
+- Compact playable 2D startup office with responsive room layout and tap-to-move navigation.
+- Keyboard movement, furniture-aware walking bounds, and contextual approach targets for office objects and people.
+- Interactive founder desk, project workstation, meeting table, city exit, recruitment partner, and business advisor.
+- Three founder outfit presets (Classic Executive, Creative, and Modern), selectable during new-game setup and persisted in version 4 saves.
+- Dedicated office interaction smoke tests and CI validation.
+
+### Changed
+- Project version updated to 0.16.0.
+- Startup navigation now includes a dedicated Office screen while preserving the existing Nova City map.
 
 ## [0.15.0] - 2027-01-02
 

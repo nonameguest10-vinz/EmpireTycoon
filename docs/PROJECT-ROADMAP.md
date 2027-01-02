@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.15.0 (AI & Automation pipeline and recurring subscriptions)  
+**Current project version:** 0.18.0 (business growth, career progression, office upgrades, and Android debug export foundation)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-02
@@ -12,7 +12,7 @@
 
 | Scope | Current estimate | Meaning |
 |---|---:|---|
-| MVP prototype | **59%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop now include live review sentiment, publisher advance accounting, campaign analytics, and store distribution fees, negotiated publisher contracts, and contract lifecycle management; office gameplay, deeper industry systems, and Android device validation remain. |
+| MVP prototype | **71%** | The playable office, finance/persistence foundation, client/investor/grant opportunity loop, seven career tiers, and basic office upgrades are implemented. Android debug export configuration and CI are in validation; physical-device installation, richer market/competitor simulation, and deeper industry modules remain. |
 | Full long-term game vision | **28%** | The first industry now includes live market feedback, publisher financing/royalty recoupment, marketing attribution, and platform distribution economics; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
@@ -33,7 +33,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Document the GDD and technical architecture.
 - [x] Establish feature-branch and Draft-PR workflow.
 
-## 2. New Game and startup foundation — 80%
+## 2. New Game and startup foundation — 95%
 
 - [x] Founder name and basic profile input.
 - [x] Initial industry selection.
@@ -43,19 +43,21 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Industry-filtered candidate pools and basic recruitment.
 - [x] Version 4 startup save schema.
 - [x] Preserve version 3 restaurant saves in legacy mode, including after version 4 re-save.
-- [ ] Automated full save/load round-trip tests for startup, employee, and project state.
-- [ ] Unified finance ledger with categorized transactions and richer reporting.
+- [x] Automated full GameState save/load round-trip test for startup, employees, a live project day, and finance-ledger state.
+- [x] Backup recovery for malformed JSON and semantically invalid startup snapshots.
+- [x] Unified finance ledger with categorized transactions, cash-balance reconciliation, and recent transaction reporting.
+- [x] Validate transaction signs, chronological days, and per-entry balance continuity before accepting a saved ledger.
 - [ ] New-game difficulty and optional starting-condition settings.
 
-## 3. Hybrid office and city — 20%
+## 3. Hybrid office and city — 55%
 
 - [x] Schematic Nova City map.
 - [x] Tap-to-move avatar marker and basic property selection.
 - [~] Startup office locations shown on the city map.
-- [ ] Playable office interior with readable navigation.
-- [ ] Contextual interactions for desk, computer, meeting room, and office upgrades.
-- [ ] NPC interactions for recruitment, clients, investors, and opportunities.
-- [ ] Founder appearance customization and improved character movement.
+- [x] Compact playable office interior with readable navigation.
+- [~] Contextual interactions for founder desk, project workstation, meeting table, and office entrance; office-upgrade actions remain outstanding.
+- [~] NPC interactions for recruitment and basic business guidance; live client, investor, and generated-opportunity workflows remain outstanding.
+- [~] Founder appearance presets and improved touch/keyboard movement; deeper face, hair, and clothing customization remains outstanding.
 - [ ] Android touch layout and safe-area verification on physical devices.
 
 ## 4. Shared project and simulation engine — 78%
@@ -77,7 +79,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Forecast net sales reconciled against recoupable advance terms.
 - [x] Platform-compatible store distribution with visibility multipliers, listing fees, and platform fee accounting.\n- [ ] Cross-industry market conditions and dynamic demand forecasting.
 - [ ] Recurring revenue, post-launch support, and repeatable project contracts.
-- [ ] Comprehensive project persistence and save-recovery tests.
+- [~] Live GameState round-trip and corrupted-primary backup recovery are CI-tested for a Software House project; broaden coverage across every industry-specific project lifecycle and legacy-save migration.
 
 ## 5. Industry-specific gameplay — 30%
 
@@ -136,17 +138,18 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [ ] Bill of materials, suppliers, inventory, manufacturing capacity, and defect rates.
 - [ ] Unit sales, warranty, returns, and service revenue.
 
-## 6. Business growth and multi-industry empire — 5%
+## 6. Business growth and multi-industry empire — 30%
 
 - [x] Define long-term business-sector catalog (including education, healthcare, hospitality, retail, property, logistics, industrial/energy, professional services, and finance).
 - [x] Define company ownership and management-appointment records.
-- [ ] Add clients, investors, contracts, and generated opportunities.
-- [ ] Add marketing, market trends, competitor companies, and career progression.
-- [ ] Add new ventures in unrelated industries.
+- [~] Add clients, investors, contracts, and generated opportunities: client leads, minority equity offers, and grants are available; supplier/partner pipelines and repeatable contracts remain.
+- [~] Add marketing, market trends, competitor companies, and career progression: seven milestone-based career tiers are implemented; dynamic markets and competitor simulation remain.
+- [ ] Add new ventures in unrelated industries as separate owned companies.
 - [ ] Add portfolio view across independent companies.
 - [ ] Add holding company, subsidiaries, board roles, and delegated CEOs.
-- [ ] Add investment, acquisitions, partnerships, and joint ventures.
+- [~] Add investment, acquisitions, partnerships, and joint ventures: seed equity investment is implemented; acquisitions, partnerships, and joint ventures remain.
 - [ ] Add sector requirements such as licenses, qualified staff, and facilities.
+- [~] Add office upgrades and additional team capacity: Team Pod and Meeting Room upgrades are implemented; larger property moves and multiple teams remain.
 
 ## 7. Family business and playable household — post-MVP, 0%
 
@@ -159,17 +162,36 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [ ] Continue operating non-active companies through appointed managers.
 - [ ] Add optional succession, inheritance, separation, and family-conflict events.
 
-## 8. Android validation and release readiness — 10%
+## 8. Android validation and release readiness — 25%
 
 - [x] Godot 4.3.0 headless import/startup in GitHub Actions.
-- [x] Automated economy, startup-catalog, legacy-save detection, and project-simulation checks.
-- [ ] Configure and verify Android export templates/settings.
-- [ ] Build a debug APK.
-- [ ] Verify APK artifact exists and installs.
-- [ ] Test on a physical Android device for UI scaling, touch input, save/load, performance, and offline behavior.
-- [ ] Produce a release APK only after successful build and artifact verification.
+- [x] Automated economy, startup-catalog, legacy-save detection, and project-simulation, office, growth, finance, and persistence checks.
+- [x] Configure landscape Android export, ARM64 architecture, package identity, ETC2/ASTC texture import, Java 17/SDK paths, and matching Godot export templates in CI.
+- [x] Build and verify ARM64 debug APKs through CI; archive integrity, package identity, signature, and artifact upload passed in runs #12 and #16.
+- [ ] Verify the uploaded APK artifact and install it on a physical Android device.
+- [ ] Test UI scaling, touch input, save/load, performance, and offline behavior on a physical Android device.
+- [ ] Produce a release APK only after successful build, artifact verification, signing setup, and device testing.
 
 ## Current implementation milestone
+
+**0.18 target — Business growth and Android debug export foundation**
+
+1. Generate industry-appropriate client leads, minority investor offers, and grant opportunities with expiry and resolution states.
+2. Start client projects from accepted leads while preserving explicit contract/proposal acceptance where the industry requires it.
+3. Record investor funding and ownership dilution separately from operating revenue; grants remain non-dilutive.
+4. Advance through seven career tiers using revenue, reputation, team size, and completed projects.
+5. Purchase office upgrades that visibly affect team capacity or company reputation and record the cost in the finance ledger.
+6. Configure landscape/ARM64 Android export with ETC2/ASTC texture import and automate debug APK creation and verification in CI.
+7. Keep physical device installation, touch/safe-area validation, performance, and offline testing as explicit manual gates.
+
+**0.17 target — Categorized finance ledger and persistence validation**
+
+1. Record initial founder funding separately from operating revenue.
+2. Categorize office deposit/setup, hiring, project setup, scope changes, marketing, distribution, rent, payroll, project operating costs, publisher financing, and franchise expenses.
+3. Show current cash, operating income, expenses, financing inflows, category totals, and recent transactions in the Finance screen.
+4. Reconcile the running cash balance against the persisted journal.
+5. Preserve compatibility with existing version 4 saves by adding an opening balance when historical ledger entries do not exist; do not invent historical transactions.
+6. Verify full startup, employee, live project, and ledger save/load round-trip plus recovery from malformed and semantically invalid primary saves using the latest valid backup.
 
 **0.15 target — AI & Automation pipeline and recurring subscriptions**
 
@@ -186,8 +208,8 @@ Version 0.14 adds Software House client contracts and maintenance. Version 0.15 
 
 ## Release and review gates
 
-- Keep all implementation on `feature/mvp-foundation` until user testing and approval.
-- Keep PR #1 as Draft; never merge without explicit approval.
+- Keep current MVP implementation on `feature/office-city-0.16.0` in PR #11, targeting `feature/mvp-foundation`, until user testing and approval.
+- Keep PR #11 as Draft; never merge without explicit approval.
 - Every version bump must include a changelog entry.
 - A successful headless CI run is not an Android APK build.
 - Share an APK only after the build succeeds and the exact artifact is verified.

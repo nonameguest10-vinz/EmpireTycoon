@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.15.0
+## Current prototype — 0.20.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -54,10 +54,26 @@ The new-game flow now lets the player:
 - Deploy the solution, pay a one-time deployment cost, receive an implementation fee, and collect recurring monthly subscriptions.
 - For other industries, use the shared starter project loop while their deeper specialized mechanics are still planned.
 - Advance project days; office rent, payroll, and project costs are charged.
+- Enter a playable startup office with tap-to-move and keyboard movement.
+- Interact with the founder desk, project workstation, meeting table, office entrance, recruitment partner, and business advisor; available actions open the corresponding management screens.
+- Choose one of three founder outfit presets (Classic Executive, Creative, or Modern), which is saved with the existing version 4 save data.
 - Explore the Nova City startup office map and view company/finance summaries.
-- Save the selected industry, company, team, and project using save schema version 4.
+- Review the Company Finance screen with categorized funding, operating income, expenses, recent transactions, and a cash-balance reconciliation indicator.
+- Track startup capital, office deposit/setup, hiring fees, project setup, and day-to-day revenue/operating costs in a persistent cash ledger; financing inflows are separated from operating income.
+- Preserve the existing save schema version 4; saves without historical ledger entries start with a transparent opening balance instead of invented transactions.
+- Validate finance transaction signs and every resulting cash balance before accepting a saved journal.
+- Recover both malformed and semantically invalid primary saves from the latest valid backup, then repair the primary file before future saves.
+- View industry-appropriate business opportunities: client leads, angel investment offers, and non-dilutive grants; accept or decline them before expiry.
+- Accepting an investor offer adds an ownership share and dilutes the founder's equity while the funding is recorded separately in the finance ledger.
+- Track seven career tiers using lifetime revenue, reputation, team size, and completed work, with visible requirements toward the next tier.
+- Purchase office upgrades: an additional team pod increases employee capacity, while a professional meeting room improves company reputation after the first completed project.
+- Save opportunities, investors, ownership changes, career inputs, office upgrades, project state, and finance ledger in the existing save schema version 4.
+- Configure an Android landscape ARM64 debug export preset and CI workflow; physical-device installation and UX testing remain separate validation gates.
+- Explore the original pixel-art startup office and Nova City as the primary play spaces, without a persistent desktop sidebar or right-hand inspector.
+- Use compact in-world navigation and bottom contextual trays for selected objects, NPCs, and city locations; detailed company, team, project, and finance screens open only when chosen.
+- Manage workspace capacity and office upgrades from a dedicated Office Upgrades screen, keeping the walkable room visually clear.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use simplified shared project templates. Final Android APK/device validation has not been completed.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use simplified shared project templates. Full GameState startup/team/project/ledger and business-growth round-trip, opportunity deduplication, and backup recovery are covered by CI. Android Debug APK run #12 and run #16 successfully exported ARM64 debug APKs, verified archive integrity, package identity, and signature, and uploaded the artifact. Physical-device installation and UX/performance validation remain pending.
 
 ## Retained prototype baseline — 0.3.0
 
@@ -71,7 +87,7 @@ The current Draft PR contains an early restaurant-first prototype used to establ
 - Local JSON save with backup recovery.
 - Godot headless CI checks.
 
-This baseline supplied reusable navigation, city-map, save-recovery, and employee-management patterns. Restaurant-specific setup remains available only to preserve old saves; new games now use the technology-startup flow. No Android APK is claimed as verified.
+This baseline supplied reusable navigation, city-map, save-recovery, and employee-management patterns. Restaurant-specific setup remains available only to preserve old saves; new games now use the technology-startup flow. No Android APK or physical-device installation is claimed as verified.
 
 ## Gameplay direction
 

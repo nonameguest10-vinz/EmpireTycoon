@@ -1,32 +1,42 @@
 # Empire Tycoon — Game Design Document
 
-**Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.15.0
+**Document version:** 0.6.0 (immersive world-first presentation)
+**Current prototype version:** 0.20.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
 **Mode:** Single-player, offline-first
-**Visual direction:** Modern 2D
+**Visual direction:** Original Kairosoft-inspired 2D pixel art
 **Difficulty:** Casual
-**Gameplay style:** Hybrid — character exploration plus management UI
+**Gameplay style:** World-first hybrid — walkable office/city worlds plus management UI
 
 ## 1. High concept
 
 Build a business empire from a small technology startup in Nova City. At the beginning of a new game, the player chooses the startup's initial industry: Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT. Over time, the player can diversify into education, healthcare, hospitality, retail, property, logistics, manufacturing, energy, and other sectors through new ventures, investment, partnerships, acquisitions, and family-business connections. The endgame is a portfolio of companies—not a technology-only career.
 
-**Business management is the main game (approximately 80–90% of the experience), while character movement and city exploration provide context, discovery, and face-to-face interactions.** The avatar is a founder and business owner, not a character-needs simulator.
+**Business management remains the strategic core, but it must be experienced through a living 2D pixel-art world.** The player directly controls the founder in walkable offices and city districts, sees employees and pedestrians as characters in the world, enters buildings, and uses focused management panels for deeper decisions. Character movement is not merely a decorative menu transition; offices and public spaces are real play spaces.
 
 The game takes high-level inspiration from business and game-development tycoon games, but uses original systems, content, UI, and visual assets.
 
 ## 2. Design pillars
 
 1. **Technology-first start:** every new game begins as a technology startup; the player chooses the initial industry rather than being forced into a restaurant or a single fixed business.
-2. **Hybrid gameplay:** move the founder around the office and city, interact with locations and people, and use focused management screens for deeper decisions.
-3. **One shared business foundation:** finance, staff, projects, reputation, properties, time, and progression are reusable across industries.
-4. **Distinct industry loops:** products, production workflows, customers, and revenue models differ by industry; industries must not be simple visual reskins.
-5. **Mobile-friendly clarity:** readable dashboards, clear financial feedback, large touch targets, and low-friction controls.
-6. **Long-term growth:** progress from a small startup to a multi-company technology group and eventually a diversified holding company.
-7. **Offline ownership:** core simulation and local save/load work without an internet connection.
+2. **Living pixel world:** move the founder around a walkable office and city, see employees working and moving, approach people and objects, and enter accessible buildings.
+3. **Hybrid gameplay:** use focused management screens for meaningful business decisions while the explorable world remains the primary visual experience.
+4. **One shared business foundation:** finance, staff, projects, reputation, properties, time, and progression are reusable across industries.
+5. **Distinct industry loops:** products, production workflows, customers, and revenue models differ by industry; industries must not be simple visual reskins.
+6. **Mobile-friendly clarity:** readable dashboards, clear financial feedback, large touch targets, and low-friction controls.
+7. **Long-term growth:** progress from a small startup to a multi-company technology group and eventually a diversified holding company.
+8. **Offline ownership:** core simulation and local save/load work without an internet connection.
+
+## 2.1 Visual and world presentation
+
+- Use original 2D pixel-art characters, furniture, buildings, props, and environments. The visual target is the readable, colourful, compact character scale and lively office/city presentation associated with classic Kairosoft tycoon games, without copying their proprietary sprites or layouts.
+- Use a three-quarter / elevated perspective for room and building art, strong silhouettes, warm floor tiles, readable furniture, small character sprites, and a coherent limited palette.
+- Office and city screens are explorable spaces, not schematic diagrams. The founder moves by tap-to-walk and keyboard arrows; tappable objects and people become approach-and-interact hotspots.
+- Employees and NPCs should be represented as visible characters in the world. Office population should grow with team size; ambient city pedestrians and traffic make districts feel inhabited.
+- World exploration must occupy the primary canvas: hide the desktop sidebar and permanent right-hand inspector while in the office or city. Keep a compact status/navigation strip above the world and a contextual interaction tray at the bottom; show detailed management panels only after the player chooses them.
+- Rendering must remain legible on landscape Android devices, use nearest-neighbour scaling for pixel art, and keep touch targets larger than the underlying art.
 
 ## 3. New-game flow and starting company
 
@@ -87,7 +97,7 @@ The city is a navigable space that supports business play rather than a separate
 - **Context actions:** interacting with a person, desk, meeting room, office upgrade, or property opens the relevant management or dialogue screen.
 - **Mobile-first:** avoid precision platforming, tiny controls, or requiring constant manual movement to perform routine management.
 
-The office should be the initial safe hub. The first playable slice can use a compact office interior and a schematic city map; richer interiors and NPC animation can be added later.
+The office is the initial safe hub. The current playable slice includes an original pixel-art office interior and a Nova City district; future expansion adds more enterable buildings, richer NPC schedules, and additional districts.
 
 ## 6. Property and office system
 
@@ -201,13 +211,13 @@ Competitor companies can launch products, win clients, change prices, attract em
 
 ## 11. UI and visual direction
 
-Primary navigation: Dashboard, City, Company, Projects/Products, Employees, Finance, Career, and Profile.
+Exploration is the primary navigation layer: players move between the office and Nova City directly. Compact in-world controls open Company, Team, Projects, and Finance; full management screens provide deeper decisions, opportunities, career progression, and profile settings.
 
 The UI should maintain a clear distinction between:
 - **World view:** avatar, office, city, NPCs, and interactive objects.
 - **Management view:** information-dense but readable screens with summaries, drill-down details, and clear actions.
 
-Use consistent Rupiah formatting, large touch targets, short labels, contextual help, and confirmation for costly irreversible actions. The current build uses vector-drawn placeholder city art; character sprites, animated NPCs, detailed office art, and final visual assets are future polish work.
+Use consistent Rupiah formatting, large touch targets, short labels, contextual help, and confirmation for costly irreversible actions. The current prototype includes original low-resolution pixel-art office and city scenes, a controllable founder sprite, visible employees, ambient pedestrians, traffic, and contextual interaction trays. Further art polish, deeper NPC behaviour, additional interiors, and physical-device layout tuning remain iterative work.
 
 ## 12. MVP scope and acceptance
 
@@ -239,7 +249,15 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.15.0)
+## 13. Current prototype implementation (0.18.0)
+
+The 0.20.0 presentation milestone removes the persistent desktop sidebar and right-hand inspector from office/city exploration. The walkable world fills the available play canvas; compact status and navigation remain above it, while selected-object details and actions appear in a contextual tray at the bottom. Office upgrades remain available from a dedicated management screen so this presentation change does not remove existing functionality. The 0.18.0 growth milestone adds a persistent business-opportunity board. Current offers include industry-filtered client leads, a minority angel-investor offer that exchanges funding for an ownership share, and non-dilutive grant opportunities unlocked by reputation and completed work. Accepting a client lead creates an industry-specific starter project and preserves existing manual proposal acceptance for Software House. Investor acceptance adds a shareholder record, reduces the founder's percentage, and posts the cash inflow to the finance ledger; accepting a grant records financing without equity dilution. Accepted offers are not regenerated on save/load. Seven career tiers use lifetime revenue, company reputation, team size, and completed projects, with visible requirements toward the next tier. Two data-driven office upgrades add team capacity or company reputation, and their purchase costs are posted to the finance ledger.
+
+Android setup includes a landscape ARM64 debug export preset, Java 17 and Android SDK setup in CI, matching Godot 4.3 export templates, and the required ETC2/ASTC texture-import setting. CI exports a debug APK and verifies its archive, package identity, and signature before uploading an artifact. Physical-device installation and UX testing remain separate release gates.
+
+The 0.17.0 finance milestone adds a persistent categorized cash ledger and a Company Finance screen. It records initial founder funding, office deposit/setup, hiring, project setup and scope changes, delivery/project/franchise income, marketing and distribution costs, project operating costs, office rent, payroll, publisher advances, franchise development, and contract settlements. Entries retain in-game day, transaction ID, reference, signed cash movement, and resulting balance. Financing is shown separately from operating income. Existing version 4 saves without ledger history receive an opening-balance entry; historical transactions are not fabricated. Finance-ledger validation checks transaction sign, chronological day, per-entry balance continuity, and current-cash reconciliation. Full GameState round-trip tests cover startup, founder appearance, employees, available candidates, a live Software House project day, and ledger persistence. Backup recovery is verified for both malformed JSON and semantically invalid startup references, and successful fallback repairs the primary save file. The save schema remains version 4 because the additional ledger fields are optional and backward-compatible.
+
+The 0.16.0 office milestone adds a compact, playable startup interior with tap-to-move and keyboard movement, interactive desk/workstation/meeting/entrance hotspots, recruitment and business-advisor NPC interactions, and three persistent founder outfit presets. These interactions route into the existing company, project, employee, and city management screens; deeper client/investor opportunity simulation remains future work.
 
 The 0.14.0 Software House module adds a client proposal and brief, explicit contract acceptance, contract value/deadline/acceptance criteria, milestone billing, paid scope changes, deadline penalties, delivery acceptance, and recurring maintenance with daily support costs.
 
@@ -282,6 +300,10 @@ Validated in CI:
 - Startup foundation smoke test, including version 3 legacy-save detection and version 4 legacy-mode persistence.
 - Shared project simulation smoke test for all five starting industries, including the Game Studio release-to-sales route.
 - AI & Automation pipeline smoke test for data readiness, prototype iteration, accuracy validation, deployment, compute costs, implementation revenue, and recurring subscriptions.
+- Finance ledger smoke test for categorized totals, financing versus operating income, transaction sign, chronological days, per-entry balance continuity, cash reconciliation, recent-entry ordering, filtering, and opening balances.
+- Full save/load smoke test for startup, team, live project progress, finance ledger, malformed/semantic corrupted-primary backup recovery and primary-file repair.
+- Business growth smoke test for industry-filtered client leads, investor funding and founder dilution, grants, office upgrade effects, seven career tiers, finance reconciliation, offer deduplication, and growth-state persistence.
+- Android export configuration smoke test for landscape orientation, ARM64 architecture, package identity, and ETC2/ASTC texture-import requirements.
 - Game Development gameplay smoke test for concept validation, scope trade-offs, development, QA/bug fixing, launch review estimate, live review snippets/sentiment, rating-driven daily sales, price elasticity, marketing spend, publisher contract/advance terms, royalty recoupment, forecast reconciliation, daily sales, and final units/revenue.
 
 Not yet implemented or verified:
@@ -289,9 +311,10 @@ Not yet implemented or verified:
 - Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
 - Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
 - Game Studio, Software House, and AI & Automation are implemented as distinct playable modules; Digital Media and Hardware & IoT still need their deeper specialized mechanics.
-- A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
-- Automated full live GameState save/load round-trip and legacy-save recovery tests.
-- Android export, APK artifact verification, installation, and physical-device testing.
+- Larger property moves, richer NPC dialogue, repeatable supplier/partnership opportunities, separate new-company ventures, and multi-company portfolio operations.
+- Dynamic cross-industry market conditions and competitor companies; only Game Studio currently has its own marketing/sales simulation.
+- Broader cross-industry persistence and legacy version 3 save-migration/recovery coverage remains future work.
+- Android APK CI export and archive/package/signature verification are in place; artifact installation and physical-device touch/safe-area/performance/offline testing remain manual gates.
 
 ## 14. Revised implementation roadmap
 
@@ -311,14 +334,14 @@ Not yet implemented or verified:
 - [x] Replace the new-game restaurant storefront flow with startup office properties.
 - [x] Add industry-specific candidate pools and employee capacity checks.
 - [x] Keep version 3 restaurant saves in legacy mode without silently converting them.
-- [ ] Add a unified finance ledger and richer industry-aware day simulation.
+- [x] Add a unified finance ledger with categorized entries and richer industry-aware daily cash reporting.
 
 ### Phase 2 — Hybrid office and city
-- Add a compact office interior as the first hub.
-- Make the founder avatar controllable by tap-to-move.
-- Add contextual interactions for desk, computer, meeting area, office upgrade, and NPC.
-- Keep dashboard and management screens accessible from navigation at all times.
-- Reuse the city/property map where practical, replacing restaurant-specific property labels and balancing.
+- [x] Add a compact office interior as the first hub.
+- [x] Make the founder avatar controllable by tap-to-move and keyboard.
+- [~] Add contextual interactions for desk, computer, meeting area, and NPC; office upgrades and deeper opportunity actions remain.
+- [x] Keep dashboard and management screens accessible from navigation at all times.
+- [~] Reuse the city/property map; richer city navigation and building interiors remain future work.
 
 ### Phase 3 — Shared project and product engine
 - [x] Add shared project creation from an industry-specific template.

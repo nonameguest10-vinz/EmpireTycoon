@@ -1,6 +1,7 @@
 extends Control
 
 const CityMapScript = preload("res://scripts/world/city_map.gd")
+const OfficeInteriorScript = preload("res://scripts/world/office_interior.gd")
 
 const COLOR_BACKGROUND := Color("#f2f2ec")
 const COLOR_PANEL := Color("#fffefa")
@@ -17,10 +18,17 @@ var selected_property_id := "cedar_shop"
 var day_label: Label
 var cash_label: Label
 var screen_host: VBoxContainer
+var outer_container: MarginContainer
+var page_container: VBoxContainer
+var header_container: HBoxContainer
+var body_container: HBoxContainer
+var content_scroll: ScrollContainer
+var brand_label: Label
 var nav_buttons: Dictionary = {}
 
 var profile_name_input: LineEdit
 var gender_option: OptionButton
+var avatar_style_option: OptionButton
 var industry_option: OptionButton
 var company_name_input: LineEdit
 var office_option: OptionButton
@@ -42,7 +50,13 @@ var game_launch_forecast_label: Label
 var game_launch_project_id: String = ""
 var game_launch_button: Button
 
+var sidebar_container: Control
 var city_map: Control
+var office_interior: Control
+var office_interaction_title_label: Label
+var office_interaction_detail_label: Label
+var office_interaction_button: Button
+var office_interaction_action_id := ""
 var property_title_label: Label
 var property_detail_label: Label
 var property_status_label: Label
@@ -69,6 +83,7 @@ func _build_shell() -> void:
 	add_child(background)
 
 	var outer := MarginContainer.new()
+	outer_container = outer
 	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	outer.add_theme_constant_override("margin_left", 22)
 	outer.add_theme_constant_override("margin_right", 22)
@@ -77,14 +92,16 @@ func _build_shell() -> void:
 	add_child(outer)
 
 	var page := VBoxContainer.new()
+	page_container = page
 	page.add_theme_constant_override("separation", 14)
 	outer.add_child(page)
 
 	var header := HBoxContainer.new()
+	header_container = header
 	header.add_theme_constant_override("separation", 18)
 	page.add_child(header)
-	var brand := _make_label("EMPIRE TYCOON", 25, COLOR_TEXT, true)
-	header.add_child(brand)
+	brand_label = _make_label("EMPIRE TYCOON", 25, COLOR_TEXT, true)
+	header.add_child(brand_label)
 	header.add_child(_make_spacer(true))
 	day_label = _make_label("DAY 01", 16, COLOR_MUTED, true)
 	header.add_child(day_label)
@@ -92,11 +109,13 @@ func _build_shell() -> void:
 	header.add_child(cash_label)
 
 	var body := HBoxContainer.new()
+	body_container = body
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	page.add_child(body)
 
 	var sidebar := PanelContainer.new()
+	sidebar_container = sidebar
 	sidebar.custom_minimum_size = Vector2(184, 0)
 	sidebar.add_theme_stylebox_override("panel", _panel_style(COLOR_PANEL, 14))
 	body.add_child(sidebar)
@@ -106,17 +125,20 @@ func _build_shell() -> void:
 	sidebar.add_child(navigation)
 	navigation.add_child(_make_label("COMPANY", 11, COLOR_MUTED, true))
 	_add_navigation_button(navigation, "Dashboard", "dashboard")
+	_add_navigation_button(navigation, "Office", "office")
 	_add_navigation_button(navigation, "Nova City", "city")
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("MANAGEMENT", 11, COLOR_MUTED, true))
 	_add_navigation_button(navigation, "Projects", "projects")
 	_add_navigation_button(navigation, "Employees", "employees")
-	_add_navigation_button(navigation, "Finance · Soon", "dashboard", false)
-	_add_navigation_button(navigation, "Career · Soon", "dashboard", false)
+	_add_navigation_button(navigation, "Finance", "finance")
+	_add_navigation_button(navigation, "Opportunities", "opportunities")
+	_add_navigation_button(navigation, "Career", "career")
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("Prototype 0.4.0", 10, COLOR_MUTED, false))
 
 	var content_scroll := ScrollContainer.new()
+	self.content_scroll = content_scroll
 	content_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -163,6 +185,19 @@ func _show_new_game() -> void:
 	gender_option.add_item("Female")
 	gender_option.select(0)
 	founder_row.add_child(gender_option)
+
+	var appearance_row := HBoxContainer.new()
+	appearance_row.add_theme_constant_override("separation", 10)
+	founder_box.add_child(appearance_row)
+	appearance_row.add_child(_make_label("FOUNDER LOOK", 11, COLOR_MUTED, true))
+	avatar_style_option = OptionButton.new()
+	avatar_style_option.custom_minimum_size = Vector2(240, 40)
+	for appearance in OfficeInteriorScript.get_appearance_options():
+		avatar_style_option.add_item(str(appearance.get("label", "Classic Executive")))
+		avatar_style_option.set_item_metadata(avatar_style_option.item_count - 1, str(appearance.get("id", "classic")))
+	if avatar_style_option.item_count > 0:
+		avatar_style_option.select(0)
+	appearance_row.add_child(avatar_style_option)
 
 	var industry_panel := _make_card()
 	screen_host.add_child(industry_panel)
@@ -295,6 +330,10 @@ func _on_establish_startup_pressed() -> void:
 	if not success:
 		startup_feedback_label.text = "Unable to create the startup. Check the founder/company name and selected industry/office."
 		return
+	var selected_style_id := "classic"
+	if is_instance_valid(avatar_style_option) and avatar_style_option.item_count > 0:
+		selected_style_id = str(avatar_style_option.get_item_metadata(avatar_style_option.selected))
+	GameState.set_avatar_style(selected_style_id)
 	_show_startup_dashboard()
 
 
@@ -369,15 +408,221 @@ func _show_startup_dashboard() -> void:
 	var projects_button := _make_button("Open Projects", false)
 	projects_button.pressed.connect(_show_startup_projects)
 	action_row.add_child(projects_button)
+	var office_button := _make_button("Enter Office", false)
+	office_button.pressed.connect(_show_startup_office)
+	action_row.add_child(office_button)
 	var city_button := _make_button("Explore Nova City", true)
 	city_button.pressed.connect(_show_startup_city)
 	action_row.add_child(city_button)
+	var opportunity_button := _make_button("Business Opportunities", false)
+	opportunity_button.pressed.connect(_show_startup_opportunities)
+	action_row.add_child(opportunity_button)
+	var career_button := _make_button("Career Progression", false)
+	career_button.pressed.connect(_show_startup_career)
+	action_row.add_child(career_button)
 
 	screen_host.add_child(_make_label(
 		"Prototype 0.4.0 · Startup creation, industry-specific hiring, project development, daily operating costs, and completion revenue are available.",
 		10, COLOR_MUTED, false
 	))
 
+
+
+func _show_startup_office() -> void:
+	if not GameState.has_new_startup:
+		_show_city()
+		return
+	current_screen = "office"
+	_update_navigation_styles()
+	_clear_screen()
+	_add_world_toolbar(true)
+
+	var world_stage := Control.new()
+	world_stage.name = "OfficeWorldStage"
+	world_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	world_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	world_stage.custom_minimum_size = Vector2(640, 360)
+	world_stage.clip_contents = true
+	screen_host.add_child(world_stage)
+
+	office_interior = OfficeInteriorScript.new()
+	office_interior.name = "OfficeInterior"
+	office_interior.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	office_interior.set_founder_appearance(GameState.player_name, GameState.avatar_style_id)
+	office_interior.set_employee_count(GameState.hired_employees.size())
+	office_interior.interaction_ready.connect(_on_office_interaction_ready)
+	world_stage.add_child(office_interior)
+
+	# The context tray replaces a permanent right-hand inspector.
+	var interaction_tray := PanelContainer.new()
+	interaction_tray.name = "OfficeInteractionTray"
+	interaction_tray.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	interaction_tray.offset_left = 10
+	interaction_tray.offset_top = -88
+	interaction_tray.offset_right = -10
+	interaction_tray.offset_bottom = -8
+	interaction_tray.custom_minimum_size.y = 70
+	interaction_tray.add_theme_stylebox_override("panel", _panel_style(Color("#f4e7c7"), 5))
+	world_stage.add_child(interaction_tray)
+
+	var tray_row := HBoxContainer.new()
+	tray_row.add_theme_constant_override("separation", 12)
+	interaction_tray.add_child(tray_row)
+
+	var interaction_copy := VBoxContainer.new()
+	interaction_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	interaction_copy.add_theme_constant_override("separation", 2)
+	tray_row.add_child(interaction_copy)
+
+	office_interaction_title_label = _make_label("NOVA STARTUP OFFICE", 14, COLOR_TEXT, true)
+	office_interaction_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	interaction_copy.add_child(office_interaction_title_label)
+	office_interaction_detail_label = _make_label(
+		"Tap an open floor tile to walk. Tap a desk, workstation, meeting table, or colleague to approach.",
+		10, COLOR_MUTED, false
+	)
+	office_interaction_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	interaction_copy.add_child(office_interaction_detail_label)
+	interaction_copy.add_child(_make_label(
+		"TEAM  %d / %d" % [GameState.hired_employees.size(), GameState.get_employee_capacity()],
+		9, COLOR_ACCENT, true
+	))
+
+	office_interaction_button = _make_button("INTERACT", true)
+	office_interaction_button.custom_minimum_size = Vector2(132, 42)
+	office_interaction_button.disabled = true
+	office_interaction_button.pressed.connect(_on_office_interaction_pressed)
+	tray_row.add_child(office_interaction_button)
+
+
+
+
+func _add_world_toolbar(show_office_view: bool) -> void:
+	var toolbar := HBoxContainer.new()
+	toolbar.add_theme_constant_override("separation", 6)
+	screen_host.add_child(toolbar)
+
+	var scene_label := _make_label("OFFICE" if show_office_view else "NOVA CITY", 12, COLOR_TEXT, true)
+	toolbar.add_child(scene_label)
+	toolbar.add_child(_make_spacer(true))
+
+	var world_button := _make_button("CITY" if show_office_view else "ENTER OFFICE", false)
+	world_button.custom_minimum_size.y = 34
+	if show_office_view:
+		world_button.pressed.connect(_show_startup_city)
+	else:
+		world_button.pressed.connect(_show_startup_office)
+	toolbar.add_child(world_button)
+
+	var company_button := _make_button("COMPANY", false)
+	company_button.custom_minimum_size.y = 34
+	company_button.pressed.connect(_show_startup_dashboard)
+	toolbar.add_child(company_button)
+
+	var staff_button := _make_button("TEAM", false)
+	staff_button.custom_minimum_size.y = 34
+	staff_button.pressed.connect(_show_startup_employees)
+	toolbar.add_child(staff_button)
+
+	var projects_button := _make_button("PROJECTS", false)
+	projects_button.custom_minimum_size.y = 34
+	projects_button.pressed.connect(_show_startup_projects)
+	toolbar.add_child(projects_button)
+
+	var finance_button := _make_button("FINANCE", false)
+	finance_button.custom_minimum_size.y = 34
+	finance_button.pressed.connect(_show_startup_finance)
+	toolbar.add_child(finance_button)
+
+	if show_office_view:
+		var upgrades_button := _make_button("UPGRADES", true)
+		upgrades_button.custom_minimum_size.y = 34
+		upgrades_button.pressed.connect(_show_startup_office_upgrades)
+		toolbar.add_child(upgrades_button)
+
+
+func _show_startup_office_upgrades() -> void:
+	current_screen = "office_upgrades"
+	_update_navigation_styles()
+	_clear_screen()
+
+	screen_host.add_child(_make_label("OFFICE UPGRADES", 24, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Expand your workspace and improve the company environment.",
+		12, COLOR_MUTED, false
+	))
+
+	var actions := HBoxContainer.new()
+	screen_host.add_child(actions)
+	var back_button := _make_button("BACK TO OFFICE", false)
+	back_button.pressed.connect(_show_startup_office)
+	actions.add_child(back_button)
+
+	var upgrade_panel := _make_card()
+	screen_host.add_child(upgrade_panel)
+	var upgrade_box := VBoxContainer.new()
+	upgrade_box.add_theme_constant_override("separation", 10)
+	upgrade_panel.add_child(upgrade_box)
+	_add_office_upgrade_controls(upgrade_box)
+
+
+
+
+func _add_office_upgrade_controls(parent: VBoxContainer) -> void:
+	parent.add_child(_make_label("OFFICE UPGRADES", 11, COLOR_ACCENT, true))
+	for upgrade in GameState.get_office_upgrades():
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		parent.add_child(row)
+		row.add_child(_make_label(str(upgrade.get("name", "Office Upgrade")), 12, COLOR_TEXT, true))
+		var description := _make_label(str(upgrade.get("description", "")), 10, COLOR_MUTED, false)
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(description)
+		var effect_text := "Cost: %s" % _format_currency(int(upgrade.get("cost", 0)))
+		if int(upgrade.get("capacity_bonus", 0)) > 0:
+			effect_text += " · Team capacity +%d" % int(upgrade.get("capacity_bonus", 0))
+		if int(upgrade.get("reputation_bonus", 0)) > 0:
+			effect_text += " · Reputation +%d" % int(upgrade.get("reputation_bonus", 0))
+		row.add_child(_make_label(effect_text, 10, COLOR_MUTED, false))
+		var upgrade_button := _make_button(
+			"Purchased" if bool(upgrade.get("purchased", false)) else "Buy Upgrade",
+			not bool(upgrade.get("purchased", false))
+		)
+		upgrade_button.disabled = not bool(upgrade.get("can_purchase", false))
+		var upgrade_id := str(upgrade.get("id", ""))
+		upgrade_button.pressed.connect(_on_office_upgrade_pressed.bind(upgrade_id))
+		row.add_child(upgrade_button)
+
+
+func _on_office_upgrade_pressed(upgrade_id: String) -> void:
+	GameState.purchase_office_upgrade(upgrade_id)
+
+
+func _on_office_interaction_ready(interactable_id: String) -> void:
+	if not is_instance_valid(office_interaction_title_label):
+		return
+	var info := OfficeInteriorScript.get_interactable_info(interactable_id)
+	if info.is_empty():
+		return
+	office_interaction_action_id = interactable_id
+	office_interaction_title_label.text = str(info.get("label", "Office interaction"))
+	office_interaction_detail_label.text = str(info.get("description", ""))
+	office_interaction_button.text = str(info.get("action_label", "Interact"))
+	office_interaction_button.disabled = false
+
+
+func _on_office_interaction_pressed() -> void:
+	match office_interaction_action_id:
+		"founder_desk", "business_advisor_npc":
+			_show_startup_dashboard()
+		"workstation", "meeting_room":
+			_show_startup_projects()
+		"recruitment_npc":
+			_show_startup_employees()
+		"city_exit":
+			_show_startup_city()
+		_:
+			office_interaction_button.disabled = true
 
 
 func _show_startup_projects() -> void:
@@ -1337,47 +1582,401 @@ func _show_startup_employees() -> void:
 	screen_host.add_child(note)
 
 
+func _finance_category_label(category: String) -> String:
+	return category.replace("_", " ").capitalize()
+
+
+func _show_startup_finance() -> void:
+	if not GameState.has_new_startup:
+		_show_dashboard()
+		return
+	current_screen = "finance"
+	_update_navigation_styles()
+	_clear_screen()
+
+	screen_host.add_child(_make_label("COMPANY FINANCE", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Every recorded cash movement is tracked with its category, in-game day, reference, and resulting balance.",
+		13, COLOR_MUTED, false
+	))
+
+	var summary: Dictionary = GameState.get_finance_summary()
+	var overview_panel := _make_card()
+	screen_host.add_child(overview_panel)
+	var overview_box := VBoxContainer.new()
+	overview_box.add_theme_constant_override("separation", 8)
+	overview_panel.add_child(overview_box)
+	overview_box.add_child(_make_label("CASH POSITION", 11, COLOR_ACCENT, true))
+	overview_box.add_child(_make_label(_format_currency(int(summary.get("current_balance", GameState.cash))), 27, COLOR_TEXT, true))
+	var totals_row := HBoxContainer.new()
+	totals_row.add_theme_constant_override("separation", 10)
+	overview_box.add_child(totals_row)
+	var income_panel := _make_card()
+	income_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	totals_row.add_child(income_panel)
+	var income_box := VBoxContainer.new()
+	income_box.add_theme_constant_override("separation", 4)
+	income_panel.add_child(income_box)
+	income_box.add_child(_make_label("OPERATING INCOME", 10, COLOR_MUTED, true))
+	income_box.add_child(_make_label(_format_currency(int(summary.get("income_total", 0))), 17, COLOR_ACCENT, true))
+	var expense_panel := _make_card()
+	expense_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	totals_row.add_child(expense_panel)
+	var expense_box := VBoxContainer.new()
+	expense_box.add_theme_constant_override("separation", 4)
+	expense_panel.add_child(expense_box)
+	expense_box.add_child(_make_label("RECORDED EXPENSES", 10, COLOR_MUTED, true))
+	expense_box.add_child(_make_label(_format_currency(int(summary.get("expense_total", 0))), 17, COLOR_TEXT, true))
+	var funding_panel := _make_card()
+	funding_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	totals_row.add_child(funding_panel)
+	var funding_box := VBoxContainer.new()
+	funding_box.add_theme_constant_override("separation", 4)
+	funding_panel.add_child(funding_box)
+	funding_box.add_child(_make_label("FINANCING INFLOWS", 10, COLOR_MUTED, true))
+	funding_box.add_child(_make_label(_format_currency(int(summary.get("financing_total", 0))), 17, COLOR_ACCENT, true))
+
+	var net_flow := int(summary.get("net_cash_flow", 0))
+	var net_sign := "+" if net_flow >= 0 else "−"
+	overview_box.add_child(_make_label(
+		"Net cash movement: %s%s · Transactions: %d" % [
+			net_sign, _format_currency(abs(net_flow)), int(summary.get("transaction_count", 0))
+		], 12, COLOR_MUTED, false
+	))
+	var reconciliation_delta := int(summary.get("reconciliation_delta", 0))
+	var reconciliation_text := "Ledger reconciles with current cash."
+	var reconciliation_color := COLOR_ACCENT
+	if reconciliation_delta != 0:
+		reconciliation_text = "Balance difference detected: %s" % _format_currency(abs(reconciliation_delta))
+		reconciliation_color = Color("#a04a3d")
+	overview_box.add_child(_make_label(reconciliation_text, 11, reconciliation_color, true))
+
+	var category_panel := _make_card()
+	screen_host.add_child(category_panel)
+	var category_box := VBoxContainer.new()
+	category_box.add_theme_constant_override("separation", 7)
+	category_panel.add_child(category_box)
+	category_box.add_child(_make_label("CATEGORY BREAKDOWN", 11, COLOR_ACCENT, true))
+	var categories: Dictionary = summary.get("categories", {})
+	var category_keys: Array = categories.keys()
+	category_keys.sort()
+	if category_keys.is_empty():
+		category_box.add_child(_make_label("No categorized transactions yet.", 12, COLOR_MUTED, false))
+	else:
+		for category_key in category_keys:
+			var category_id := str(category_key)
+			var totals: Dictionary = categories.get(category_id, {})
+			var income := int(totals.get("income", 0))
+			var expense := int(totals.get("expense", 0))
+			var financing := int(totals.get("financing", 0))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			category_box.add_child(row)
+			var name_label := _make_label(_finance_category_label(category_id), 12, COLOR_TEXT, true)
+			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(name_label)
+			row.add_child(_make_label("In %s" % _format_currency(income + financing), 11, COLOR_ACCENT, false))
+			row.add_child(_make_label("Out %s" % _format_currency(expense), 11, COLOR_MUTED, false))
+
+	var entries_panel := _make_card()
+	screen_host.add_child(entries_panel)
+	var entries_box := VBoxContainer.new()
+	entries_box.add_theme_constant_override("separation", 7)
+	entries_panel.add_child(entries_box)
+	entries_box.add_child(_make_label("RECENT TRANSACTIONS", 11, COLOR_ACCENT, true))
+	var entries := GameState.get_finance_entries("", 40)
+	if entries.is_empty():
+		entries_box.add_child(_make_label("No transactions recorded yet.", 12, COLOR_MUTED, false))
+	else:
+		for entry in entries:
+			var entry_type := str(entry.get("type", ""))
+			var amount := int(entry.get("amount", 0))
+			var amount_text := "—"
+			var amount_color := COLOR_MUTED
+			if entry_type == "expense":
+				amount_text = "−" + _format_currency(amount)
+				amount_color = Color("#a04a3d")
+			elif entry_type == "income":
+				amount_text = "+" + _format_currency(amount)
+				amount_color = COLOR_ACCENT
+			elif entry_type == "financing":
+				amount_text = "+" + _format_currency(amount) + " · Funding"
+				amount_color = COLOR_ACCENT_DARK
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			entries_box.add_child(row)
+			var details := VBoxContainer.new()
+			details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			details.add_child(_make_label(
+				"Day %02d · %s" % [int(entry.get("day", 1)), str(entry.get("description", "Transaction"))],
+				12, COLOR_TEXT, true
+			))
+			details.add_child(_make_label(
+				"%s · %s" % [
+					_finance_category_label(str(entry.get("category", "uncategorized"))),
+					str(entry.get("transaction_id", ""))
+				], 10, COLOR_MUTED, false
+			))
+			row.add_child(details)
+			var amount_label := _make_label(amount_text, 12, amount_color, true)
+			amount_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			row.add_child(amount_label)
+
+	var ledger_note := _make_label(
+		"Financing (such as initial founder capital or a recoupable publisher advance) is shown separately from operating income. Historical activity before ledger activation is represented by an opening balance, not reconstructed transactions.",
+		10, COLOR_MUTED, false
+	)
+	ledger_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	screen_host.add_child(ledger_note)
+
+
+
+
+func _show_startup_opportunities() -> void:
+	if not GameState.has_new_startup:
+		_show_dashboard()
+		return
+	current_screen = "opportunities"
+	_update_navigation_styles()
+	_clear_screen()
+	GameState.refresh_business_opportunities()
+	screen_host.add_child(_make_label("BUSINESS OPPORTUNITIES", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Meet clients, investors, and local programs. Offers depend on your industry, reputation, and completed work. Accepting an offer can start a project, add funding, or change company ownership.",
+		13, COLOR_MUTED, false
+	))
+
+	var opportunities := GameState.get_business_opportunities()
+	if opportunities.is_empty():
+		var empty_panel := _make_card()
+		screen_host.add_child(empty_panel)
+		var empty_box := VBoxContainer.new()
+		empty_panel.add_child(empty_box)
+		empty_box.add_child(_make_label("No active offers right now", 18, COLOR_TEXT, true))
+		empty_box.add_child(_make_label(
+			"Advance the business by completing projects and improving your reputation. New leads and funding offers can become available as the company grows.",
+			12, COLOR_MUTED, false
+		))
+	else:
+		for opportunity in opportunities:
+			var opportunity_id := str(opportunity.get("opportunity_id", ""))
+			var opportunity_panel := _make_card()
+			screen_host.add_child(opportunity_panel)
+			var opportunity_box := VBoxContainer.new()
+			opportunity_box.add_theme_constant_override("separation", 7)
+			opportunity_panel.add_child(opportunity_box)
+			opportunity_box.add_child(_make_label(
+				str(opportunity.get("title", "Business Opportunity")),
+				18, COLOR_TEXT, true
+			))
+			opportunity_box.add_child(_make_label(
+				"%s · Expires Day %02d" % [
+					str(opportunity.get("source_name", "Nova City Network")),
+					int(opportunity.get("expires_day", GameState.current_day))
+				], 10, COLOR_ACCENT, true
+			))
+			var description := _make_label(str(opportunity.get("description", "")), 12, COLOR_MUTED, false)
+			description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			opportunity_box.add_child(description)
+
+			match str(opportunity.get("type", "")):
+				"client_contract":
+					var by_industry: Dictionary = opportunity.get("project_template_by_industry", {})
+					var template := GameState.get_project_template(str(by_industry.get(GameState.selected_industry_id, "")))
+					opportunity_box.add_child(_make_label(
+						"Project: %s · Setup: %s" % [
+							str(template.get("name", "Industry Project")),
+							_format_currency(int(template.get("setup_cost", 0)))
+						], 12, COLOR_TEXT, true
+					))
+				"equity_investment":
+					opportunity_box.add_child(_make_label(
+						"Funding: %s · Investor ownership: %.1f%%" % [
+							_format_currency(int(opportunity.get("funding_amount", 0))),
+							float(opportunity.get("equity_percent", 0.0))
+						], 13, COLOR_ACCENT, true
+					))
+				"grant":
+					opportunity_box.add_child(_make_label(
+						"Non-dilutive funding: %s" % _format_currency(int(opportunity.get("funding_amount", 0))),
+						13, COLOR_ACCENT, true
+					))
+
+			var action_row := HBoxContainer.new()
+			action_row.add_theme_constant_override("separation", 8)
+			opportunity_box.add_child(action_row)
+			var accept_button := _make_button("Accept Offer", true)
+			accept_button.disabled = not GameState.can_accept_business_opportunity(opportunity_id)
+			accept_button.pressed.connect(_on_business_opportunity_response.bind(opportunity_id, true))
+			action_row.add_child(accept_button)
+			var decline_button := _make_button("Decline", false)
+			decline_button.pressed.connect(_on_business_opportunity_response.bind(opportunity_id, false))
+			action_row.add_child(decline_button)
+
+	var note := _make_label(
+		"Investor funding issues new ownership shares and dilutes the founder. Grants do not change ownership. Client leads start an industry project; Software House contracts still require explicit proposal acceptance in the Projects screen.",
+		10, COLOR_MUTED, false
+	)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	screen_host.add_child(note)
+
+
+func _on_business_opportunity_response(opportunity_id: String, accept: bool) -> void:
+	if not GameState.respond_to_business_opportunity(opportunity_id, accept):
+		_show_startup_opportunities()
+
+
+func _show_startup_career() -> void:
+	if not GameState.has_new_startup:
+		_show_dashboard()
+		return
+	current_screen = "career"
+	_update_navigation_styles()
+	_clear_screen()
+	var profile: Dictionary = GameState.get_career_profile()
+	var current_tier: Dictionary = profile.get("current_tier", {})
+	var next_tier: Dictionary = profile.get("next_tier", {})
+	screen_host.add_child(_make_label("CAREER PROGRESSION", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Your business career grows through delivered work, operating revenue, company reputation, and team size.",
+		13, COLOR_MUTED, false
+	))
+
+	var current_panel := _make_card()
+	screen_host.add_child(current_panel)
+	var current_box := VBoxContainer.new()
+	current_box.add_theme_constant_override("separation", 8)
+	current_panel.add_child(current_box)
+	current_box.add_child(_make_label("CURRENT CAREER TIER", 11, COLOR_ACCENT, true))
+	current_box.add_child(_make_label(str(current_tier.get("name", "Beginner")), 25, COLOR_TEXT, true))
+	var current_description := _make_label(str(current_tier.get("description", "")), 12, COLOR_MUTED, false)
+	current_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	current_box.add_child(current_description)
+	current_box.add_child(_make_label(
+		"Tier %d of %d" % [int(profile.get("tier_index", 0)) + 1, int(profile.get("tier_count", 7))],
+		11, COLOR_MUTED, false
+	))
+
+	if next_tier.is_empty():
+		current_box.add_child(_make_label("Highest career tier reached.", 14, COLOR_ACCENT, true))
+	else:
+		var next_panel := _make_card()
+		screen_host.add_child(next_panel)
+		var next_box := VBoxContainer.new()
+		next_box.add_theme_constant_override("separation", 7)
+		next_panel.add_child(next_box)
+		next_box.add_child(_make_label("NEXT: " + str(next_tier.get("name", "Next Tier")), 15, COLOR_TEXT, true))
+		var progress := ProgressBar.new()
+		progress.min_value = 0.0
+		progress.max_value = 100.0
+		progress.value = float(profile.get("progress_to_next", 0.0)) * 100.0
+		progress.show_percentage = true
+		progress.custom_minimum_size.y = 18
+		next_box.add_child(progress)
+		for requirement in profile.get("requirements", []):
+			var passed := bool(requirement.get("met", false))
+			var requirement_label := _make_label(
+				"%s · %s / %s" % [
+					"✓" if passed else "○",
+					_format_integer(int(requirement.get("current", 0))),
+					_format_integer(int(requirement.get("target", 0)))
+				], 12, COLOR_ACCENT if passed else COLOR_MUTED, false
+			)
+			next_box.add_child(requirement_label)
+			var title_label := _make_label(str(requirement.get("label", "Requirement")), 10, COLOR_MUTED, false)
+			next_box.add_child(title_label)
+
+	var metrics_panel := _make_card()
+	screen_host.add_child(metrics_panel)
+	var metrics_box := VBoxContainer.new()
+	metrics_box.add_theme_constant_override("separation", 7)
+	metrics_panel.add_child(metrics_box)
+	metrics_box.add_child(_make_label("CAREER RECORD", 11, COLOR_ACCENT, true))
+	metrics_box.add_child(_make_label("Lifetime revenue: %s" % _format_currency(GameState.lifetime_revenue), 13, COLOR_TEXT, false))
+	metrics_box.add_child(_make_label("Company reputation: %.1f / 100" % GameState.business_reputation, 13, COLOR_TEXT, false))
+	metrics_box.add_child(_make_label("Employees: %d · Completed products/projects: %d" % [
+		GameState.hired_employees.size(),
+		GameState.get_completed_project_count()
+	], 13, COLOR_TEXT, false))
+
+	var ownership_panel := _make_card()
+	screen_host.add_child(ownership_panel)
+	var ownership_box := VBoxContainer.new()
+	ownership_box.add_theme_constant_override("separation", 6)
+	ownership_panel.add_child(ownership_box)
+	ownership_box.add_child(_make_label("COMPANY OWNERSHIP", 11, COLOR_ACCENT, true))
+	var ownership: Array = GameState.startup_company.get("ownership", [])
+	for owner in ownership:
+		ownership_box.add_child(_make_label(
+			"%s · %.1f%%" % [
+				str(owner.get("name", owner.get("owner_id", "Owner"))),
+				float(owner.get("share_percent", 0.0))
+			], 12, COLOR_TEXT, false
+		))
+
+
 func _show_startup_city() -> void:
 	current_screen = "city"
 	_update_navigation_styles()
 	_clear_screen()
-	screen_host.add_child(_make_label("NOVA CITY · STARTUP DISTRICT", 28, COLOR_TEXT, true))
-	screen_host.add_child(_make_label(
-		"Explore the city and inspect business locations. Your current startup office is highlighted.",
-		13, COLOR_MUTED, false
-	))
-	var city_content := HBoxContainer.new()
-	city_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	city_content.add_theme_constant_override("separation", 12)
-	screen_host.add_child(city_content)
-	var map_panel := _make_card()
-	map_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	city_content.add_child(map_panel)
+	_add_world_toolbar(false)
+
+	var world_stage := Control.new()
+	world_stage.name = "NovaCityWorldStage"
+	world_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	world_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	world_stage.custom_minimum_size = Vector2(640, 360)
+	world_stage.clip_contents = true
+	screen_host.add_child(world_stage)
+
 	city_map = CityMapScript.new()
-	city_map.custom_minimum_size = Vector2(650, 475)
-	city_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	city_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	city_map.name = "NovaCityMap"
+	city_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	city_map.set_startup_mode(true)
 	city_map.set_selected_property(GameState.startup_office_id)
 	city_map.property_selected.connect(_on_startup_office_selected)
-	map_panel.add_child(city_map)
-	var detail_panel := _make_card()
-	detail_panel.custom_minimum_size = Vector2(276, 0)
-	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	city_content.add_child(detail_panel)
-	var detail_box := VBoxContainer.new()
-	detail_box.add_theme_constant_override("separation", 10)
-	detail_panel.add_child(detail_box)
-	detail_box.add_child(_make_label("LOCATION DETAILS", 11, COLOR_ACCENT, true))
-	startup_city_detail_label = _make_label("", 13, COLOR_MUTED, false)
+	world_stage.add_child(city_map)
+
+	var city_tray := PanelContainer.new()
+	city_tray.name = "CityLocationTray"
+	city_tray.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	city_tray.offset_left = 10
+	city_tray.offset_top = -104
+	city_tray.offset_right = -10
+	city_tray.offset_bottom = -8
+	city_tray.custom_minimum_size.y = 88
+	city_tray.add_theme_stylebox_override("panel", _panel_style(Color("#f4e7c7"), 5))
+	world_stage.add_child(city_tray)
+
+	var tray_row := HBoxContainer.new()
+	tray_row.add_theme_constant_override("separation", 12)
+	city_tray.add_child(tray_row)
+
+	var city_copy := VBoxContainer.new()
+	city_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	city_copy.add_theme_constant_override("separation", 2)
+	tray_row.add_child(city_copy)
+	city_copy.add_child(_make_label("LOCATION", 9, COLOR_ACCENT, true))
+	startup_city_detail_label = _make_label("Tap a building to inspect this district.", 11, COLOR_TEXT, true)
 	startup_city_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail_box.add_child(startup_city_detail_label)
-	detail_box.add_child(_make_spacer(false))
-	var dashboard_button := _make_button("Back to Company", true)
-	dashboard_button.pressed.connect(_show_startup_dashboard)
-	detail_box.add_child(dashboard_button)
+	city_copy.add_child(startup_city_detail_label)
+	var city_hint := _make_label("Tap an open street tile to walk around Nova City.", 9, COLOR_MUTED, false)
+	city_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	city_copy.add_child(city_hint)
+
+	var enter_office_button := _make_button("ENTER OFFICE", true)
+	enter_office_button.custom_minimum_size = Vector2(136, 42)
+	enter_office_button.pressed.connect(_show_startup_office)
+	tray_row.add_child(enter_office_button)
+
+	var company_button := _make_button("COMPANY", false)
+	company_button.custom_minimum_size = Vector2(108, 42)
+	company_button.pressed.connect(_show_startup_dashboard)
+	tray_row.add_child(company_button)
+
 	_on_startup_office_selected(GameState.startup_office_id)
+
+
 
 
 func _on_startup_office_selected(office_id: String) -> void:
@@ -1385,14 +1984,12 @@ func _on_startup_office_selected(office_id: String) -> void:
 	if office.is_empty() or not is_instance_valid(startup_city_detail_label):
 		return
 	var is_owned := office_id == GameState.startup_office_id
-	startup_city_detail_label.text = "%s\n%s\n\n%s\n\nDeposit: %s\nRent: %s/day\nCapacity: %d employees\n\n%s" % [
+	startup_city_detail_label.text = "%s · %s\n%s · %s/day · %d seats" % [
 		str(office.get("name", "Office")),
+		"YOUR OFFICE" if is_owned else "EXPANSION",
 		str(office.get("district", "Nova City")),
-		"YOUR STARTUP OFFICE" if is_owned else "POTENTIAL EXPANSION LOCATION",
-		_format_currency(int(office.get("deposit", 0))),
 		_format_currency(int(office.get("daily_rent", 0))),
-		int(office.get("employee_capacity", 0)),
-		str(office.get("description", ""))
+		int(office.get("employee_capacity", 0))
 	]
 
 
@@ -1410,9 +2007,11 @@ func _add_navigation_button(parent: VBoxContainer, title: String, screen: String
 
 
 func _update_navigation_styles() -> void:
+	var world_mode := GameState.has_new_startup and current_screen in ["office", "city"]
+	_set_world_presentation(world_mode)
 	for title in nav_buttons.keys():
 		var button: Button = nav_buttons[title]
-		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects")
+		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Office" and current_screen == "office") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects") or (str(title) == "Finance" and current_screen == "finance") or (str(title) == "Opportunities" and current_screen == "opportunities") or (str(title) == "Career" and current_screen == "career")
 		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
 		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
 		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
@@ -1420,11 +2019,16 @@ func _update_navigation_styles() -> void:
 		button.add_theme_color_override("font_color", COLOR_ACCENT if active else COLOR_MUTED)
 		button.add_theme_color_override("font_disabled_color", COLOR_MUTED)
 
+	if is_instance_valid(sidebar_container):
+		sidebar_container.visible = not world_mode
+
 
 func _on_navigation_pressed(screen: String) -> void:
 	match screen:
 		"city":
 			_show_city()
+		"office":
+			_show_startup_office()
 		"employees":
 			_show_employees()
 		"projects":
@@ -1432,8 +2036,18 @@ func _on_navigation_pressed(screen: String) -> void:
 				_show_startup_projects()
 			else:
 				_show_dashboard()
+		"finance":
+			_show_startup_finance()
+		"opportunities":
+			_show_startup_opportunities()
+		"career":
+			_show_startup_career()
+		"office_upgrades":
+			_show_startup_office_upgrades()
 		_:
 			_show_dashboard()
+
+
 
 
 func _on_game_state_changed() -> void:
@@ -1442,10 +2056,20 @@ func _on_game_state_changed() -> void:
 		match current_screen:
 			"city":
 				_show_startup_city()
+			"office":
+				_show_startup_office()
 			"employees":
 				_show_startup_employees()
 			"projects":
 				_show_startup_projects()
+			"finance":
+				_show_startup_finance()
+			"opportunities":
+				_show_startup_opportunities()
+			"career":
+				_show_startup_career()
+			"office_upgrades":
+				_show_startup_office_upgrades()
 			_:
 				_show_startup_dashboard()
 	elif GameState.legacy_mode:
@@ -1460,7 +2084,36 @@ func _on_game_state_changed() -> void:
 		_show_new_game()
 
 
+func _set_world_presentation(enabled: bool) -> void:
+	if not is_instance_valid(outer_container):
+		return
+
+	var margin := 6 if enabled else 22
+	outer_container.add_theme_constant_override("margin_left", margin)
+	outer_container.add_theme_constant_override("margin_right", margin)
+	outer_container.add_theme_constant_override("margin_top", 5 if enabled else 16)
+	outer_container.add_theme_constant_override("margin_bottom", 5 if enabled else 16)
+	page_container.add_theme_constant_override("separation", 5 if enabled else 14)
+	header_container.add_theme_constant_override("separation", 10 if enabled else 18)
+	header_container.custom_minimum_size.y = 38 if enabled else 0
+	body_container.add_theme_constant_override("separation", 0 if enabled else 14)
+	content_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if enabled else ScrollContainer.SCROLL_MODE_AUTO
+	screen_host.size_flags_vertical = Control.SIZE_EXPAND_FILL if enabled else Control.SIZE_SHRINK_BEGIN
+	screen_host.add_theme_constant_override("separation", 5 if enabled else 12)
+
+	if is_instance_valid(brand_label):
+		brand_label.text = str(GameState.startup_company.get("name", "EMPIRE TYCOON")) if enabled else "EMPIRE TYCOON"
+		brand_label.add_theme_font_size_override("font_size", 15 if enabled else 25)
+		brand_label.add_theme_color_override("font_color", COLOR_TEXT)
+	if is_instance_valid(day_label):
+		day_label.add_theme_font_size_override("font_size", 13 if enabled else 16)
+	if is_instance_valid(cash_label):
+		cash_label.add_theme_font_size_override("font_size", 15 if enabled else 19)
+
+
 func _refresh_header() -> void:
+	if is_instance_valid(brand_label) and GameState.has_new_startup and current_screen in ["office", "city"]:
+		brand_label.text = str(GameState.startup_company.get("name", "EMPIRE TYCOON"))
 	if is_instance_valid(day_label):
 		day_label.text = "DAY %02d" % GameState.current_day
 	if is_instance_valid(cash_label):

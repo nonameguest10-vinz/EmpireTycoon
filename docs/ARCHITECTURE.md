@@ -20,17 +20,20 @@ The architecture must support multiple industries without embedding industry rul
 ### Core state and services
 
 - `GameState`: authoritative runtime state and command coordinator. Holds founder, selected industry, company portfolio, cash/ledger, employees, projects, properties, day, reputation, and progression.
+- `FinanceLedger`: append-only cash journal with stable transaction IDs, in-game day, category, transaction type, amount, signed cash delta, resulting balance, description, and optional reference ID. Financing inflows remain separate from operating income; validation enforces transaction-sign consistency, chronological days, and per-entry balance continuity before category summaries reconcile against current cash.
 - `CompanyModel`: company identity, industry ID, status, reputation, valuation, cash references, and owned assets.
 - `TimeSimulation`: advances day/week and dispatches scheduled simulation steps.
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
 - `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
 - `ProjectSimulation`: shared project creation, matching-role team assignment input, progress, daily operating cost, quality, completion, and outcome for starter projects. `SoftwareHouseSimulation`: proposal acceptance, client contract milestones, deadline penalties, paid scope changes, delivery acceptance, and recurring maintenance billing. `AIAndAutomationSimulation`: use-case discovery, data readiness, prototype iterations, accuracy validation, deployment economics, and recurring subscriptions.
 - `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, price elasticity, review generation/sentiment, review-driven sales weighting, publisher advance/royalty recoupment, daily sales allocation, contract countdown/expiry, negotiated renewal, advance-buyout termination, post-launch update scheduling/progression/impact, DLC product creation and sales, sequel lineage, and franchise revenue aggregation.
-- `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, acquisition, and expansion opportunities.
+- `OpportunityService`: creates data-driven, industry-filtered client leads, equity-investment offers, and grants; tracks expiry/resolution and prevents accepted opportunities from regenerating on load. Repeatable offers require explicit template configuration.
+- `CareerProgression`: derives the founder's current career tier and progress to the next tier from lifetime revenue, reputation, employee count, and completed projects.
+- Office upgrades are data-driven and purchased through GameState; the team pod changes employee capacity and the meeting room adds company reputation. Both post categorized finance-ledger expenses.
 - `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
 - `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
 - `HouseholdCharacterService` (post-MVP): tracks playable household characters, active character, career roles, and character-specific permissions.
-- `SaveManager`: versioned JSON persistence, backup, recovery, and migrations.
+- `SaveManager`: versioned JSON persistence, backup, recovery, and migrations. Supports explicit primary/backup paths so persistence tests can run against isolated save files without touching a player's real save.
 
 ### Game Studio franchise lifecycle\n\n`GameFranchiseSimulation` owns serializable franchise product records. DLC records have their own development countdown, quality, price, demand, 14-day sales window, and net receipts. Sequel creation clones the original game concept and parent lineage but resets all independent project lifecycle data so the sequel must complete development, QA, and launch on its own. The parent project stores DLC products and franchise-level revenue aggregation. Active DLC products continue advancing after the original game sales window ends.\n\n### Software House client contract lifecycle\n\n`SoftwareHouseSimulation` initializes a data-driven client brief and proposal, then requires explicit acceptance before development. Contract revenue is paid in three progress-based milestones. Paid scope changes add fee, work duration, and deadline allowance. Deadline overruns accrue a transparent penalty and short extension. Delivery is accepted only when quality meets the client threshold; acceptance settles remaining contract value and activates a recurring 30-day maintenance cycle with daily support cost.\n\n### AI & Automation solution lifecycle\n\n`AIAndAutomationSimulation` models a serializable pipeline from use-case discovery through data readiness, prototype, validation, and deployment. Validation combines data readiness and solution quality into an accuracy score and adoption forecast, with bounded rework attempts when the target is missed. Deployment charges a one-time deployment cost and recognizes an implementation fee. Deployed solutions remain active for subscription billing, while daily compute and support costs continue to accrue.\n\n### Industry modules
 
@@ -86,8 +89,10 @@ A company should reference its industry by ID. Display name, descriptions, icons
 
 ## Hybrid presentation boundaries
 
-- `CityMap` and office scenes own rendering, avatar navigation, hit testing, and contextual interaction signals only.
-- A player controller owns tap-to-move path/target behavior; it does not own company finances.
+- `CityMap` owns schematic city rendering, property hit testing, and city movement presentation.
+- `OfficeInterior` owns compact office rendering, tap-to-move/keyboard movement, walkable bounds, interactable hotspots, approach targets, and interaction-ready signals. It does not mutate company state.
+- Main UI routes office interaction IDs to existing dashboard, project, employee, or city screens; business simulation remains in `GameState` and industry services.
+- A player movement controller owns navigation behavior; it does not own company finances.
 - Contextual interactables emit IDs/actions (e.g. `computer_terminal`, `meeting_room`, `property_001`).
 - Main UI routes actions to `GameState` and opens relevant management screens.
 - Routine management actions must remain possible from menus; avatar movement should add immersion and discovery, not become a repetitive prerequisite.
@@ -107,7 +112,7 @@ Industry modules provide industry-specific inputs; shared finance code handles l
 
 ## Save and migration strategy
 
-The existing prototype uses versioned JSON with a previous-save backup and recovery fallback. Preserve that safety mechanism.
+The existing prototype uses versioned JSON with a previous-save backup and recovery fallback. The primary snapshot is checked for JSON readability and, when loaded into GameState, valid industry/office references and finance-ledger reconciliation. A malformed or semantically invalid primary snapshot falls back to the latest valid backup, which is also written back to repair the primary file before future saves.
 
 The version 4 schema retains the legacy version 3 fields for compatibility and adds:
 - Founder profile.
@@ -135,10 +140,14 @@ Migration policy:
 - Project lifecycle tests across all five starter templates: create, assign, advance, charge costs, calculate quality, and complete with revenue.
 - Industry module tests proving distinct outputs and mechanics.
 - Game Studio market tests for price elasticity, campaign cost, live review sentiment, rating-driven sales, publisher contract terms, advance recoupment, royalty cash payouts, daily sales decay, post-launch update costs/progression, uninterrupted sales, quality/rating/reputation impact, update history, and exact forecast/revenue aggregation.
-- Save/load round-trip tests for selected industry, employees, projects, company, and finance.
-- Migration/recovery tests for version 3 saves and corrupt primary files.
+- Save/load round-trip tests for selected industry, employees, projects, company, and finance ledger.
+- Corrupted-primary recovery tests for malformed JSON and semantically invalid startup references, verifying the latest valid backup restores the full startup/team/project/ledger snapshot.
+- Ledger invariant tests for signed cash deltas, monotonic in-game days, balance continuity, and reconciliation after every posted transaction.
+- Business-growth tests for client leads, investor equity dilution, grants, office-upgrade effects, career thresholds, ledger reconciliation, and save/load opportunity deduplication.
+- Android export configuration tests for landscape orientation, ARM64 architecture, package identity, and ETC2/ASTC texture-import requirements.
+- Continue expanding migration/recovery coverage across legacy version 3 saves and all industry-specific project lifecycle states.
 - Headless Godot import/startup in CI.
-- Android export and physical-device testing remain separate; do not claim completion until verified.
+- Android export configuration, APK creation, artifact validation, and physical-device testing are separate gates; do not claim completion until each is verified.
 
 ## Incremental implementation order
 
@@ -155,7 +164,7 @@ Migration policy:
 
 ## Current implementation status
 
-The 0.14.0 milestone adds a distinct Software House client-contract loop with proposal acceptance, milestone billing, scope changes, deadline penalties, delivery acceptance, and recurring maintenance. The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation added startup creation, five industry choices, startup offices, generic company state, candidate hiring, starter project templates, shared project lifecycle, and save schema version 4. The 0.5.0 implementation added Game Studio concept/scope selection, development, QA/bug fixing, and launch. The 0.6.0 implementation adds launch pricing, review estimates, marketing/publisher choices, and a 30-day sales simulation. The 0.7.0 implementation adds live review sentiment, rating-driven demand/reputation, fixed publisher contract terms, recoupable advances, and separate royalty accrual versus cash payout accounting. The original restaurant path remains available only for legacy saves. Full live GameState save/load round-trip and legacy-save recovery tests remain outstanding.
+The 0.18.0 growth milestone adds a data-driven opportunity board for client leads, minority equity investment, and grants; investor acceptance updates company ownership and financing records, while client leads create an industry-specific project that retains any existing proposal-acceptance workflow. Seven career tiers are calculated from measurable business milestones. Two office upgrades affect team capacity or reputation and are recorded as expenses. The Android project is configured for landscape/ETC2-ASTC/ARM64 debug export with a CI pipeline for archive, package identity, and signature validation; physical-device installation remains a separate gate. The 0.17.0 finance milestone adds a persistent categorized cash ledger and semantic save recovery. The 0.16.0 milestone adds the playable office interior. The save schema remains version 4 for additive compatibility.
 
 ## Cross-industry portfolio and family-business architecture
 
