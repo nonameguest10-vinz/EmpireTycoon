@@ -444,6 +444,7 @@ func _init() -> void:
 	franchise_parent["platform_fee_rate"] = 0.12
 	franchise_parent["publisher_contract_status"] = "expired"
 	franchise_parent["publisher_revenue_share"] = 0.12
+	franchise_parent["publisher_visibility_multiplier"] = 1.7
 	var invalid_dlc := GameFranchiseSimulation.create_dlc(invalid_update_project, "expansion_pack", market_options, 90)
 	if not invalid_dlc.is_empty():
 		checks_passed = _mark_failed(106)
@@ -498,6 +499,45 @@ func _init() -> void:
 		):
 			checks_passed = _mark_failed(115)
 
+	# Seed non-default parent commercial state to prove a sequel starts with clean ledgers.
+	franchise_parent["launched_day"] = 99
+	franchise_parent["publisher_id"] = "indie_publisher"
+	franchise_parent["publisher_name"] = "Indie Publisher"
+	franchise_parent["publisher_contract_terms_id"] = "standard"
+	franchise_parent["publisher_contract_terms_name"] = "Standard Offer"
+	franchise_parent["publisher_contract_status"] = "expired"
+	franchise_parent["publisher_contract_term_days"] = 180
+	franchise_parent["publisher_contract_total_days_elapsed"] = 210
+	franchise_parent["publisher_contract_renewal_count"] = 2
+	franchise_parent["publisher_contract_expired_day"] = 111
+	franchise_parent["publisher_contract_last_renewed_day"] = 90
+	franchise_parent["publisher_contract_terminated_day"] = 112
+	franchise_parent["publisher_advance_recoupable"] = true
+	franchise_parent["publisher_advance_received"] = 1500000
+	franchise_parent["publisher_advance_remaining"] = 250000
+	franchise_parent["publisher_advance_buyout_paid"] = 100000
+	franchise_parent["sales_publisher_share_paid"] = 600000
+	franchise_parent["launch_price"] = 69000
+	franchise_parent["distribution_id"] = "indie_pc_store"
+	franchise_parent["distribution_name"] = "Indie PC Store"
+	franchise_parent["distribution_listing_fee"] = 250000
+	franchise_parent["platform_fee_rate"] = 0.12
+	franchise_parent["marketing_campaign_id"] = "community_push"
+	franchise_parent["marketing_campaign_name"] = "Community Push"
+	franchise_parent["marketing_campaign_cost"] = 450000
+	franchise_parent["marketing_campaign_demand_multiplier"] = 1.2
+	franchise_parent["marketing_organic_target_units"] = 500
+	franchise_parent["marketing_incremental_units_forecast"] = 200
+	franchise_parent["marketing_incremental_units_attributed"] = 42
+	franchise_parent["marketing_incremental_gross_revenue_attributed"] = 123456
+	franchise_parent["estimated_review_count"] = 120
+	franchise_parent["post_launch_update_active"] = {"id": "legacy_update"}
+	franchise_parent["post_launch_update_history"] = [{"id": "old_update"}]
+	franchise_parent["post_launch_update_total_costs"] = 999000
+	franchise_parent["post_launch_update_count"] = 3
+	franchise_parent["last_daily_gross_revenue"] = 69000
+	franchise_parent["last_daily_campaign_incremental_units"] = 2
+	franchise_parent["last_daily_campaign_incremental_revenue"] = 138000
 	var sequel := GameFranchiseSimulation.create_sequel(franchise_parent, "company_project_999", "Test Game II", 120)
 	if sequel.is_empty():
 		checks_passed = _mark_failed(116)
@@ -512,6 +552,46 @@ func _init() -> void:
 			checks_passed = _mark_failed(120)
 		if int(sequel.get("total_operating_costs", -1)) != 0 or int(sequel.get("completion_revenue", -1)) != 0:
 			checks_passed = _mark_failed(121)
+		if str(sequel.get("publisher_id", "missing")) != "" or str(sequel.get("publisher_name", "missing")) != "":
+			checks_passed = _mark_failed(126)
+		if str(sequel.get("publisher_contract_terms_id", "missing")) != "" or str(sequel.get("publisher_contract_terms_name", "missing")) != "":
+			checks_passed = _mark_failed(127)
+		if int(sequel.get("publisher_contract_term_days", -1)) != 0 or int(sequel.get("publisher_contract_total_days_elapsed", -1)) != 0 or int(sequel.get("publisher_contract_renewal_count", -1)) != 0:
+			checks_passed = _mark_failed(128)
+		if int(sequel.get("publisher_contract_expired_day", -1)) != 0 or int(sequel.get("publisher_contract_last_renewed_day", -1)) != 0 or int(sequel.get("publisher_contract_terminated_day", -1)) != 0:
+			checks_passed = _mark_failed(129)
+		if bool(sequel.get("publisher_advance_recoupable", true)) or int(sequel.get("publisher_advance_received", -1)) != 0 or int(sequel.get("publisher_advance_buyout_paid", -1)) != 0:
+			checks_passed = _mark_failed(130)
+		if int(sequel.get("sales_publisher_share_paid", -1)) != 0:
+			checks_passed = _mark_failed(131)
+		if int(sequel.get("launch_price", -1)) != 0 or str(sequel.get("distribution_id", "missing")) != "" or int(sequel.get("distribution_listing_fee", -1)) != 0 or float(sequel.get("platform_fee_rate", -1.0)) != 0.0:
+			checks_passed = _mark_failed(132)
+		if str(sequel.get("marketing_campaign_id", "missing")) != "" or int(sequel.get("marketing_campaign_cost", -1)) != 0 or float(sequel.get("marketing_campaign_demand_multiplier", -1.0)) != 1.0 or int(sequel.get("marketing_organic_target_units", -1)) != 0 or int(sequel.get("marketing_incremental_units_forecast", -1)) != 0:
+			checks_passed = _mark_failed(133)
+		if int(sequel.get("estimated_review_count", -1)) != 0:
+			checks_passed = _mark_failed(134)
+		if int(sequel.get("last_daily_gross_revenue", -1)) != 0 or int(sequel.get("last_daily_campaign_incremental_units", -1)) != 0 or int(sequel.get("last_daily_campaign_incremental_revenue", -1)) != 0:
+			checks_passed = _mark_failed(135)
+		if int(sequel.get("launched_day", -1)) != 0:
+			checks_passed = _mark_failed(144)
+		if sequel.get("game_concept", {}) != franchise_parent.get("game_concept", {}):
+			checks_passed = _mark_failed(145)
+		if str(sequel.get("publisher_contract_status", "missing")) != "none" or float(sequel.get("publisher_revenue_share", -1.0)) != 0.0 or float(sequel.get("publisher_visibility_multiplier", -1.0)) != 1.0:
+			checks_passed = _mark_failed(136)
+		if int(sequel.get("publisher_advance_remaining", -1)) != 0 or int(sequel.get("publisher_advance_received", -1)) != 0 or int(sequel.get("publisher_advance_buyout_paid", -1)) != 0:
+			checks_passed = _mark_failed(143)
+		if int(sequel.get("publisher_contract_days_remaining", -1)) != 0 or int(sequel.get("publisher_contract_days_elapsed", -1)) != 0 or int(sequel.get("publisher_advance_remaining", -1)) != 0:
+			checks_passed = _mark_failed(137)
+		if not sequel.get("publisher_contract_history", []).is_empty():
+			checks_passed = _mark_failed(138)
+		if str(sequel.get("distribution_name", "missing")) != "" or str(sequel.get("marketing_campaign_name", "missing")) != "":
+			checks_passed = _mark_failed(139)
+		if int(sequel.get("marketing_incremental_units_attributed", -1)) != 0 or int(sequel.get("marketing_incremental_gross_revenue_attributed", -1)) != 0 or not sequel.get("marketing_campaign_daily_history", []).is_empty():
+			checks_passed = _mark_failed(140)
+		if not sequel.get("post_launch_update_active", {}).is_empty() or not sequel.get("post_launch_update_history", []).is_empty() or int(sequel.get("post_launch_update_total_costs", -1)) != 0 or int(sequel.get("post_launch_update_count", -1)) != 0:
+			checks_passed = _mark_failed(141)
+		if not sequel.get("franchise_products", []).is_empty() or int(sequel.get("franchise_dlc_count", -1)) != 0 or int(sequel.get("franchise_development_costs", -1)) != 0:
+			checks_passed = _mark_failed(142)
 		sequel["stage"] = "sales_ended"
 		var next_sequel := GameFranchiseSimulation.create_sequel(sequel, "company_project_1000", "Test Game III", 122)
 		if next_sequel.is_empty() or int(next_sequel.get("game_franchise_sequel_number", 0)) != 2:
