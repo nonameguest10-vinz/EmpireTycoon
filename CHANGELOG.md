@@ -9,6 +9,19 @@
 
 All notable project changes are documented here.
 
+## [0.16.0] - 2027-01-02
+
+### Added
+- Compact playable 2D startup office with responsive room layout and tap-to-move navigation.
+- Keyboard movement, furniture-aware walking bounds, and contextual approach targets for office objects and people.
+- Interactive founder desk, project workstation, meeting table, city exit, recruitment partner, and business advisor.
+- Three founder outfit presets (Classic Executive, Creative, and Modern), selectable during new-game setup and persisted in version 4 saves.
+- Dedicated office interaction smoke tests and CI validation.
+
+### Changed
+- Project version updated to 0.16.0.
+- Startup navigation now includes a dedicated Office screen while preserving the existing Nova City map.
+
 ## [0.15.0] - 2027-01-02
 
 ### Added
