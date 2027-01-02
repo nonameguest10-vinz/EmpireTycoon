@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.17.0 (categorized finance ledger and persistence validation)  
+**Current project version:** 0.18.0 (business growth, career progression, office upgrades, and Android debug export foundation)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-02
@@ -12,7 +12,7 @@
 
 | Scope | Current estimate | Meaning |
 |---|---:|---|
-| MVP prototype | **67%** | The playable office, three distinct industry loops, categorized cash ledger, and live GameState save/load plus backup recovery validation are in place. Office upgrades, broader opportunity workflows, additional industry depth, and Android device validation remain. |
+| MVP prototype | **71%** | The playable office, finance/persistence foundation, client/investor/grant opportunity loop, seven career tiers, and basic office upgrades are implemented. Android debug export configuration and CI are in validation; physical-device installation, richer market/competitor simulation, and deeper industry modules remain. |
 | Full long-term game vision | **28%** | The first industry now includes live market feedback, publisher financing/royalty recoupment, marketing attribution, and platform distribution economics; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
@@ -138,17 +138,18 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [ ] Bill of materials, suppliers, inventory, manufacturing capacity, and defect rates.
 - [ ] Unit sales, warranty, returns, and service revenue.
 
-## 6. Business growth and multi-industry empire — 5%
+## 6. Business growth and multi-industry empire — 30%
 
 - [x] Define long-term business-sector catalog (including education, healthcare, hospitality, retail, property, logistics, industrial/energy, professional services, and finance).
 - [x] Define company ownership and management-appointment records.
-- [ ] Add clients, investors, contracts, and generated opportunities.
-- [ ] Add marketing, market trends, competitor companies, and career progression.
-- [ ] Add new ventures in unrelated industries.
+- [~] Add clients, investors, contracts, and generated opportunities: client leads, minority equity offers, and grants are available; supplier/partner pipelines and repeatable contracts remain.
+- [~] Add marketing, market trends, competitor companies, and career progression: seven milestone-based career tiers are implemented; dynamic markets and competitor simulation remain.
+- [ ] Add new ventures in unrelated industries as separate owned companies.
 - [ ] Add portfolio view across independent companies.
 - [ ] Add holding company, subsidiaries, board roles, and delegated CEOs.
-- [ ] Add investment, acquisitions, partnerships, and joint ventures.
+- [~] Add investment, acquisitions, partnerships, and joint ventures: seed equity investment is implemented; acquisitions, partnerships, and joint ventures remain.
 - [ ] Add sector requirements such as licenses, qualified staff, and facilities.
+- [~] Add office upgrades and additional team capacity: Team Pod and Meeting Room upgrades are implemented; larger property moves and multiple teams remain.
 
 ## 7. Family business and playable household — post-MVP, 0%
 
@@ -161,15 +162,15 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [ ] Continue operating non-active companies through appointed managers.
 - [ ] Add optional succession, inheritance, separation, and family-conflict events.
 
-## 8. Android validation and release readiness — 10%
+## 8. Android validation and release readiness — 25%
 
 - [x] Godot 4.3.0 headless import/startup in GitHub Actions.
-- [x] Automated economy, startup-catalog, legacy-save detection, and project-simulation checks.
-- [ ] Configure and verify Android export templates/settings.
-- [ ] Build a debug APK.
-- [ ] Verify APK artifact exists and installs.
-- [ ] Test on a physical Android device for UI scaling, touch input, save/load, performance, and offline behavior.
-- [ ] Produce a release APK only after successful build and artifact verification.
+- [x] Automated economy, startup-catalog, legacy-save detection, and project-simulation, office, growth, finance, and persistence checks.
+- [x] Configure landscape Android export, ARM64 architecture, package identity, ETC2/ASTC texture import, Java 17/SDK paths, and matching Godot export templates in CI.
+- [~] Build and verify an ARM64 debug APK through CI; the export configuration issue is fixed and the latest build is being re-run.
+- [ ] Verify the uploaded APK artifact and install it on a physical Android device.
+- [ ] Test UI scaling, touch input, save/load, performance, and offline behavior on a physical Android device.
+- [ ] Produce a release APK only after successful build, artifact verification, signing setup, and device testing.
 
 ## Current implementation milestone
 
@@ -197,8 +198,8 @@ Version 0.14 adds Software House client contracts and maintenance. Version 0.15 
 
 ## Release and review gates
 
-- Keep all implementation on `feature/mvp-foundation` until user testing and approval.
-- Keep PR #1 as Draft; never merge without explicit approval.
+- Keep current MVP implementation on `feature/office-city-0.16.0` in PR #11, targeting `feature/mvp-foundation`, until user testing and approval.
+- Keep PR #11 as Draft; never merge without explicit approval.
 - Every version bump must include a changelog entry.
 - A successful headless CI run is not an Android APK build.
 - Share an APK only after the build succeeds and the exact artifact is verified.
