@@ -120,7 +120,8 @@ func _build_shell() -> void:
 	_add_navigation_button(navigation, "Projects", "projects")
 	_add_navigation_button(navigation, "Employees", "employees")
 	_add_navigation_button(navigation, "Finance", "finance")
-	_add_navigation_button(navigation, "Career · Soon", "dashboard", false)
+	_add_navigation_button(navigation, "Opportunities", "opportunities")
+	_add_navigation_button(navigation, "Career", "career")
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("Prototype 0.4.0", 10, COLOR_MUTED, false))
 
@@ -400,6 +401,12 @@ func _show_startup_dashboard() -> void:
 	var city_button := _make_button("Explore Nova City", true)
 	city_button.pressed.connect(_show_startup_city)
 	action_row.add_child(city_button)
+	var opportunity_button := _make_button("Business Opportunities", false)
+	opportunity_button.pressed.connect(_show_startup_opportunities)
+	action_row.add_child(opportunity_button)
+	var career_button := _make_button("Career Progression", false)
+	career_button.pressed.connect(_show_startup_career)
+	action_row.add_child(career_button)
 
 	screen_host.add_child(_make_label(
 		"Prototype 0.4.0 · Startup creation, industry-specific hiring, project development, daily operating costs, and completion revenue are available.",
@@ -1605,6 +1612,191 @@ func _show_startup_finance() -> void:
 	screen_host.add_child(ledger_note)
 
 
+
+
+func _show_startup_opportunities() -> void:
+	if not GameState.has_new_startup:
+		_show_dashboard()
+		return
+	current_screen = "opportunities"
+	_update_navigation_styles()
+	_clear_screen()
+	GameState.refresh_business_opportunities()
+	screen_host.add_child(_make_label("BUSINESS OPPORTUNITIES", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Meet clients, investors, and local programs. Offers depend on your industry, reputation, and completed work. Accepting an offer can start a project, add funding, or change company ownership.",
+		13, COLOR_MUTED, false
+	))
+
+	var opportunities := GameState.get_business_opportunities()
+	if opportunities.is_empty():
+		var empty_panel := _make_card()
+		screen_host.add_child(empty_panel)
+		var empty_box := VBoxContainer.new()
+		empty_panel.add_child(empty_box)
+		empty_box.add_child(_make_label("No active offers right now", 18, COLOR_TEXT, true))
+		empty_box.add_child(_make_label(
+			"Advance the business by completing projects and improving your reputation. New leads and funding offers can become available as the company grows.",
+			12, COLOR_MUTED, false
+		))
+	else:
+		for opportunity in opportunities:
+			var opportunity_id := str(opportunity.get("opportunity_id", ""))
+			var opportunity_panel := _make_card()
+			screen_host.add_child(opportunity_panel)
+			var opportunity_box := VBoxContainer.new()
+			opportunity_box.add_theme_constant_override("separation", 7)
+			opportunity_panel.add_child(opportunity_box)
+			opportunity_box.add_child(_make_label(
+				str(opportunity.get("title", "Business Opportunity")),
+				18, COLOR_TEXT, true
+			))
+			opportunity_box.add_child(_make_label(
+				"%s · Expires Day %02d" % [
+					str(opportunity.get("source_name", "Nova City Network")),
+					int(opportunity.get("expires_day", GameState.current_day))
+				], 10, COLOR_ACCENT, true
+			))
+			var description := _make_label(str(opportunity.get("description", "")), 12, COLOR_MUTED, false)
+			description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			opportunity_box.add_child(description)
+
+			match str(opportunity.get("type", "")):
+				"client_contract":
+					var by_industry: Dictionary = opportunity.get("project_template_by_industry", {})
+					var template := GameState.get_project_template(str(by_industry.get(GameState.selected_industry_id, "")))
+					opportunity_box.add_child(_make_label(
+						"Project: %s · Setup: %s" % [
+							str(template.get("name", "Industry Project")),
+							_format_currency(int(template.get("setup_cost", 0)))
+						], 12, COLOR_TEXT, true
+					))
+				"equity_investment":
+					opportunity_box.add_child(_make_label(
+						"Funding: %s · Investor ownership: %.1f%%" % [
+							_format_currency(int(opportunity.get("funding_amount", 0))),
+							float(opportunity.get("equity_percent", 0.0))
+						], 13, COLOR_ACCENT, true
+					))
+				"grant":
+					opportunity_box.add_child(_make_label(
+						"Non-dilutive funding: %s" % _format_currency(int(opportunity.get("funding_amount", 0))),
+						13, COLOR_ACCENT, true
+					))
+
+			var action_row := HBoxContainer.new()
+			action_row.add_theme_constant_override("separation", 8)
+			opportunity_box.add_child(action_row)
+			var accept_button := _make_button("Accept Offer", true)
+			accept_button.disabled = not GameState.can_accept_business_opportunity(opportunity_id)
+			accept_button.pressed.connect(_on_business_opportunity_response.bind(opportunity_id, true))
+			action_row.add_child(accept_button)
+			var decline_button := _make_button("Decline", false)
+			decline_button.pressed.connect(_on_business_opportunity_response.bind(opportunity_id, false))
+			action_row.add_child(decline_button)
+
+	var note := _make_label(
+		"Investor funding issues new ownership shares and dilutes the founder. Grants do not change ownership. Client leads start an industry project; Software House contracts still require explicit proposal acceptance in the Projects screen.",
+		10, COLOR_MUTED, false
+	)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	screen_host.add_child(note)
+
+
+func _on_business_opportunity_response(opportunity_id: String, accept: bool) -> void:
+	if not GameState.respond_to_business_opportunity(opportunity_id, accept):
+		_show_startup_opportunities()
+
+
+func _show_startup_career() -> void:
+	if not GameState.has_new_startup:
+		_show_dashboard()
+		return
+	current_screen = "career"
+	_update_navigation_styles()
+	_clear_screen()
+	var profile: Dictionary = GameState.get_career_profile()
+	var current_tier: Dictionary = profile.get("current_tier", {})
+	var next_tier: Dictionary = profile.get("next_tier", {})
+	screen_host.add_child(_make_label("CAREER PROGRESSION", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Your business career grows through delivered work, operating revenue, company reputation, and team size.",
+		13, COLOR_MUTED, false
+	))
+
+	var current_panel := _make_card()
+	screen_host.add_child(current_panel)
+	var current_box := VBoxContainer.new()
+	current_box.add_theme_constant_override("separation", 8)
+	current_panel.add_child(current_box)
+	current_box.add_child(_make_label("CURRENT CAREER TIER", 11, COLOR_ACCENT, true))
+	current_box.add_child(_make_label(str(current_tier.get("name", "Beginner")), 25, COLOR_TEXT, true))
+	var current_description := _make_label(str(current_tier.get("description", "")), 12, COLOR_MUTED, false)
+	current_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	current_box.add_child(current_description)
+	current_box.add_child(_make_label(
+		"Tier %d of %d" % [int(profile.get("tier_index", 0)) + 1, int(profile.get("tier_count", 7))],
+		11, COLOR_MUTED, false
+	))
+
+	if next_tier.is_empty():
+		current_box.add_child(_make_label("Highest career tier reached.", 14, COLOR_ACCENT, true))
+	else:
+		var next_panel := _make_card()
+		screen_host.add_child(next_panel)
+		var next_box := VBoxContainer.new()
+		next_box.add_theme_constant_override("separation", 7)
+		next_panel.add_child(next_box)
+		next_box.add_child(_make_label("NEXT: " + str(next_tier.get("name", "Next Tier")), 15, COLOR_TEXT, true))
+		var progress := ProgressBar.new()
+		progress.min_value = 0.0
+		progress.max_value = 100.0
+		progress.value = float(profile.get("progress_to_next", 0.0)) * 100.0
+		progress.show_percentage = true
+		progress.custom_minimum_size.y = 18
+		next_box.add_child(progress)
+		for requirement in profile.get("requirements", []):
+			var passed := bool(requirement.get("met", false))
+			var requirement_label := _make_label(
+				"%s · %s / %s" % [
+					"✓" if passed else "○",
+					_format_integer(int(requirement.get("current", 0))),
+					_format_integer(int(requirement.get("target", 0)))
+				], 12, COLOR_ACCENT if passed else COLOR_MUTED, false
+			)
+			next_box.add_child(requirement_label)
+			var title_label := _make_label(str(requirement.get("label", "Requirement")), 10, COLOR_MUTED, false)
+			next_box.add_child(title_label)
+
+	var metrics_panel := _make_card()
+	screen_host.add_child(metrics_panel)
+	var metrics_box := VBoxContainer.new()
+	metrics_box.add_theme_constant_override("separation", 7)
+	metrics_panel.add_child(metrics_box)
+	metrics_box.add_child(_make_label("CAREER RECORD", 11, COLOR_ACCENT, true))
+	metrics_box.add_child(_make_label("Lifetime revenue: %s" % _format_currency(GameState.lifetime_revenue), 13, COLOR_TEXT, false))
+	metrics_box.add_child(_make_label("Company reputation: %.1f / 100" % GameState.business_reputation, 13, COLOR_TEXT, false))
+	metrics_box.add_child(_make_label("Employees: %d · Completed products/projects: %d" % [
+		GameState.hired_employees.size(),
+		GameState.get_completed_project_count()
+	], 13, COLOR_TEXT, false))
+
+	var ownership_panel := _make_card()
+	screen_host.add_child(ownership_panel)
+	var ownership_box := VBoxContainer.new()
+	ownership_box.add_theme_constant_override("separation", 6)
+	ownership_panel.add_child(ownership_box)
+	ownership_box.add_child(_make_label("COMPANY OWNERSHIP", 11, COLOR_ACCENT, true))
+	var ownership: Array = GameState.startup_company.get("ownership", [])
+	for owner in ownership:
+		ownership_box.add_child(_make_label(
+			"%s · %.1f%%" % [
+				str(owner.get("name", owner.get("owner_id", "Owner"))),
+				float(owner.get("share_percent", 0.0))
+			], 12, COLOR_TEXT, false
+		))
+
+
 func _show_startup_city() -> void:
 	current_screen = "city"
 	_update_navigation_styles()
@@ -1680,7 +1872,7 @@ func _add_navigation_button(parent: VBoxContainer, title: String, screen: String
 func _update_navigation_styles() -> void:
 	for title in nav_buttons.keys():
 		var button: Button = nav_buttons[title]
-		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Office" and current_screen == "office") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects") or (str(title) == "Finance" and current_screen == "finance")
+		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Office" and current_screen == "office") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects") or (str(title) == "Finance" and current_screen == "finance") or (str(title) == "Opportunities" and current_screen == "opportunities") or (str(title) == "Career" and current_screen == "career")
 		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
 		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
 		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
@@ -1704,6 +1896,10 @@ func _on_navigation_pressed(screen: String) -> void:
 				_show_dashboard()
 		"finance":
 			_show_startup_finance()
+		"opportunities":
+			_show_startup_opportunities()
+		"career":
+			_show_startup_career()
 		_:
 			_show_dashboard()
 
@@ -1722,6 +1918,10 @@ func _on_game_state_changed() -> void:
 				_show_startup_projects()
 			"finance":
 				_show_startup_finance()
+			"opportunities":
+				_show_startup_opportunities()
+			"career":
+				_show_startup_career()
 			_:
 				_show_startup_dashboard()
 	elif GameState.legacy_mode:
