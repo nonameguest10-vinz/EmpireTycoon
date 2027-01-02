@@ -1018,8 +1018,51 @@ static func is_legacy_save_data(data: Dictionary) -> bool:
 	return saved_version <= 3 and has_legacy_business
 
 
+func _validate_save_snapshot(data: Dictionary) -> bool:
+	if data.is_empty():
+		return false
+
+	var startup_value: Variant = data.get("startup_company", {})
+	if startup_value is Dictionary and not startup_value.is_empty():
+		var saved_industry_id := str(data.get("selected_industry_id", startup_value.get("industry_id", "")))
+		var saved_office_id := str(data.get("startup_office_id", ""))
+		if get_industry(saved_industry_id).is_empty() or get_startup_office(saved_office_id).is_empty():
+			return false
+		if str(startup_value.get("industry_id", saved_industry_id)) != saved_industry_id:
+			return false
+		if startup_value.has("projects") and not startup_value.get("projects") is Array:
+			return false
+		var saved_employees: Variant = data.get("hired_employees", [])
+		if not saved_employees is Array:
+			return false
+		if startup_value.has("cash") and data.has("cash"):
+			if int(startup_value.get("cash", 0)) != int(data.get("cash", 0)):
+				return false
+
+		var saved_ledger: Variant = data.get("finance_ledger", null)
+		if saved_ledger != null:
+			if not saved_ledger is Array:
+				return false
+			if not saved_ledger.is_empty():
+				if not FinanceLedgerScript.validate_entries(saved_ledger).is_empty():
+					return false
+				var saved_balance := int(startup_value.get("cash", data.get("cash", 0)))
+				var summary := FinanceLedgerScript.summarize(saved_ledger, saved_balance)
+				if int(summary.get("reconciliation_delta", 1)) != 0:
+					return false
+	else:
+		var saved_property_id := str(data.get("rented_property_id", ""))
+		if not saved_property_id.is_empty() and get_property(saved_property_id).is_empty():
+			return false
+	return true
+
+
 func _load_game() -> void:
-	var data: Dictionary = Save.load_data(save_file_path, backup_file_path)
+	var data: Dictionary = Save.load_data(
+		save_file_path,
+		backup_file_path,
+		Callable(self, "_validate_save_snapshot")
+	)
 	if data.is_empty():
 		return
 
