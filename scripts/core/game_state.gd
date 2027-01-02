@@ -9,6 +9,7 @@ const CompanyModelScript = preload("res://scripts/core/company_model.gd")
 const ProjectSimulationScript = preload("res://scripts/core/project_simulation.gd")
 const GameDevelopmentSimulationScript = preload("res://scripts/core/game_development_simulation.gd")
 const GameFranchiseSimulationScript = preload("res://scripts/core/game_franchise_simulation.gd")
+const SoftwareHouseSimulationScript = preload("res://scripts/core/software_house_simulation.gd")
 
 const PROPERTY_DATA_PATH := "res://data/properties/nova_city_properties.json"
 const BUSINESS_DATA_PATH := "res://data/businesses/restaurant_basic.json"
@@ -308,6 +309,68 @@ func create_project(template_id: String, project_name: String, game_concept: Dic
 	_save_game()
 	state_changed.emit()
 	return true
+
+
+func accept_software_proposal(project_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "software_house":
+		return false
+	var projects: Array = startup_company.get("projects", []).duplicate(true)
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) != project_id:
+			continue
+		var updated := SoftwareHouseSimulationScript.accept_proposal(projects[index])
+		if updated.is_empty():
+			return false
+		projects[index] = updated
+		startup_company["projects"] = projects
+		_save_game()
+		state_changed.emit()
+		return true
+	return false
+
+
+func request_software_scope_change(project_id: String, change_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "software_house":
+		return false
+	var projects: Array = startup_company.get("projects", []).duplicate(true)
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) != project_id:
+			continue
+		var result := SoftwareHouseSimulationScript.request_scope_change(projects[index], change_id)
+		if result.is_empty():
+			return false
+		var fee := int(result.get("fee", 0))
+		if fee <= 0 or cash < fee:
+			return false
+		projects[index] = result.get("project", projects[index])
+		cash -= fee
+		lifetime_costs += fee
+		startup_company["projects"] = projects
+		startup_company["cash"] = cash
+		last_daily_costs = fee
+		last_daily_profit = -fee
+		_save_game()
+		state_changed.emit()
+		return true
+	return false
+
+
+func accept_software_delivery(project_id: String) -> bool:
+	if not has_new_startup or selected_industry_id != "software_house":
+		return false
+	var projects: Array = startup_company.get("projects", []).duplicate(true)
+	for index in range(projects.size()):
+		if str(projects[index].get("project_id", "")) != project_id:
+			continue
+		var updated := SoftwareHouseSimulationScript.accept_delivery(projects[index])
+		if updated.is_empty():
+			return false
+		projects[index] = updated
+		startup_company["projects"] = projects
+		_save_game()
+		state_changed.emit()
+		return true
+	return false
 
 
 
@@ -706,6 +769,8 @@ func advance_day() -> void:
 			elif industry_id == "game_dev" and stage == "launched" and (
 				int(project.get("sales_days_remaining", 0)) > 0 or has_active_publisher_contract or has_active_post_launch_update or has_active_franchise_products
 			):
+				should_advance = true
+			elif industry_id == "software_house" and bool(project.get("maintenance_active", false)):
 				should_advance = true
 			elif industry_id == "game_dev" and stage == "sales_ended" and (
 				has_active_publisher_contract or has_active_post_launch_update or has_active_franchise_products
