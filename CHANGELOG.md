@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a duplicate local variable declaration in the Game Development simulation that prevented Godot from parsing the script.
+
+
 All notable project changes are documented here.
 
 ## [0.14.0] - 2027-01-02
