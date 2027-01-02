@@ -45,9 +45,6 @@ The new-game flow now lets the player:
 - Keep released-game sales running while updates are being developed; completed updates improve quality, player rating, reputation, and remaining sales demand.
 - Review update history and impact, including cost, duration, quality/rating/reputation changes, and sales earned during update work.
 - View final market results and marketing performance after the sales window, with store fees separated from publisher royalties.
-- For Software House, define an ai automation use case and improve data readiness before prototyping.
-- Iterate on a prototype and validate model accuracy against a target, with bounded rework when validation is insufficient.
-- Deploy the solution, pay compute/deployment costs, receive an implementation fee, and bill recurring monthly subscriptions.
 - Define an AI automation use case and improve data readiness before prototyping.
 - Iterate on a prototype and validate model accuracy against a target, with bounded rework when validation is insufficient.
 - Deploy the solution, pay compute/deployment costs, receive an implementation fee, and bill recurring monthly subscriptions.
