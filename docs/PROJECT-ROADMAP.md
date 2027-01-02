@@ -174,6 +174,16 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ## Current implementation milestone
 
+**0.18 target — Business growth and Android debug export foundation**
+
+1. Generate industry-appropriate client leads, minority investor offers, and grant opportunities with expiry and resolution states.
+2. Start client projects from accepted leads while preserving explicit contract/proposal acceptance where the industry requires it.
+3. Record investor funding and ownership dilution separately from operating revenue; grants remain non-dilutive.
+4. Advance through seven career tiers using revenue, reputation, team size, and completed projects.
+5. Purchase office upgrades that visibly affect team capacity or company reputation and record the cost in the finance ledger.
+6. Configure landscape/ARM64 Android export with ETC2/ASTC texture import and automate debug APK creation and verification in CI.
+7. Keep physical device installation, touch/safe-area validation, performance, and offline testing as explicit manual gates.
+
 **0.17 target — Categorized finance ledger and persistence validation**
 
 1. Record initial founder funding separately from operating revenue.
