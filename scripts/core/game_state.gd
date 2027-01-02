@@ -365,8 +365,15 @@ func accept_software_delivery(project_id: String) -> bool:
 		var updated := SoftwareHouseSimulationScript.accept_delivery(projects[index])
 		if updated.is_empty():
 			return false
+		updated["completed_day"] = current_day
+		var final_payment := int(updated.get("completion_revenue", 0))
+		cash += final_payment
+		lifetime_revenue += final_payment
+		last_daily_revenue = final_payment
+		last_daily_profit = final_payment
 		projects[index] = updated
 		startup_company["projects"] = projects
+		startup_company["cash"] = cash
 		_save_game()
 		state_changed.emit()
 		return true
