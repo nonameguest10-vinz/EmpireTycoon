@@ -1048,16 +1048,13 @@ func _add_franchise_controls(project: Dictionary, parent: VBoxContainer) -> void
 	box.add_theme_constant_override("separation", 7)
 	panel.add_child(box)
 	box.add_child(_make_label("FRANCHISE MANAGEMENT", 11, COLOR_ACCENT, true))
-	var total_revenue := int(project.get("sales_net_revenue", 0))
-	var dlc_count := 0
+	var franchise_summary := GameState.get_game_franchise_summary(project_id)
+	var dlc_count := int(franchise_summary.get("dlc_count", 0))
 	var active_products := false
 	for product in products:
-		total_revenue += int(product.get("net_revenue", 0))
-		if str(product.get("product_type", "")) == "dlc":
-			dlc_count += 1
 		if str(product.get("stage", "")) in ["development", "released"]:
 			active_products = true
-	box.add_child(_make_label("DLC products: %d · Franchise net revenue: %s" % [dlc_count, _format_currency(total_revenue)], 12, COLOR_MUTED, false))
+	box.add_child(_make_label("DLC products: %d · Sequels: %d · Franchise net revenue: %s" % [dlc_count, int(franchise_summary.get("sequel_count", 0)), _format_currency(int(franchise_summary.get("total_revenue", 0)))], 12, COLOR_MUTED, false))
 	for product in products:
 		box.add_child(_make_label("%s · %s · %d/%d days · Units %s · Net %s" % [
 			str(product.get("name", "Franchise product")),
