@@ -4,6 +4,7 @@ signal state_changed
 
 const Economy = preload("res://scripts/economy/economy_simulation.gd")
 const Save = preload("res://scripts/save/save_manager.gd")
+const FinanceLedgerScript = preload("res://scripts/economy/finance_ledger.gd")
 const IndustryCatalogScript = preload("res://scripts/core/industry_catalog.gd")
 const CompanyModelScript = preload("res://scripts/core/company_model.gd")
 const ProjectSimulationScript = preload("res://scripts/core/project_simulation.gd")
@@ -29,6 +30,10 @@ var player_gender: String = "Not set"
 var avatar_style_id: String = "classic"
 var current_day: int = 1
 var cash: int = STARTING_CASH
+var finance_ledger: Array = []
+var next_finance_transaction_id: int = 1
+var save_file_path: String = Save.SAVE_PATH
+var backup_file_path: String = Save.BACKUP_PATH
 
 # Legacy 0.3.0 fields remain isolated so existing restaurant saves are not
 # silently reinterpreted as technology startups.
@@ -134,6 +139,70 @@ func get_current_industry() -> Dictionary:
 	return get_industry(selected_industry_id)
 
 
+func _append_finance_entry(
+	category: String,
+	entry_type: String,
+	amount: int,
+	cash_delta: int,
+	description: String,
+	reference_id: String = ""
+) -> void:
+	var transaction_id := "FIN-%06d" % next_finance_transaction_id
+	var entry := FinanceLedgerScript.create_entry(
+		transaction_id,
+		current_day,
+		category,
+		entry_type,
+		amount,
+		cash_delta,
+		cash,
+		description,
+		reference_id
+	)
+	if entry.is_empty():
+		return
+	finance_ledger.append(entry)
+	next_finance_transaction_id += 1
+
+
+func _apply_finance_transaction(
+	category: String,
+	entry_type: String,
+	amount: int,
+	description: String,
+	reference_id: String = ""
+) -> bool:
+	if not has_new_startup or amount <= 0:
+		return false
+	var cash_delta := 0
+	match entry_type:
+		"income", "financing":
+			cash_delta = amount
+		"expense":
+			cash_delta = -amount
+		_:
+			return false
+	cash += cash_delta
+	_append_finance_entry(category, entry_type, amount, cash_delta, description, reference_id)
+	return true
+
+
+func _append_finance_opening_balance() -> void:
+	var transaction_id := "FIN-%06d" % next_finance_transaction_id
+	var entry := FinanceLedgerScript.create_opening_balance_entry(transaction_id, current_day, cash)
+	if not entry.is_empty():
+		finance_ledger.append(entry)
+		next_finance_transaction_id += 1
+
+
+func get_finance_summary() -> Dictionary:
+	return FinanceLedgerScript.summarize(finance_ledger, cash)
+
+
+func get_finance_entries(category_filter: String = "", limit: int = 30) -> Array:
+	return FinanceLedgerScript.recent_entries(finance_ledger, category_filter, limit)
+
+
 func start_new_game(
 	founder_name: String,
 	founder_gender: String,
@@ -179,8 +248,17 @@ func start_new_game(
 	selected_industry_id = industry_id
 	startup_office_id = office_id
 	startup_company = company
-	cash = starting_cash - upfront_cost
-	startup_company["cash"] = cash
+	finance_ledger.clear()
+	next_finance_transaction_id = 1
+	cash = 0
+	lifetime_revenue = 0
+	lifetime_costs = 0
+	business_days_operated = 0
+	last_daily_revenue = 0
+	last_daily_costs = 0
+	last_daily_rent = 0
+	last_daily_salary_cost = 0
+	last_daily_profit = 0
 	startup_company["property_ids"] = [office_id]
 	startup_company["office_capacity"] = int(office.get("employee_capacity", 4))
 	startup_company["office_daily_rent"] = int(office.get("daily_rent", 0))
@@ -196,6 +274,10 @@ func start_new_game(
 	rented_property_id = ""
 	legacy_mode = false
 	has_new_startup = true
+	_apply_finance_transaction("founder_funding", "financing", starting_cash, "Initial startup capital")
+	_apply_finance_transaction("office_deposit", "expense", int(office.get("deposit", 0)), "Startup office security deposit", office_id)
+	_apply_finance_transaction("office_setup", "expense", int(office.get("setup_cost", 0)), "Startup office setup", office_id)
+	startup_company["cash"] = cash
 	hired_employees.clear()
 	employee_catalog = technology_employee_catalog.duplicate(true)
 	available_candidate_ids.clear()
@@ -299,7 +381,7 @@ func create_project(template_id: String, project_name: String, game_concept: Dic
 	var final_setup_cost := maxi(0, int(project.get("setup_cost", setup_cost)))
 	if cash < final_setup_cost:
 		return false
-	cash -= final_setup_cost
+	_apply_finance_transaction("project_setup", "expense", final_setup_cost, "Project setup: %s" % clean_name, project_id)
 	lifetime_costs += final_setup_cost
 	project_ids.append(project_id)
 	startup_company["project_ids"] = project_ids
@@ -344,7 +426,7 @@ func request_software_scope_change(project_id: String, change_id: String) -> boo
 		if fee <= 0 or cash < fee:
 			return false
 		projects[index] = result.get("project", projects[index])
-		cash -= fee
+		_apply_finance_transaction("scope_change_fee", "expense", fee, "Software project scope change", project_id)
 		lifetime_costs += fee
 		startup_company["projects"] = projects
 		startup_company["cash"] = cash
@@ -368,7 +450,7 @@ func accept_software_delivery(project_id: String) -> bool:
 			return false
 		updated["completed_day"] = current_day
 		var final_payment := int(updated.get("completion_revenue", 0))
-		cash += final_payment
+		_apply_finance_transaction("project_delivery", "income", final_payment, "Software project delivery payment", project_id)
 		lifetime_revenue += final_payment
 		last_daily_revenue = final_payment
 		last_daily_profit = final_payment
@@ -427,7 +509,12 @@ func launch_game_project(project_id: String, launch_config: Dictionary) -> bool:
 		if cash + publisher_advance < total_launch_cost:
 			return false
 		projects[index] = result.get("project", projects[index])
-		cash += publisher_advance - total_launch_cost
+		if publisher_advance > 0:
+			_apply_finance_transaction("publisher_advance", "financing", publisher_advance, "Recoupable publisher advance", project_id)
+		if marketing_cost > 0:
+			_apply_finance_transaction("marketing", "expense", marketing_cost, "Game launch marketing campaign", project_id)
+		if distribution_listing_fee > 0:
+			_apply_finance_transaction("distribution_listing", "expense", distribution_listing_fee, "Platform store listing fee", project_id)
 		startup_company["publisher_advances_received"] = int(startup_company.get("publisher_advances_received", 0)) + publisher_advance
 		lifetime_costs += total_launch_cost
 		last_daily_revenue = 0
@@ -457,7 +544,7 @@ func start_post_launch_update(project_id: String, update_id: String) -> bool:
 		if update_cost <= 0 or cash < update_cost:
 			return false
 		projects[index] = result.get("project", projects[index])
-		cash -= update_cost
+		_apply_finance_transaction("post_launch_update", "expense", update_cost, "Game post-launch update", project_id)
 		lifetime_costs += update_cost
 		last_daily_revenue = 0
 		last_daily_costs = update_cost
@@ -485,7 +572,7 @@ func create_game_dlc(parent_project_id: String, dlc_id: String) -> bool:
 		if cost <= 0 or cash < cost:
 			return false
 		projects[index] = result.get("project", projects[index])
-		cash -= cost
+		_apply_finance_transaction("franchise_dlc_development", "expense", cost, "DLC development", parent_project_id)
 		lifetime_costs += cost
 		startup_company["franchise_development_costs_paid"] = int(startup_company.get("franchise_development_costs_paid", 0)) + cost
 		startup_company["projects"] = projects
@@ -535,7 +622,7 @@ func create_game_sequel(parent_project_id: String) -> bool:
 	var cost := maxi(0, int(sequel.get("setup_cost", 0)))
 	if cost <= 0 or cash < cost:
 		return false
-	cash -= cost
+	_apply_finance_transaction("franchise_sequel_development", "expense", cost, "Sequel development setup: %s" % sequel_name, str(sequel.get("project_id", "")))
 	lifetime_costs += cost
 	var project_ids: Array = startup_company.get("project_ids", []).duplicate()
 	project_ids.append(str(sequel.get("project_id", "")))
@@ -586,8 +673,8 @@ func terminate_publisher_contract(project_id: String) -> bool:
 		if cash < settlement_fee:
 			return false
 		projects[index] = result.get("project", projects[index])
-		cash -= settlement_fee
 		if settlement_fee > 0:
+			_apply_finance_transaction("publisher_contract_settlement", "expense", settlement_fee, "Publisher contract termination settlement", project_id)
 			lifetime_costs += settlement_fee
 			last_daily_costs = settlement_fee
 			last_daily_profit = -settlement_fee
@@ -722,7 +809,10 @@ func hire_employee(candidate_id: String) -> bool:
 		return false
 	var candidate := _get_employee_candidate(candidate_id)
 	var hiring_fee := int(candidate.get("hiring_fee", 0))
-	cash -= hiring_fee
+	if has_new_startup:
+		_apply_finance_transaction("hiring_fee", "expense", hiring_fee, "Hiring fee: %s" % str(candidate.get("name", candidate_id)), candidate_id)
+	else:
+		cash -= hiring_fee
 	candidate["hired_day"] = current_day
 	hired_employees.append(candidate)
 	available_candidate_ids.erase(candidate_id)
@@ -760,6 +850,8 @@ func advance_day() -> void:
 		var has_daily_activity := false
 		var project_daily_costs := 0
 		var daily_revenue := 0
+		var daily_project_revenue := 0
+		var daily_franchise_revenue := 0
 		var review_reputation_delta := 0.0
 		var updated_projects := projects.duplicate(true)
 
@@ -808,6 +900,8 @@ func advance_day() -> void:
 			var franchise_result := GameFranchiseSimulationScript.advance_products(updated_projects[index], day_number)
 			updated_projects[index] = franchise_result.get("project", updated_projects[index])
 			project_daily_costs += int(project_result.get("daily_cost", 0))
+			daily_project_revenue += int(project_result.get("revenue", 0))
+			daily_franchise_revenue += int(franchise_result.get("revenue", 0))
 			daily_revenue += int(project_result.get("revenue", 0)) + int(franchise_result.get("revenue", 0))
 			review_reputation_delta += float(project_result.get("reputation_delta", 0.0))
 			has_daily_activity = true
@@ -825,7 +919,16 @@ func advance_day() -> void:
 		lifetime_revenue += last_daily_revenue
 		lifetime_costs += last_daily_costs
 		business_days_operated += 1
-		cash += last_daily_profit
+		if daily_project_revenue > 0:
+			_apply_finance_transaction("project_revenue", "income", daily_project_revenue, "Daily project revenue")
+		if daily_franchise_revenue > 0:
+			_apply_finance_transaction("franchise_revenue", "income", daily_franchise_revenue, "Daily franchise product revenue")
+		if project_daily_costs > 0:
+			_apply_finance_transaction("project_operating_cost", "expense", project_daily_costs, "Daily project operating costs")
+		if last_daily_rent > 0:
+			_apply_finance_transaction("office_rent", "expense", last_daily_rent, "Daily startup office rent", startup_office_id)
+		if last_daily_salary_cost > 0:
+			_apply_finance_transaction("payroll", "expense", last_daily_salary_cost, "Daily employee payroll")
 		if absf(review_reputation_delta) > 0.0001:
 			business_reputation = clampf(business_reputation + review_reputation_delta, 0.0, 100.0)
 		elif last_daily_revenue > 0:
@@ -878,6 +981,8 @@ func _save_game() -> void:
 		"avatar_style_id": avatar_style_id,
 		"current_day": current_day,
 		"cash": cash,
+		"finance_ledger": finance_ledger,
+		"next_finance_transaction_id": next_finance_transaction_id,
 		"rented_property_id": rented_property_id,
 		"business_active": business_active,
 		"business_name": business_name,
@@ -901,7 +1006,7 @@ func _save_game() -> void:
 		"startup_office_id": startup_office_id,
 		"startup_company": startup_company
 	}
-	if not Save.save_data(save_data):
+	if not Save.save_data(save_data, save_file_path, backup_file_path):
 		push_warning("Game progress could not be saved.")
 
 
@@ -914,7 +1019,7 @@ static func is_legacy_save_data(data: Dictionary) -> bool:
 
 
 func _load_game() -> void:
-	var data: Dictionary = Save.load_data()
+	var data: Dictionary = Save.load_data(save_file_path, backup_file_path)
 	if data.is_empty():
 		return
 
@@ -969,6 +1074,18 @@ func _load_game() -> void:
 	last_daily_rent = int(data.get("last_daily_rent", last_daily_rent))
 	last_daily_salary_cost = int(data.get("last_daily_salary_cost", 0))
 	last_daily_profit = int(data.get("last_daily_profit", last_daily_profit))
+
+	var loaded_finance_ledger: Variant = data.get("finance_ledger", null)
+	if has_new_startup:
+		finance_ledger.clear()
+		if loaded_finance_ledger is Array:
+			finance_ledger = loaded_finance_ledger.duplicate(true)
+		else:
+			_append_finance_opening_balance()
+		next_finance_transaction_id = maxi(
+			1,
+			int(data.get("next_finance_transaction_id", finance_ledger.size() + 1))
+		)
 
 	var loaded_hired_employees: Variant = data.get("hired_employees", [])
 	if loaded_hired_employees is Array:
