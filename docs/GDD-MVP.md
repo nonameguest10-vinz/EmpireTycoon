@@ -239,7 +239,11 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.17.0)
+## 13. Current prototype implementation (0.18.0)
+
+The 0.18.0 growth milestone adds a persistent business-opportunity board. Current offers include industry-filtered client leads, a minority angel-investor offer that exchanges funding for an ownership share, and non-dilutive grant opportunities unlocked by reputation and completed work. Accepting a client lead creates an industry-specific starter project and preserves existing manual proposal acceptance for Software House. Investor acceptance adds a shareholder record, reduces the founder's percentage, and posts the cash inflow to the finance ledger; accepting a grant records financing without equity dilution. Accepted offers are not regenerated on save/load. Seven career tiers use lifetime revenue, company reputation, team size, and completed projects, with visible requirements toward the next tier. Two data-driven office upgrades add team capacity or company reputation, and their purchase costs are posted to the finance ledger.
+
+Android setup includes a landscape ARM64 debug export preset, Java 17 and Android SDK setup in CI, matching Godot 4.3 export templates, and the required ETC2/ASTC texture-import setting. CI exports a debug APK and verifies its archive, package identity, and signature before uploading an artifact. Physical-device installation and UX testing remain separate release gates.
 
 The 0.17.0 finance milestone adds a persistent categorized cash ledger and a Company Finance screen. It records initial founder funding, office deposit/setup, hiring, project setup and scope changes, delivery/project/franchise income, marketing and distribution costs, project operating costs, office rent, payroll, publisher advances, franchise development, and contract settlements. Entries retain in-game day, transaction ID, reference, signed cash movement, and resulting balance. Financing is shown separately from operating income. Existing version 4 saves without ledger history receive an opening-balance entry; historical transactions are not fabricated. Finance-ledger validation checks transaction sign, chronological day, per-entry balance continuity, and current-cash reconciliation. Full GameState round-trip tests cover startup, founder appearance, employees, available candidates, a live Software House project day, and ledger persistence. Backup recovery is verified for both malformed JSON and semantically invalid startup references, and successful fallback repairs the primary save file. The save schema remains version 4 because the additional ledger fields are optional and backward-compatible.
 
@@ -288,6 +292,8 @@ Validated in CI:
 - AI & Automation pipeline smoke test for data readiness, prototype iteration, accuracy validation, deployment, compute costs, implementation revenue, and recurring subscriptions.
 - Finance ledger smoke test for categorized totals, financing versus operating income, transaction sign, chronological days, per-entry balance continuity, cash reconciliation, recent-entry ordering, filtering, and opening balances.
 - Full save/load smoke test for startup, team, live project progress, finance ledger, malformed/semantic corrupted-primary backup recovery and primary-file repair.
+- Business growth smoke test for industry-filtered client leads, investor funding and founder dilution, grants, office upgrade effects, seven career tiers, finance reconciliation, offer deduplication, and growth-state persistence.
+- Android export configuration smoke test for landscape orientation, ARM64 architecture, package identity, and ETC2/ASTC texture-import requirements.
 - Game Development gameplay smoke test for concept validation, scope trade-offs, development, QA/bug fixing, launch review estimate, live review snippets/sentiment, rating-driven daily sales, price elasticity, marketing spend, publisher contract/advance terms, royalty recoupment, forecast reconciliation, daily sales, and final units/revenue.
 
 Not yet implemented or verified:
@@ -295,9 +301,10 @@ Not yet implemented or verified:
 - Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
 - Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
 - Game Studio, Software House, and AI & Automation are implemented as distinct playable modules; Digital Media and Hardware & IoT still need their deeper specialized mechanics.
-- Office upgrade actions, richer NPC dialogue, and live client/investor/opportunity generation beyond the current navigation-linked interactions.
+- Larger property moves, richer NPC dialogue, repeatable supplier/partnership opportunities, separate new-company ventures, and multi-company portfolio operations.
+- Dynamic cross-industry market conditions and competitor companies; only Game Studio currently has its own marketing/sales simulation.
 - Broader cross-industry persistence and legacy version 3 save-migration/recovery coverage remains future work.
-- Android export, APK artifact verification, installation, and physical-device testing.
+- Android APK CI export and archive/package/signature verification are in place; artifact installation and physical-device touch/safe-area/performance/offline testing remain manual gates.
 
 ## 14. Revised implementation roadmap
 
