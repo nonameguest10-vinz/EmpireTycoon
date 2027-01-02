@@ -3,17 +3,9 @@ extends Control
 signal interaction_ready(interactable_id: String)
 signal player_position_changed(normalized_position: Vector2)
 
-const BACKGROUND := Color("#e8e8df")
-const WALL := Color("#d4d8cf")
-const FLOOR := Color("#d7cbb8")
-const FLOOR_LIGHT := Color("#e4d9c7")
-const WOOD := Color("#88664d")
-const WOOD_LIGHT := Color("#b28b69")
-const INK := Color("#34433d")
-const MUTED := Color("#6b786f")
-const ACCENT := Color("#315c54")
-const ACCENT_SOFT := Color("#dce9df")
-
+# Render the world at a fixed low resolution and scale it with nearest-neighbour
+# filtering. This keeps pixel edges crisp on both desktop and Android.
+const VIEW_SIZE := Vector2i(320, 240)
 const INTERACTABLES := [
 	{
 		"id": "founder_desk",
@@ -72,13 +64,37 @@ const FURNITURE_BLOCKERS := [
 	Rect2(0.17, 0.30, 0.17, 0.12)
 ]
 
+const PALETTE := {
+	"wall": Color("#e5c995"),
+	"wall_dark": Color("#bd915e"),
+	"floor": Color("#c98d58"),
+	"floor_light": Color("#e0ad72"),
+	"floor_dark": Color("#a66b43"),
+	"wood": Color("#8b5638"),
+	"wood_light": Color("#bd8050"),
+	"wood_dark": Color("#593a31"),
+	"green": Color("#4b8b55"),
+	"green_light": Color("#80b96a"),
+	"shadow": Color("#4b3b36"),
+	"skin": Color("#f1bd91"),
+	"ink": Color("#3c3542")
+}
+
 var player_position := Vector2.ZERO
 var target_position := Vector2.ZERO
-var movement_speed := 255.0
+var movement_speed := 225.0
 var pending_interactable_id := ""
 var founder_display_name := "Founder"
 var avatar_style_id := "classic"
+var employee_count := 0
+var _pixel_texture: ImageTexture
+var _animation_clock := 0.0
+var _animation_frame := 0
 var _last_size := Vector2.ZERO
+
+
+static func get_visual_style() -> String:
+	return "original-kairosoft-inspired-pixel-art"
 
 
 static func get_interactable_ids() -> Array:
@@ -105,6 +121,7 @@ static func get_appearance_options() -> Array:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_process(true)
 	resized.connect(_on_resized)
 	_reset_player_position()
@@ -113,8 +130,8 @@ func _ready() -> void:
 func _on_resized() -> void:
 	if _last_size.x > 0.0 and player_position != Vector2.ZERO:
 		var normalized := Vector2(player_position.x / _last_size.x, player_position.y / _last_size.y)
-		player_position = Vector2(normalized.x * size.x, normalized.y * size.y)
 		var target_normalized := Vector2(target_position.x / _last_size.x, target_position.y / _last_size.y)
+		player_position = Vector2(normalized.x * size.x, normalized.y * size.y)
 		target_position = Vector2(target_normalized.x * size.x, target_normalized.y * size.y)
 	else:
 		_reset_player_position()
@@ -144,6 +161,11 @@ func set_founder_appearance(display_name: String, style_id: String) -> void:
 	queue_redraw()
 
 
+func set_employee_count(count: int) -> void:
+	employee_count = clampi(count, 0, 8)
+	queue_redraw()
+
+
 func get_player_position() -> Vector2:
 	return player_position
 
@@ -161,6 +183,12 @@ func request_interaction(interactable_id: String) -> bool:
 
 
 func _process(delta: float) -> void:
+	_animation_clock += delta
+	if _animation_clock >= 0.16:
+		_animation_clock = 0.0
+		_animation_frame = (_animation_frame + 1) % 4
+		queue_redraw()
+
 	var keyboard_direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if keyboard_direction.length_squared() > 0.01:
 		pending_interactable_id = ""
@@ -177,7 +205,8 @@ func _process(delta: float) -> void:
 
 	if previous_position.distance_squared_to(player_position) > 0.04:
 		queue_redraw()
-		player_position_changed.emit(Vector2(player_position.x / size.x, player_position.y / size.y))
+		if size.x > 0.0 and size.y > 0.0:
+			player_position_changed.emit(Vector2(player_position.x / size.x, player_position.y / size.y))
 
 	_try_complete_pending_interaction()
 
@@ -225,6 +254,8 @@ func _clamp_to_walkable(point: Vector2) -> Vector2:
 
 
 func _is_walkable(point: Vector2) -> bool:
+	if size.x <= 0.0 or size.y <= 0.0:
+		return false
 	var clamped := _clamp_to_walkable(point)
 	if clamped.distance_squared_to(point) > 0.1:
 		return false
@@ -245,148 +276,194 @@ func _normalized_rect(rect: Rect2) -> Rect2:
 func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
-
-	draw_rect(Rect2(Vector2.ZERO, size), WALL, true)
-	draw_rect(Rect2(size.x * 0.035, size.y * 0.12, size.x * 0.93, size.y * 0.83), FLOOR, true)
-	draw_rect(Rect2(size.x * 0.035, size.y * 0.12, size.x * 0.93, size.y * 0.83), Color("#a9a99d"), false, 5.0)
-
-	# Windows and wall details.
-	for x_ratio in [0.22, 0.48, 0.74]:
-		var window_rect := _normalized_rect(Rect2(x_ratio, 0.035, 0.16, 0.075))
-		draw_rect(window_rect.grow(5.0), Color("#f4f0e4"), true)
-		draw_rect(window_rect, Color("#b9d2d2"), true)
-		draw_line(Vector2(window_rect.get_center().x, window_rect.position.y), Vector2(window_rect.get_center().x, window_rect.end.y), Color("#f1f5ef"), 3.0)
-		draw_line(Vector2(window_rect.position.x, window_rect.get_center().y), Vector2(window_rect.end.x, window_rect.get_center().y), Color("#f1f5ef"), 3.0)
-
-	# Soft central rug and floor seams.
-	draw_rect(_normalized_rect(Rect2(0.36, 0.39, 0.26, 0.37)), FLOOR_LIGHT, true)
-	draw_rect(_normalized_rect(Rect2(0.36, 0.39, 0.26, 0.37)), Color("#c2b49f"), false, 2.0)
-	for x_ratio in [0.14, 0.31, 0.48, 0.65, 0.82]:
-		draw_line(Vector2(size.x * x_ratio, size.y * 0.14), Vector2(size.x * x_ratio, size.y * 0.94), Color("#c9bda9", 0.45), 1.0)
-
-	_draw_sofa()
-	_draw_founder_desk()
-	_draw_workstation()
-	_draw_meeting_table()
-	_draw_npc(Vector2(size.x * 0.865, size.y * 0.31), "NADIA", Color("#bd8068"))
-	_draw_npc(Vector2(size.x * 0.73, size.y * 0.34), "RAKA", Color("#617b91"))
-	_draw_plant(Vector2(size.x * 0.11, size.y * 0.23))
-	_draw_plant(Vector2(size.x * 0.90, size.y * 0.80))
-	_draw_door()
-
-	# Interactable areas have a subtle ring so touch targets are discoverable.
-	for item in INTERACTABLES:
-		var bounds: Rect2 = _normalized_rect(item.get("bounds", Rect2()))
-		var active := str(item.get("id", "")) == pending_interactable_id
-		var ring_color := Color(ACCENT, 0.48) if active else Color(ACCENT, 0.14)
-		draw_rect(bounds.grow(4.0), ring_color, false, 2.0)
-
-	_draw_avatar()
-	var font := ThemeDB.fallback_font
-	if font != null:
-		draw_string(font, Vector2(18, size.y - 12), "TAP TO MOVE  ·  TAP AN OBJECT OR PERSON TO INTERACT", HORIZONTAL_ALIGNMENT_LEFT, size.x - 36, 11, MUTED)
+	_render_pixel_world()
+	if _pixel_texture != null:
+		draw_texture_rect(_pixel_texture, Rect2(Vector2.ZERO, size), false)
 
 
-func _draw_sofa() -> void:
-	var rect := _normalized_rect(Rect2(0.17, 0.30, 0.17, 0.12))
-	draw_rect(rect.grow(5.0), Color("#b7a795"), true)
-	draw_rect(rect, Color("#6c8a80"), true)
-	draw_rect(Rect2(rect.position + Vector2(8, 8), Vector2(rect.size.x * 0.42, rect.size.y - 16.0)), Color("#8da79b"), true)
-	draw_rect(Rect2(rect.position + Vector2(rect.size.x * 0.53, 8), Vector2(rect.size.x * 0.42, rect.size.y - 16.0)), Color("#8da79b"), true)
-	draw_line(Vector2(rect.position.x + 6, rect.end.y - 5), Vector2(rect.end.x - 6, rect.end.y - 5), Color("#4e6b63"), 3.0)
+func _render_pixel_world() -> void:
+	var image := Image.create(VIEW_SIZE.x, VIEW_SIZE.y, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#d4a96d"))
+
+	# Warm office walls, skirting, and a tiled wooden floor.
+	_px_rect(image, 0, 0, 320, 46, Color("#e7cb91"))
+	_px_rect(image, 0, 0, 320, 5, Color("#8a6949"))
+	_px_rect(image, 0, 40, 320, 8, Color("#b67e4f"))
+	_px_rect(image, 0, 46, 320, 194, Color("#a66d45"))
+	for y in range(50, 238, 14):
+		for x in range(4, 318, 18):
+			var tile_color := Color("#d7a36a") if ((x / 18 + y / 14) % 2 == 0) else Color("#cb925b")
+			_px_rect(image, x, y, 17, 13, tile_color)
+			_px_rect(image, x, y + 12, 17, 1, Color("#9c6847", 0.45))
+	for x in range(8, 320, 36):
+		_px_rect(image, x, 48, 1, 188, Color("#9c6847", 0.30))
+
+	# Three bright windows and indoor lighting.
+	for window_x in [42, 126, 210]:
+		_px_rect(image, window_x - 3, 10, 52, 27, Color("#9b704d"))
+		_px_rect(image, window_x, 12, 46, 23, Color("#8ed0da"))
+		_px_rect(image, window_x + 2, 14, 19, 18, Color("#c6eef0"))
+		_px_rect(image, window_x + 23, 14, 21, 18, Color("#79b9cd"))
+		_px_rect(image, window_x + 22, 12, 2, 23, Color("#f2e4b9"))
+		_px_rect(image, window_x, 22, 46, 2, Color("#f2e4b9"))
+	_px_rect(image, 0, 43, 320, 2, Color("#f2d7a0"))
+
+	# Rugs and floor details.
+	_px_rect(image, 110, 100, 116, 83, Color("#70524b"))
+	_px_rect(image, 114, 104, 108, 75, Color("#e6c887"))
+	_px_rect(image, 118, 108, 100, 67, Color("#83a77b"))
+	for x in range(122, 216, 12):
+		_px_rect(image, x, 112, 2, 59, Color("#71946b", 0.8))
+
+	# Sofa, bookcase and potted plants.
+	_px_rect(image, 50, 70, 58, 29, Color("#59433d"))
+	_px_rect(image, 53, 67, 52, 25, Color("#648f83"))
+	_px_rect(image, 57, 70, 21, 17, Color("#a8c1a0"))
+	_px_rect(image, 81, 70, 20, 17, Color("#91af91"))
+	_px_rect(image, 51, 90, 56, 5, Color("#3c5f59"))
+	_px_rect(image, 259, 49, 43, 45, Color("#684538"))
+	_px_rect(image, 263, 53, 35, 7, Color("#bd8754"))
+	for shelf_y in [66, 78]:
+		_px_rect(image, 263, shelf_y, 35, 3, Color("#bd8754"))
+	_px_rect(image, 266, shelf_y - 8, 7, 8, Color("#5b7892"))
+	_px_rect(image, 276, shelf_y - 8, 7, 8, Color("#d5b66d"))
+	_px_rect(image, 286, shelf_y - 8, 8, 8, Color("#7e9e75"))
+	_draw_plant(image, Vector2i(23, 73))
+	_draw_plant(image, Vector2i(295, 192))
+
+	# Founder desk, dual-monitor workstation, and meeting table.
+	_draw_desk(image, Rect2i(25, 149, 72, 42), true)
+	_draw_desk(image, Rect2i(118, 69, 50, 39), false)
+	_px_rect(image, 133, 75, 22, 14, Color("#384958"))
+	_px_rect(image, 135, 77, 18, 10, Color("#76b8c1"))
+	_px_rect(image, 139, 78, 8, 2, Color("#d8eee0"))
+	_px_rect(image, 142, 89, 4, 5, Color("#57443b"))
+	_px_rect(image, 137, 94, 15, 2, Color("#57443b"))
+	_draw_meeting_table(image)
+
+	# Main entrance: door, threshold, and welcome mat.
+	_px_rect(image, 8, 169, 25, 43, Color("#624437"))
+	_px_rect(image, 11, 172, 19, 37, Color("#b77d4b"))
+	_px_rect(image, 14, 176, 13, 27, Color("#d5a268"))
+	_px_rect(image, 25, 188, 2, 2, Color("#f5d98f"))
+	_px_rect(image, 5, 212, 31, 8, Color("#5e7760"))
+	_px_rect(image, 10, 214, 21, 2, Color("#d6c48c"))
+
+	# Recruitment and business advisor characters.
+	_draw_character(image, Vector2i(277, 83), Color("#b76d59"), Color("#493b38"), Color("#efbd96"), _animation_frame)
+	_draw_character(image, Vector2i(234, 91), Color("#54799c"), Color("#453a32"), Color("#e5b18c"), _animation_frame + 1)
+	_px_rect(image, 267, 96, 21, 5, Color("#fff1ce"))
+	_px_rect(image, 224, 104, 20, 5, Color("#fff1ce"))
+
+	# A small growing team makes the office feel occupied.
+	var staff_positions := [
+		Vector2i(92, 123), Vector2i(177, 91), Vector2i(245, 148), Vector2i(105, 207),
+		Vector2i(161, 207), Vector2i(205, 207), Vector2i(250, 207), Vector2i(284, 145)
+	]
+	for index in range(employee_count):
+		var staff_position: Vector2i = staff_positions[index]
+		_px_rect(image, staff_position.x - 10, staff_position.y - 4, 21, 12, Color("#7d5239"))
+		_px_rect(image, staff_position.x - 8, staff_position.y - 6, 17, 9, Color("#d0a06e"))
+		_px_rect(image, staff_position.x - 4, staff_position.y - 12, 8, 6, Color("#3d5368"))
+		_draw_character(image, staff_position + Vector2i(0, 7), Color("#648d72") if index % 2 == 0 else Color("#627b9b"), Color("#493a34"), Color("#e8b58e"), _animation_frame + index)
+
+	# Highlight the currently approached item without covering the art.
+	if not pending_interactable_id.is_empty():
+		var info := get_interactable_info(pending_interactable_id)
+		var bounds: Rect2 = info.get("bounds", Rect2())
+		var px_rect := Rect2i(
+			int(bounds.position.x * VIEW_SIZE.x),
+			int(bounds.position.y * VIEW_SIZE.y),
+			int(bounds.size.x * VIEW_SIZE.x),
+			int(bounds.size.y * VIEW_SIZE.y)
+		)
+		_px_outline(image, px_rect, Color("#ffe38a"))
+
+	var avatar_color := Color("#356e68")
+	var avatar_hair := Color("#45352f")
+	if avatar_style_id == "creative":
+		avatar_color = Color("#9b654f")
+		avatar_hair = Color("#342f3d")
+	elif avatar_style_id == "modern":
+		avatar_color = Color("#536a85")
+		avatar_hair = Color("#493a32")
+	var avatar_position := Vector2i(
+		int(round(player_position.x / size.x * VIEW_SIZE.x)),
+		int(round(player_position.y / size.y * VIEW_SIZE.y))
+	)
+	_draw_character(image, avatar_position, avatar_color, avatar_hair, Color("#f0bd95"), _animation_frame)
+
+	_pixel_texture = ImageTexture.create_from_image(image)
 
 
-func _draw_founder_desk() -> void:
-	var rect := _normalized_rect(Rect2(0.08, 0.62, 0.22, 0.18))
-	draw_rect(rect.grow(5.0), Color("#76553f"), true)
-	draw_rect(rect, WOOD, true)
-	draw_rect(Rect2(rect.position + Vector2(10, 8), Vector2(rect.size.x - 20, rect.size.y - 16)), WOOD_LIGHT, true)
-	draw_rect(_normalized_rect(Rect2(0.145, 0.64, 0.085, 0.055)), Color("#34423f"), true)
-	draw_rect(_normalized_rect(Rect2(0.153, 0.646, 0.069, 0.041)), Color("#a9c6c1"), true)
-	draw_rect(_normalized_rect(Rect2(0.24, 0.655, 0.025, 0.065)), Color("#e8e4d8"), true)
-	_draw_label("FOUNDER DESK", Vector2(size.x * 0.19, size.y * 0.85), 10, INK)
+func _draw_desk(image: Image, rect: Rect2i, founder_desk: bool) -> void:
+	_px_rect(image, rect.position.x - 2, rect.position.y + rect.size.y - 5, rect.size.x + 4, 8, Color("#594034"))
+	_px_rect(image, rect.position.x, rect.position.y, rect.size.x, rect.size.y - 6, Color("#704630"))
+	_px_rect(image, rect.position.x + 3, rect.position.y + 3, rect.size.x - 6, rect.size.y - 12, Color("#c18a55"))
+	_px_rect(image, rect.position.x + 5, rect.position.y + 4, rect.size.x - 10, 2, Color("#e0ae70"))
+	if founder_desk:
+		_px_rect(image, rect.position.x + 17, rect.position.y + 6, 27, 17, Color("#3b4a50"))
+		_px_rect(image, rect.position.x + 19, rect.position.y + 8, 23, 13, Color("#7bc3c2"))
+		_px_rect(image, rect.position.x + 22, rect.position.y + 10, 12, 2, Color("#d6f0da"))
+		_px_rect(image, rect.position.x + 48, rect.position.y + 7, 11, 14, Color("#e9d8b0"))
+		_px_rect(image, rect.position.x + 50, rect.position.y + 9, 7, 8, Color("#7c9c7a"))
+	else:
+		_px_rect(image, rect.position.x + 14, rect.position.y + 5, 20, 14, Color("#3b4a50"))
+		_px_rect(image, rect.position.x + 16, rect.position.y + 7, 16, 10, Color("#7bc3c2"))
+	_px_rect(image, rect.position.x + 8, rect.position.y + rect.size.y - 8, 4, 8, Color("#624331"))
+	_px_rect(image, rect.position.x + rect.size.x - 12, rect.position.y + rect.size.y - 8, 4, 8, Color("#624331"))
 
 
-func _draw_workstation() -> void:
-	var rect := _normalized_rect(Rect2(0.37, 0.29, 0.15, 0.15))
-	draw_rect(rect.grow(4.0), Color("#795941"), true)
-	draw_rect(rect, WOOD, true)
-	draw_rect(_normalized_rect(Rect2(0.397, 0.305, 0.096, 0.068)), Color("#263a3c"), true)
-	draw_rect(_normalized_rect(Rect2(0.404, 0.312, 0.082, 0.054)), Color("#9fc1c0"), true)
-	draw_line(Vector2(size.x * 0.445, size.y * 0.374), Vector2(size.x * 0.445, size.y * 0.405), INK, 3.0)
-	draw_rect(_normalized_rect(Rect2(0.425, 0.405, 0.04, 0.012)), INK, true)
-	_draw_label("PROJECTS", Vector2(size.x * 0.445, size.y * 0.275), 10, INK)
+func _draw_meeting_table(image: Image) -> void:
+	_px_rect(image, 196, 125, 72, 37, Color("#6a4936"))
+	_px_rect(image, 199, 121, 66, 35, Color("#9d6840"))
+	_px_rect(image, 203, 125, 58, 26, Color("#d4a16a"))
+	_px_rect(image, 203, 125, 58, 3, Color("#ebbd81"))
+	for chair in [Vector2i(202, 116), Vector2i(248, 116), Vector2i(202, 157), Vector2i(248, 157)]:
+		_px_rect(image, chair.x, chair.y, 12, 7, Color("#536c58"))
+		_px_rect(image, chair.x + 2, chair.y + 1, 8, 4, Color("#83a47a"))
+	_px_rect(image, 225, 132, 8, 5, Color("#f5e9c5"))
+	_px_rect(image, 236, 132, 8, 5, Color("#6e9cba"))
 
 
-func _draw_meeting_table() -> void:
-	var rect := _normalized_rect(Rect2(0.61, 0.51, 0.22, 0.15))
-	draw_rect(rect.grow(6.0), Color("#9a8b78"), true)
-	draw_rect(rect, WOOD_LIGHT, true)
-	draw_rect(rect.grow(-7.0), Color("#c8a17a"), true)
-	for offset in [Vector2(0.025, 0.025), Vector2(0.17, 0.025), Vector2(0.025, 0.105), Vector2(0.17, 0.105)]:
-		draw_circle(Vector2(rect.position.x + size.x * offset.x, rect.position.y + size.y * offset.y), 7.0, Color("#52645d"))
-	_draw_label("MEETING ROOM", Vector2(size.x * 0.72, size.y * 0.70), 10, INK)
+func _draw_plant(image: Image, position: Vector2i) -> void:
+	_px_rect(image, position.x - 6, position.y + 6, 13, 9, Color("#a76b43"))
+	_px_rect(image, position.x - 5, position.y + 7, 11, 2, Color("#d6955b"))
+	_px_rect(image, position.x - 10, position.y - 4, 9, 11, Color("#4c8c54"))
+	_px_rect(image, position.x - 4, position.y - 11, 10, 15, Color("#6cab5e"))
+	_px_rect(image, position.x + 3, position.y - 5, 8, 10, Color("#3e774b"))
+	_px_rect(image, position.x - 1, position.y - 8, 3, 3, Color("#a4ce71"))
 
 
-func _draw_npc(position: Vector2, label: String, outfit: Color) -> void:
-	_draw_round_rect(Rect2(position + Vector2(-10, 22), Vector2(20, 28)), outfit, 7.0)
-	draw_circle(position + Vector2(0, 10), 9.0, Color("#d8b49a"))
-	draw_arc(position + Vector2(0, 8), 10.0, PI, TAU, 16, Color("#4a3b34"), 4.0)
-	_draw_label(label, position + Vector2(0, 62), 9, INK)
+func _draw_character(image: Image, center: Vector2i, shirt: Color, hair: Color, skin: Color, frame: int) -> void:
+	# Shadow, two animated feet, body, arms, head, fringe, and a tiny highlight.
+	_px_rect(image, center.x - 8, center.y + 9, 16, 4, Color("#59463e", 0.45))
+	var step := frame % 2
+	_px_rect(image, center.x - 5 + step, center.y + 5, 4, 6, Color("#423b3d"))
+	_px_rect(image, center.x + 1 - step, center.y + 5, 4, 6, Color("#423b3d"))
+	_px_rect(image, center.x - 6, center.y - 3, 12, 11, shirt)
+	_px_rect(image, center.x - 8, center.y - 1, 3, 8, shirt.darkened(0.12))
+	_px_rect(image, center.x + 5, center.y - 1, 3, 8, shirt.darkened(0.12))
+	_px_rect(image, center.x - 4, center.y - 12, 8, 9, skin)
+	_px_rect(image, center.x - 5, center.y - 14, 10, 5, hair)
+	_px_rect(image, center.x - 6, center.y - 11, 3, 5, hair)
+	_px_rect(image, center.x + 3, center.y - 11, 3, 5, hair)
+	_px_rect(image, center.x - 2, center.y - 8, 1, 1, Color("#453c3a"))
+	_px_rect(image, center.x + 2, center.y - 8, 1, 1, Color("#453c3a"))
+	_px_rect(image, center.x - 2, center.y - 2, 4, 2, Color("#e9d7a1"))
 
 
-func _draw_plant(position: Vector2) -> void:
-	draw_rect(Rect2(position + Vector2(-10, 18), Vector2(20, 20)), Color("#a66f4d"), true)
-	draw_circle(position + Vector2(-7, 8), 10.0, Color("#668a6b"))
-	draw_circle(position + Vector2(6, 2), 12.0, Color("#7da17c"))
-	draw_circle(position + Vector2(10, 13), 8.0, Color("#557a61"))
+func _px_rect(image: Image, x: int, y: int, width: int, height: int, color: Color) -> void:
+	var left := clampi(x, 0, VIEW_SIZE.x)
+	var top := clampi(y, 0, VIEW_SIZE.y)
+	var right := clampi(x + width, 0, VIEW_SIZE.x)
+	var bottom := clampi(y + height, 0, VIEW_SIZE.y)
+	if right > left and bottom > top:
+		image.fill_rect(Rect2i(left, top, right - left, bottom - top), color)
 
 
-func _draw_door() -> void:
-	var rect := _normalized_rect(Rect2(0.02, 0.37, 0.08, 0.22))
-	draw_rect(rect, Color("#735c4c"), true)
-	draw_rect(rect.grow(-5.0), Color("#b88e68"), true)
-	draw_circle(Vector2(rect.end.x - 10, rect.get_center().y), 3.0, Color("#e5d7ae"))
-	_draw_label("CITY", Vector2(size.x * 0.06, size.y * 0.62), 9, INK)
-
-
-func _draw_avatar() -> void:
-	var outfit := Color("#315c54")
-	var shirt := Color("#f1eee4")
-	var hair := Color("#4c3b32")
-	match avatar_style_id:
-		"creative":
-			outfit = Color("#9b654f")
-			shirt = Color("#f0dfd3")
-			hair = Color("#342f3d")
-		"modern":
-			outfit = Color("#536a85")
-			shirt = Color("#f6f6f1")
-			hair = Color("#493a32")
-
-	draw_circle(player_position + Vector2(0, 26), 11.0, Color("#000000", 0.16))
-	draw_rect(Rect2(player_position + Vector2(-8, 23), Vector2(6, 15)), Color("#394b56"), true)
-	draw_rect(Rect2(player_position + Vector2(2, 23), Vector2(6, 15)), Color("#394b56"), true)
-	_draw_round_rect(Rect2(player_position + Vector2(-13, 3), Vector2(26, 25)), outfit, 7.0)
-	draw_rect(Rect2(player_position + Vector2(-4, 7), Vector2(8, 17)), shirt, true)
-	draw_circle(player_position + Vector2(0, -7), 10.0, Color("#d7b197"))
-	draw_arc(player_position + Vector2(0, -9), 10.0, PI, TAU, 18, hair, 5.0)
-	draw_circle(player_position + Vector2(-3, -7), 1.0, INK)
-	draw_circle(player_position + Vector2(3, -7), 1.0, INK)
-	_draw_label(founder_display_name.to_upper(), player_position + Vector2(0, 52), 9, INK)
-
-
-func _draw_label(value: String, position: Vector2, font_size: int, color: Color) -> void:
-	var font := ThemeDB.fallback_font
-	if font != null:
-		draw_string(font, position, value, HORIZONTAL_ALIGNMENT_CENTER, 180, font_size, color)
-
-
-func _draw_round_rect(rect: Rect2, color: Color, radius: float) -> void:
-	var r := minf(radius, minf(rect.size.x, rect.size.y) * 0.5)
-	draw_rect(Rect2(rect.position.x + r, rect.position.y, rect.size.x - r * 2.0, rect.size.y), color, true)
-	draw_rect(Rect2(rect.position.x, rect.position.y + r, rect.size.x, rect.size.y - r * 2.0), color, true)
-	draw_circle(rect.position + Vector2(r, r), r, color)
-	draw_circle(rect.position + Vector2(rect.size.x - r, r), r, color)
-	draw_circle(rect.position + Vector2(r, rect.size.y - r), r, color)
-	draw_circle(rect.position + Vector2(rect.size.x - r, rect.size.y - r), r, color)
+func _px_outline(image: Image, rect: Rect2i, color: Color) -> void:
+	_px_rect(image, rect.position.x, rect.position.y, rect.size.x, 2, color)
+	_px_rect(image, rect.position.x, rect.end.y - 2, rect.size.x, 2, color)
+	_px_rect(image, rect.position.x, rect.position.y, 2, rect.size.y, color)
+	_px_rect(image, rect.end.x - 2, rect.position.y, 2, rect.size.y, color)
