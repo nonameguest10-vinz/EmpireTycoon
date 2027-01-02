@@ -329,7 +329,7 @@ func _draw_meeting_table() -> void:
 
 
 func _draw_npc(position: Vector2, label: String, outfit: Color) -> void:
-	draw_rounded_rect(Rect2(position + Vector2(-10, 22), Vector2(20, 28)), outfit, 7.0)
+	_draw_round_rect(Rect2(position + Vector2(-10, 22), Vector2(20, 28)), outfit, 7.0)
 	draw_circle(position + Vector2(0, 10), 9.0, Color("#d8b49a"))
 	draw_arc(position + Vector2(0, 8), 10.0, PI, TAU, 16, Color("#4a3b34"), 4.0)
 	_draw_label(label, position + Vector2(0, 62), 9, INK)
@@ -364,10 +364,10 @@ func _draw_avatar() -> void:
 			shirt = Color("#f6f6f1")
 			hair = Color("#493a32")
 
-	draw_ellipse(Rect2(player_position + Vector2(-13, 17), Vector2(26, 12)), Color("#000000", 0.16))
+	draw_circle(player_position + Vector2(0, 26), 11.0, Color("#000000", 0.16))
 	draw_rect(Rect2(player_position + Vector2(-8, 23), Vector2(6, 15)), Color("#394b56"), true)
 	draw_rect(Rect2(player_position + Vector2(2, 23), Vector2(6, 15)), Color("#394b56"), true)
-	draw_rounded_rect(Rect2(player_position + Vector2(-13, 3), Vector2(26, 25)), outfit, 7.0)
+	_draw_round_rect(Rect2(player_position + Vector2(-13, 3), Vector2(26, 25)), outfit, 7.0)
 	draw_rect(Rect2(player_position + Vector2(-4, 7), Vector2(8, 17)), shirt, true)
 	draw_circle(player_position + Vector2(0, -7), 10.0, Color("#d7b197"))
 	draw_arc(player_position + Vector2(0, -9), 10.0, PI, TAU, 18, hair, 5.0)
@@ -380,3 +380,13 @@ func _draw_label(value: String, position: Vector2, font_size: int, color: Color)
 	var font := ThemeDB.fallback_font
 	if font != null:
 		draw_string(font, position, value, HORIZONTAL_ALIGNMENT_CENTER, 180, font_size, color)
+
+
+func _draw_round_rect(rect: Rect2, color: Color, radius: float) -> void:
+	var r := minf(radius, minf(rect.size.x, rect.size.y) * 0.5)
+	draw_rect(Rect2(rect.position.x + r, rect.position.y, rect.size.x - r * 2.0, rect.size.y), color, true)
+	draw_rect(Rect2(rect.position.x, rect.position.y + r, rect.size.x, rect.size.y - r * 2.0), color, true)
+	draw_circle(rect.position + Vector2(r, r), r, color)
+	draw_circle(rect.position + Vector2(rect.size.x - r, r), r, color)
+	draw_circle(rect.position + Vector2(r, rect.size.y - r), r, color)
+	draw_circle(rect.position + Vector2(rect.size.x - r, rect.size.y - r), r, color)
