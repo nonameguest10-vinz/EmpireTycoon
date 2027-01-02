@@ -100,3 +100,9 @@ jobs:
 
       - name: Run full save/load and backup recovery smoke tests
         run: godot --headless --path . --script tests/save_roundtrip_smoke_test.gd
+
+      - name: Run business growth and career smoke tests
+        run: godot --headless --path . --script tests/business_growth_smoke_test.gd
+
+      - name: Run Android export configuration smoke tests
+        run: godot --headless --path . --script tests/android_export_config_smoke_test.gd
