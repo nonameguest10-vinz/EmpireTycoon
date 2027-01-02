@@ -142,6 +142,10 @@
     {"id":"stability_patch","name":"Quality & Stability Patch","duration_days":4,"upfront_cost":500000,"daily_cost":75000,"quality_delta":8.0,"review_score_delta":0.6,"reputation_delta":0.8,"description":"Fix reported bugs, improve stability, and rebuild player confidence."},
     {"id":"major_update","name":"Major Post-Launch Update","duration_days":7,"upfront_cost":1200000,"daily_cost":100000,"quality_delta":12.0,"review_score_delta":1.0,"reputation_delta":1.2,"description":"A larger quality and feature update with a longer development cycle."}
   ],
+  "dlc_options": [
+    {"id":"expansion_pack","name":"Expansion Pack","duration_days":5,"development_cost":650000,"price":29000,"demand_multiplier":0.55,"quality_bonus":3.0,"description":"A substantial new chapter or feature set for the released game."},
+    {"id":"premium_expansion","name":"Premium Expansion","duration_days":9,"development_cost":1400000,"price":49000,"demand_multiplier":0.85,"quality_bonus":6.0,"description":"A larger expansion with more content and a stronger returning-player offer."}
+  ],
   "distribution_stores": [
     {
       "id": "direct_distribution",
