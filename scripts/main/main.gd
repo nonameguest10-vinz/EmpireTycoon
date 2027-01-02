@@ -44,6 +44,7 @@ var game_launch_forecast_label: Label
 var game_launch_project_id: String = ""
 var game_launch_button: Button
 
+var sidebar_container: Control
 var city_map: Control
 var office_interior: Control
 var office_interaction_title_label: Label
@@ -104,6 +105,7 @@ func _build_shell() -> void:
 	page.add_child(body)
 
 	var sidebar := PanelContainer.new()
+	sidebar_container = sidebar
 	sidebar.custom_minimum_size = Vector2(184, 0)
 	sidebar.add_theme_stylebox_override("panel", _panel_style(COLOR_PANEL, 14))
 	body.add_child(sidebar)
@@ -422,65 +424,88 @@ func _show_startup_office() -> void:
 	current_screen = "office"
 	_update_navigation_styles()
 	_clear_screen()
-	screen_host.add_child(_make_label("STARTUP OFFICE", 28, COLOR_TEXT, true))
-	screen_host.add_child(_make_label(
-		"Move around your office by tapping the floor. Tap a workstation, meeting space, or person to approach and interact.",
-		13, COLOR_MUTED, false
-	))
+	screen_host.add_child(_make_label("NOVA STARTUP OFFICE  ·  DAY %02d" % GameState.current_day, 16, COLOR_TEXT, true))
+	_add_world_toolbar(true)
 
 	var office_content := HBoxContainer.new()
 	office_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	office_content.add_theme_constant_override("separation", 12)
+	office_content.add_theme_constant_override("separation", 10)
 	screen_host.add_child(office_content)
 
-	var room_panel := _make_card()
+	var room_panel := PanelContainer.new()
 	room_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	room_panel.custom_minimum_size = Vector2(680, 520)
+	room_panel.custom_minimum_size = Vector2(740, 500)
+	room_panel.add_theme_stylebox_override("panel", _panel_style(Color("#365744"), 12))
 	office_content.add_child(room_panel)
 
 	office_interior = OfficeInteriorScript.new()
-	office_interior.custom_minimum_size = Vector2(680, 520)
+	office_interior.custom_minimum_size = Vector2(740, 500)
 	office_interior.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	office_interior.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	office_interior.set_founder_appearance(GameState.player_name, GameState.avatar_style_id)
+	office_interior.set_employee_count(GameState.hired_employees.size())
 	office_interior.interaction_ready.connect(_on_office_interaction_ready)
 	room_panel.add_child(office_interior)
 
 	var details_panel := _make_card()
-	details_panel.custom_minimum_size = Vector2(258, 0)
+	details_panel.custom_minimum_size = Vector2(248, 0)
 	details_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	office_content.add_child(details_panel)
 	var details_box := VBoxContainer.new()
-	details_box.add_theme_constant_override("separation", 10)
+	details_box.add_theme_constant_override("separation", 9)
 	details_panel.add_child(details_box)
-	details_box.add_child(_make_label("OFFICE INTERACTION", 11, COLOR_ACCENT, true))
-	office_interaction_title_label = _make_label("Select an object or person", 20, COLOR_TEXT, true)
+	details_box.add_child(_make_label("OFFICE ACTIVITY", 11, COLOR_ACCENT, true))
+	office_interaction_title_label = _make_label("Your startup floor", 19, COLOR_TEXT, true)
 	office_interaction_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details_box.add_child(office_interaction_title_label)
 	office_interaction_detail_label = _make_label(
-		"Walk close to a highlighted object or person to reveal its available action.",
-		13, COLOR_MUTED, false
+		"Walk around the office. Approach your desk, development stations, meeting table, or colleagues to interact.",
+		12, COLOR_MUTED, false
 	)
 	office_interaction_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details_box.add_child(office_interaction_detail_label)
-	office_interaction_button = _make_button("Interact", true)
+	office_interaction_button = _make_button("Choose an interaction", true)
 	office_interaction_button.disabled = true
 	office_interaction_button.pressed.connect(_on_office_interaction_pressed)
 	details_box.add_child(office_interaction_button)
-	details_box.add_child(_make_spacer(false))
 	details_box.add_child(_make_label(
-		"CONTROLS", 11, COLOR_ACCENT, true
+		"TEAM ON SITE  ·  %d / %d" % [GameState.hired_employees.size(), GameState.get_employee_capacity()],
+		11, COLOR_ACCENT, true
 	))
 	var controls_note := _make_label(
-		"Touch: tap the floor to move or tap an object/person to approach. Keyboard: use the arrow keys.",
-		11, COLOR_MUTED, false
+		"Tap the floor to walk. Tap furniture or a person to approach. Use arrow keys on desktop.",
+		10, COLOR_MUTED, false
 	)
 	controls_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details_box.add_child(controls_note)
 	_add_office_upgrade_controls(details_box)
 
 
+func _add_world_toolbar(show_office_view: bool) -> void:
+	var toolbar := HBoxContainer.new()
+	toolbar.add_theme_constant_override("separation", 7)
+	screen_host.add_child(toolbar)
+
+	var world_button := _make_button("NOVA CITY" if show_office_view else "ENTER OFFICE", false)
+	world_button.pressed.connect(_show_startup_city if show_office_view else _show_startup_office)
+	toolbar.add_child(world_button)
+
+	var company_button := _make_button("COMPANY", false)
+	company_button.pressed.connect(_show_startup_dashboard)
+	toolbar.add_child(company_button)
+
+	var staff_button := _make_button("TEAM", false)
+	staff_button.pressed.connect(_show_startup_employees)
+	toolbar.add_child(staff_button)
+
+	var projects_button := _make_button("PROJECTS", false)
+	projects_button.pressed.connect(_show_startup_projects)
+	toolbar.add_child(projects_button)
+
+	var finance_button := _make_button("FINANCE", false)
+	finance_button.pressed.connect(_show_startup_finance)
+	toolbar.add_child(finance_button)
 func _add_office_upgrade_controls(parent: VBoxContainer) -> void:
 	parent.add_child(_make_label("OFFICE UPGRADES", 11, COLOR_ACCENT, true))
 	for upgrade in GameState.get_office_upgrades():
@@ -1832,42 +1857,51 @@ func _show_startup_city() -> void:
 	current_screen = "city"
 	_update_navigation_styles()
 	_clear_screen()
-	screen_host.add_child(_make_label("NOVA CITY · STARTUP DISTRICT", 28, COLOR_TEXT, true))
-	screen_host.add_child(_make_label(
-		"Explore the city and inspect business locations. Your current startup office is highlighted.",
-		13, COLOR_MUTED, false
-	))
+	screen_host.add_child(_make_label("NOVA CITY  ·  STARTUP DISTRICT", 16, COLOR_TEXT, true))
+	_add_world_toolbar(false)
+
 	var city_content := HBoxContainer.new()
 	city_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	city_content.add_theme_constant_override("separation", 12)
+	city_content.add_theme_constant_override("separation", 10)
 	screen_host.add_child(city_content)
-	var map_panel := _make_card()
+
+	var map_panel := PanelContainer.new()
 	map_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_panel.custom_minimum_size = Vector2(740, 480)
+	map_panel.add_theme_stylebox_override("panel", _panel_style(Color("#64885a"), 12))
 	city_content.add_child(map_panel)
+
 	city_map = CityMapScript.new()
-	city_map.custom_minimum_size = Vector2(650, 475)
+	city_map.custom_minimum_size = Vector2(740, 480)
 	city_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	city_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	city_map.set_startup_mode(true)
 	city_map.set_selected_property(GameState.startup_office_id)
 	city_map.property_selected.connect(_on_startup_office_selected)
 	map_panel.add_child(city_map)
+
 	var detail_panel := _make_card()
-	detail_panel.custom_minimum_size = Vector2(276, 0)
+	detail_panel.custom_minimum_size = Vector2(248, 0)
 	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	city_content.add_child(detail_panel)
 	var detail_box := VBoxContainer.new()
-	detail_box.add_theme_constant_override("separation", 10)
+	detail_box.add_theme_constant_override("separation", 9)
 	detail_panel.add_child(detail_box)
-	detail_box.add_child(_make_label("LOCATION DETAILS", 11, COLOR_ACCENT, true))
+	detail_box.add_child(_make_label("CITY LOCATION", 11, COLOR_ACCENT, true))
 	startup_city_detail_label = _make_label("", 13, COLOR_MUTED, false)
 	startup_city_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail_box.add_child(startup_city_detail_label)
-	detail_box.add_child(_make_spacer(false))
-	var dashboard_button := _make_button("Back to Company", true)
+	var enter_office_button := _make_button("ENTER STARTUP OFFICE", true)
+	enter_office_button.pressed.connect(_show_startup_office)
+	detail_box.add_child(enter_office_button)
+	var dashboard_button := _make_button("COMPANY OVERVIEW", false)
 	dashboard_button.pressed.connect(_show_startup_dashboard)
 	detail_box.add_child(dashboard_button)
+	detail_box.add_child(_make_label(
+		"Tap a building to inspect it, or tap the street to walk around Nova City.",
+		10, COLOR_MUTED, false
+	))
 	_on_startup_office_selected(GameState.startup_office_id)
 
 
@@ -1910,6 +1944,9 @@ func _update_navigation_styles() -> void:
 		button.add_theme_stylebox_override("disabled", _panel_style(COLOR_PANEL, 9))
 		button.add_theme_color_override("font_color", COLOR_ACCENT if active else COLOR_MUTED)
 		button.add_theme_color_override("font_disabled_color", COLOR_MUTED)
+
+	if is_instance_valid(sidebar_container):
+		sidebar_container.visible = current_screen != "office" and current_screen != "city"
 
 
 func _on_navigation_pressed(screen: String) -> void:
