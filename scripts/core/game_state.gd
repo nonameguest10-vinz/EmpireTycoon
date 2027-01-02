@@ -441,7 +441,12 @@ func create_game_sequel(parent_project_id: String) -> bool:
 		return false
 	var parent: Dictionary = projects[parent_index]
 	var project_number := projects.size() + 1
-	var sequel_number := int(parent.get("game_franchise_sequel_number", 0)) + 1
+	var root_id := str(parent.get("game_franchise_root_id", parent.get("project_id", "")))
+	var sequel_number := 1
+	for existing_project in projects:
+		var existing_root := str(existing_project.get("game_franchise_root_id", existing_project.get("project_id", "")))
+		if existing_root == root_id and str(existing_project.get("game_franchise_type", "")) == "sequel":
+			sequel_number += 1
 	var sequel_name := "%s %s" % [str(parent.get("name", "Game")), "II" if sequel_number == 1 else "III" if sequel_number == 2 else "IV" if sequel_number == 3 else "Sequel %d" % (sequel_number + 1)]
 	var sequel := GameFranchiseSimulationScript.create_sequel(
 		parent, "%s_project_%03d" % [str(startup_company.get("company_id", "company")), project_number],
@@ -449,6 +454,8 @@ func create_game_sequel(parent_project_id: String) -> bool:
 	)
 	if sequel.is_empty():
 		return false
+	sequel["game_franchise_root_id"] = root_id
+	sequel["game_franchise_sequel_number"] = sequel_number
 	var cost := maxi(0, int(sequel.get("setup_cost", 0)))
 	if cost <= 0 or cash < cost:
 		return false
