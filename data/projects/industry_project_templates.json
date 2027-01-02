@@ -58,7 +58,17 @@
     "base_daily_progress": 12,
     "base_quality": 60,
     "base_completion_revenue": 12500000,
-    "revenue_model": "implementation_fee"
+    "revenue_model": "implementation_fee",
+    "use_case_name": "Invoice & Operations Automation",
+    "use_case_description": "Automate invoice intake, data extraction, validation, and routing for a small business operations team.",
+    "data_readiness_score": 76,
+    "data_readiness_threshold": 68,
+    "target_accuracy": 78,
+    "discovery_days": 2,
+    "compute_cost_per_day": 110000,
+    "deployment_cost": 950000,
+    "implementation_fee": 12500000,
+    "subscription_monthly_fee": 720000
   },
   {
     "id": "content_channel",
