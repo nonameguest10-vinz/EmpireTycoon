@@ -501,6 +501,7 @@ func _init() -> void:
 			checks_passed = _mark_failed(115)
 
 	# Seed non-default parent commercial state to prove a sequel starts with clean ledgers.
+	franchise_parent["launched_day"] = 99
 	franchise_parent["publisher_id"] = "indie_publisher"
 	franchise_parent["publisher_name"] = "Indie Publisher"
 	franchise_parent["publisher_contract_terms_id"] = "standard"
@@ -572,6 +573,10 @@ func _init() -> void:
 			checks_passed = _mark_failed(134)
 		if int(sequel.get("last_daily_gross_revenue", -1)) != 0 or int(sequel.get("last_daily_campaign_incremental_units", -1)) != 0 or int(sequel.get("last_daily_campaign_incremental_revenue", -1)) != 0:
 			checks_passed = _mark_failed(135)
+		if int(sequel.get("launched_day", -1)) != 0:
+			checks_passed = _mark_failed(144)
+		if sequel.get("game_concept", {}) != franchise_parent.get("game_concept", {}):
+			checks_passed = _mark_failed(145)
 		if str(sequel.get("publisher_contract_status", "missing")) != "none" or float(sequel.get("publisher_revenue_share", -1.0)) != 0.0 or float(sequel.get("publisher_visibility_multiplier", -1.0)) != 1.0:
 			checks_passed = _mark_failed(136)
 		if int(sequel.get("publisher_advance_remaining", -1)) != 0 or int(sequel.get("publisher_advance_received", -1)) != 0 or int(sequel.get("publisher_advance_buyout_paid", -1)) != 0:
