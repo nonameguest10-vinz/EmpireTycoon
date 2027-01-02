@@ -11,13 +11,31 @@ static func generate_opportunities(
 	existing_opportunities: Array,
 	has_active_project: bool
 ) -> Array:
-	var pending_templates: Dictionary = {}
+	var template_settings: Dictionary = {}
+	for value in templates:
+		if not value is Dictionary:
+			continue
+		var template: Dictionary = value
+		template_settings[str(template.get("id", ""))] = template
+
+	var unavailable_templates: Dictionary = {}
 	for value in existing_opportunities:
 		if not value is Dictionary:
 			continue
 		var existing: Dictionary = value
-		if str(existing.get("status", "")) == "pending" and int(existing.get("expires_day", 0)) >= day_number:
-			pending_templates[str(existing.get("template_id", ""))] = true
+		var template_id := str(existing.get("template_id", ""))
+		var status := str(existing.get("status", ""))
+		var template: Dictionary = template_settings.get(template_id, {})
+		var repeatable := bool(template.get("repeatable", false))
+		if status in ["pending", "accepted"]:
+			unavailable_templates[template_id] = true
+		elif not repeatable:
+			unavailable_templates[template_id] = true
+		elif status in ["declined", "expired"]:
+			var cooldown := maxi(1, int(template.get("repeat_cooldown_days", 10)))
+			var resolved_day := int(existing.get("resolved_day", existing.get("expires_day", day_number)))
+			if day_number < resolved_day + cooldown:
+				unavailable_templates[template_id] = true
 
 	var generated: Array = []
 	for value in templates:
@@ -25,7 +43,7 @@ static func generate_opportunities(
 			continue
 		var template: Dictionary = value
 		var template_id := str(template.get("id", ""))
-		if template_id.is_empty() or pending_templates.has(template_id):
+		if template_id.is_empty() or unavailable_templates.has(template_id):
 			continue
 		var industries: Variant = template.get("industries", [])
 		if not industries is Array or not industries.has(industry_id):
