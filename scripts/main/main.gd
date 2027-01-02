@@ -1048,7 +1048,8 @@ func _add_franchise_controls(project: Dictionary, parent: VBoxContainer) -> void
 	box.add_theme_constant_override("separation", 7)
 	panel.add_child(box)
 	box.add_child(_make_label("FRANCHISE MANAGEMENT", 11, COLOR_ACCENT, true))
-	var franchise_summary := GameState.get_game_franchise_summary(project_id)
+	var franchise_root_id := str(project.get("game_franchise_root_id", project_id))
+	var franchise_summary := GameState.get_game_franchise_summary(franchise_root_id)
 	var dlc_count := int(franchise_summary.get("dlc_count", 0))
 	var active_products := false
 	for product in products:
