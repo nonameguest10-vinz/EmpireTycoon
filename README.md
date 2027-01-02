@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.18.0
+## Current prototype — 0.20.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -69,6 +69,9 @@ The new-game flow now lets the player:
 - Purchase office upgrades: an additional team pod increases employee capacity, while a professional meeting room improves company reputation after the first completed project.
 - Save opportunities, investors, ownership changes, career inputs, office upgrades, project state, and finance ledger in the existing save schema version 4.
 - Configure an Android landscape ARM64 debug export preset and CI workflow; physical-device installation and UX testing remain separate validation gates.
+- Explore the original pixel-art startup office and Nova City as the primary play spaces, without a persistent desktop sidebar or right-hand inspector.
+- Use compact in-world navigation and bottom contextual trays for selected objects, NPCs, and city locations; detailed company, team, project, and finance screens open only when chosen.
+- Manage workspace capacity and office upgrades from a dedicated Office Upgrades screen, keeping the walkable room visually clear.
 
 Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use simplified shared project templates. Full GameState startup/team/project/ledger and business-growth round-trip, opportunity deduplication, and backup recovery are covered by CI. Android Debug APK run #12 and run #16 successfully exported ARM64 debug APKs, verified archive integrity, package identity, and signature, and uploaded the artifact. Physical-device installation and UX/performance validation remain pending.
 
