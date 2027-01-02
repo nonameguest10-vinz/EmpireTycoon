@@ -80,17 +80,18 @@ static func advance_project(project: Dictionary, employees: Array, day_number: i
 			if int(updated["phase_days_remaining"]) <= 0:
 				_advance_phase(updated, "validation", 2)
 		"validation":
-			updated["validation_attempts"] = int(updated.get("validation_attempts", 0)) + 1
-			var accuracy := clampf(float(updated.get("quality_score", 60.0)) * 0.72 + float(updated.get("data_readiness_score", 50.0)) * 0.28 + (skill - 1.0) * 8.0, 35.0, 99.0)
-			updated["accuracy_score"] = accuracy
-			updated["adoption_score"] = clampf(accuracy * 0.65 + float(updated.get("data_readiness_score", 50.0)) * 0.35, 0.0, 100.0)
-			if accuracy < float(updated.get("target_accuracy", 82.0)) and int(updated.get("validation_attempts", 0)) < 3:
-				updated["rework_required"] = true
-				updated["prototype_iterations"] = int(updated.get("prototype_iterations", 0)) + 1
-				updated["quality_score"] = minf(100.0, float(updated.get("quality_score", 60.0)) + 5.0)
-				_advance_phase(updated, "validation", 2)
-			else:
-				_advance_phase(updated, "deployment", 2)
+			if int(updated["phase_days_remaining"]) <= 0:
+				updated["validation_attempts"] = int(updated.get("validation_attempts", 0)) + 1
+				var accuracy := clampf(float(updated.get("quality_score", 60.0)) * 0.72 + float(updated.get("data_readiness_score", 50.0)) * 0.28 + (skill - 1.0) * 8.0, 35.0, 99.0)
+				updated["accuracy_score"] = accuracy
+				updated["adoption_score"] = clampf(accuracy * 0.65 + float(updated.get("data_readiness_score", 50.0)) * 0.35, 0.0, 100.0)
+				if accuracy < float(updated.get("target_accuracy", 82.0)) and int(updated.get("validation_attempts", 0)) < 3:
+					updated["rework_required"] = true
+					updated["prototype_iterations"] = int(updated.get("prototype_iterations", 0)) + 1
+					updated["quality_score"] = minf(100.0, float(updated.get("quality_score", 60.0)) + 5.0)
+					_advance_phase(updated, "validation", 2)
+				else:
+					_advance_phase(updated, "deployment", 2)
 		"deployment":
 			if int(updated["phase_days_remaining"]) <= 0:
 				var deployment_cost := maxi(0, int(updated.get("deployment_cost", 0)))
