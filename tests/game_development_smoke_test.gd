@@ -445,7 +445,6 @@ func _init() -> void:
 	franchise_parent["publisher_contract_status"] = "expired"
 	franchise_parent["publisher_revenue_share"] = 0.12
 	franchise_parent["publisher_visibility_multiplier"] = 1.7
-	franchise_parent["publisher_revenue_share"] = 0.12
 	var invalid_dlc := GameFranchiseSimulation.create_dlc(invalid_update_project, "expansion_pack", market_options, 90)
 	if not invalid_dlc.is_empty():
 		checks_passed = _mark_failed(106)
