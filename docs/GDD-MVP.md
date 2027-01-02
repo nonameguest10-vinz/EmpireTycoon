@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.6.0 (immersive world-first presentation)
-**Current prototype version:** 0.19.0
+**Current prototype version:** 0.20.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
