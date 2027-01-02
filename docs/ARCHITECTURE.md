@@ -20,7 +20,7 @@ The architecture must support multiple industries without embedding industry rul
 ### Core state and services
 
 - `GameState`: authoritative runtime state and command coordinator. Holds founder, selected industry, company portfolio, cash/ledger, employees, projects, properties, day, reputation, and progression.
-- `FinanceLedger`: append-only cash journal with stable transaction IDs, in-game day, category, transaction type, amount, signed cash delta, resulting balance, description, and optional reference ID. Financing inflows remain separate from operating income; category summaries reconcile against current cash.
+- `FinanceLedger`: append-only cash journal with stable transaction IDs, in-game day, category, transaction type, amount, signed cash delta, resulting balance, description, and optional reference ID. Financing inflows remain separate from operating income; validation enforces transaction-sign consistency, chronological days, and per-entry balance continuity before category summaries reconcile against current cash.
 - `CompanyModel`: company identity, industry ID, status, reputation, valuation, cash references, and owned assets.
 - `TimeSimulation`: advances day/week and dispatches scheduled simulation steps.
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
@@ -110,7 +110,7 @@ Industry modules provide industry-specific inputs; shared finance code handles l
 
 ## Save and migration strategy
 
-The existing prototype uses versioned JSON with a previous-save backup and recovery fallback. Preserve that safety mechanism.
+The existing prototype uses versioned JSON with a previous-save backup and recovery fallback. The primary snapshot is checked for JSON readability and, when loaded into GameState, valid industry/office references and finance-ledger reconciliation. A malformed or semantically invalid primary snapshot falls back to the latest valid backup.
 
 The version 4 schema retains the legacy version 3 fields for compatibility and adds:
 - Founder profile.
@@ -139,7 +139,7 @@ Migration policy:
 - Industry module tests proving distinct outputs and mechanics.
 - Game Studio market tests for price elasticity, campaign cost, live review sentiment, rating-driven sales, publisher contract terms, advance recoupment, royalty cash payouts, daily sales decay, post-launch update costs/progression, uninterrupted sales, quality/rating/reputation impact, update history, and exact forecast/revenue aggregation.
 - Save/load round-trip tests for selected industry, employees, projects, company, and finance ledger.
-- Corrupted-primary recovery tests that verify the latest valid backup restores the full startup/team/project/ledger snapshot.
+- Corrupted-primary recovery tests for malformed JSON and semantically invalid startup references, verifying the latest valid backup restores the full startup/team/project/ledger snapshot.\n- Ledger invariant tests for signed cash deltas, monotonic in-game days, balance continuity, and reconciliation after every posted transaction.
 - Continue expanding migration/recovery coverage across legacy version 3 saves and all industry-specific project lifecycle states.
 - Headless Godot import/startup in CI.
 - Android export and physical-device testing remain separate; do not claim completion until verified.
