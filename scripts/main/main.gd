@@ -478,6 +478,37 @@ func _show_startup_office() -> void:
 	)
 	controls_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details_box.add_child(controls_note)
+	_add_office_upgrade_controls(details_box)
+
+
+func _add_office_upgrade_controls(parent: VBoxContainer) -> void:
+	parent.add_child(_make_label("OFFICE UPGRADES", 11, COLOR_ACCENT, true))
+	for upgrade in GameState.get_office_upgrades():
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		parent.add_child(row)
+		row.add_child(_make_label(str(upgrade.get("name", "Office Upgrade")), 12, COLOR_TEXT, true))
+		var description := _make_label(str(upgrade.get("description", "")), 10, COLOR_MUTED, false)
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(description)
+		var effect_text := "Cost: %s" % _format_currency(int(upgrade.get("cost", 0)))
+		if int(upgrade.get("capacity_bonus", 0)) > 0:
+			effect_text += " · Team capacity +%d" % int(upgrade.get("capacity_bonus", 0))
+		if int(upgrade.get("reputation_bonus", 0)) > 0:
+			effect_text += " · Reputation +%d" % int(upgrade.get("reputation_bonus", 0))
+		row.add_child(_make_label(effect_text, 10, COLOR_MUTED, false))
+		var upgrade_button := _make_button(
+			"Purchased" if bool(upgrade.get("purchased", false)) else "Buy Upgrade",
+			not bool(upgrade.get("purchased", false))
+		)
+		upgrade_button.disabled = not bool(upgrade.get("can_purchase", false))
+		var upgrade_id := str(upgrade.get("id", ""))
+		upgrade_button.pressed.connect(_on_office_upgrade_pressed.bind(upgrade_id))
+		row.add_child(upgrade_button)
+
+
+func _on_office_upgrade_pressed(upgrade_id: String) -> void:
+	GameState.purchase_office_upgrade(upgrade_id)
 
 
 func _on_office_interaction_ready(interactable_id: String) -> void:
