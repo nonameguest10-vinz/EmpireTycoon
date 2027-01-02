@@ -298,10 +298,10 @@ func _draw() -> void:
 		draw_texture_rect(_pixel_texture, Rect2(Vector2.ZERO, size), false)
 	if _avatar_texture != null:
 		var avatar_position := Vector2(
-			player_position.x / size.x * LOGICAL_SIZE.x,
-			player_position.y / size.y * LOGICAL_SIZE.y
+			player_position.x / size.x * VIEW_SIZE.x,
+			player_position.y / size.y * VIEW_SIZE.y
 		)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(size.x / LOGICAL_SIZE.x, size.y / LOGICAL_SIZE.y))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(size.x / VIEW_SIZE.x, size.y / VIEW_SIZE.y))
 		draw_texture(_avatar_texture, Vector2(avatar_position.x - 16.0, avatar_position.y - 28.0))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
