@@ -27,7 +27,9 @@ The architecture must support multiple industries without embedding industry rul
 - `EmployeeService`: recruitment, role eligibility, payroll, capacity, training, and promotions.
 - `ProjectSimulation`: shared project creation, matching-role team assignment input, progress, daily operating cost, quality, completion, and outcome for starter projects. `SoftwareHouseSimulation`: proposal acceptance, client contract milestones, deadline penalties, paid scope changes, delivery acceptance, and recurring maintenance billing. `AIAndAutomationSimulation`: use-case discovery, data readiness, prototype iterations, accuracy validation, deployment economics, and recurring subscriptions.
 - `GameDevelopmentSimulation`: Game Studio concept validation, scope trade-offs, development, QA/bug fixing, launch forecast, price elasticity, review generation/sentiment, review-driven sales weighting, publisher advance/royalty recoupment, daily sales allocation, contract countdown/expiry, negotiated renewal, advance-buyout termination, post-launch update scheduling/progression/impact, DLC product creation and sales, sequel lineage, and franchise revenue aggregation.
-- `OpportunityService`: creates industry-appropriate client, investor, supplier, partnership, acquisition, and expansion opportunities.
+- `OpportunityService`: creates data-driven, industry-filtered client leads, equity-investment offers, and grants; tracks expiry/resolution and prevents accepted opportunities from regenerating on load. Repeatable offers require explicit template configuration.
+- `CareerProgression`: derives the founder's current career tier and progress to the next tier from lifetime revenue, reputation, employee count, and completed projects.
+- Office upgrades are data-driven and purchased through GameState; the team pod changes employee capacity and the meeting room adds company reputation. Both post categorized finance-ledger expenses.
 - `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
 - `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
 - `HouseholdCharacterService` (post-MVP): tracks playable household characters, active character, career roles, and character-specific permissions.
@@ -139,10 +141,13 @@ Migration policy:
 - Industry module tests proving distinct outputs and mechanics.
 - Game Studio market tests for price elasticity, campaign cost, live review sentiment, rating-driven sales, publisher contract terms, advance recoupment, royalty cash payouts, daily sales decay, post-launch update costs/progression, uninterrupted sales, quality/rating/reputation impact, update history, and exact forecast/revenue aggregation.
 - Save/load round-trip tests for selected industry, employees, projects, company, and finance ledger.
-- Corrupted-primary recovery tests for malformed JSON and semantically invalid startup references, verifying the latest valid backup restores the full startup/team/project/ledger snapshot.\n- Ledger invariant tests for signed cash deltas, monotonic in-game days, balance continuity, and reconciliation after every posted transaction.
+- Corrupted-primary recovery tests for malformed JSON and semantically invalid startup references, verifying the latest valid backup restores the full startup/team/project/ledger snapshot.
+- Ledger invariant tests for signed cash deltas, monotonic in-game days, balance continuity, and reconciliation after every posted transaction.
+- Business-growth tests for client leads, investor equity dilution, grants, office-upgrade effects, career thresholds, ledger reconciliation, and save/load opportunity deduplication.
+- Android export configuration tests for landscape orientation, ARM64 architecture, package identity, and ETC2/ASTC texture-import requirements.
 - Continue expanding migration/recovery coverage across legacy version 3 saves and all industry-specific project lifecycle states.
 - Headless Godot import/startup in CI.
-- Android export and physical-device testing remain separate; do not claim completion until verified.
+- Android export configuration, APK creation, artifact validation, and physical-device testing are separate gates; do not claim completion until each is verified.
 
 ## Incremental implementation order
 
@@ -159,7 +164,7 @@ Migration policy:
 
 ## Current implementation status
 
-The 0.14.0 milestone adds a distinct Software House client-contract loop with proposal acceptance, milestone billing, scope changes, deadline penalties, delivery acceptance, and recurring maintenance. The 0.3.0 baseline included a founder profile, schematic Nova City map, restaurant setup/economy, employee hiring/payroll, and local save version 3. The 0.4.0 implementation added startup creation, five industry choices, startup offices, generic company state, candidate hiring, starter project templates, shared project lifecycle, and save schema version 4. The 0.5.0 implementation added Game Studio concept/scope selection, development, QA/bug fixing, and launch. The 0.6.0 implementation adds launch pricing, review estimates, marketing/publisher choices, and a 30-day sales simulation. The 0.7.0 implementation adds live review sentiment, rating-driven demand/reputation, fixed publisher contract terms, recoupable advances, and separate royalty accrual versus cash payout accounting. The original restaurant path remains available only for legacy saves. Full live GameState save/load round-trip and legacy-save recovery tests remain outstanding.
+The 0.18.0 growth milestone adds a data-driven opportunity board for client leads, minority equity investment, and grants; investor acceptance updates company ownership and financing records, while client leads create an industry-specific project that retains any existing proposal-acceptance workflow. Seven career tiers are calculated from measurable business milestones. Two office upgrades affect team capacity or reputation and are recorded as expenses. The Android project is configured for landscape/ETC2-ASTC/ARM64 debug export with a CI pipeline for archive, package identity, and signature validation; physical-device installation remains a separate gate. The 0.17.0 finance milestone adds a persistent categorized cash ledger and semantic save recovery. The 0.16.0 milestone adds the playable office interior. The save schema remains version 4 for additive compatibility.
 
 ## Cross-industry portfolio and family-business architecture
 
