@@ -1,0 +1,62 @@
+[
+  {
+    "id": "client_lead",
+    "type": "client_contract",
+    "industries": ["software_house", "ai_automation", "digital_media", "hardware_iot"],
+    "title": "A New Client Wants a Proposal",
+    "source_name": "Nova City Business Network",
+    "client_name": "Northstar Business Group",
+    "description": "A growing local business is looking for a specialist team. Accept the lead to open a new industry-specific client project.",
+    "project_template_by_industry": {
+      "software_house": "client_application",
+      "ai_automation": "automation_prototype",
+      "digital_media": "content_channel",
+      "hardware_iot": "iot_device_prototype"
+    },
+    "project_name": "Northstar Client Engagement",
+    "minimum_reputation": 0,
+    "minimum_completed_projects": 0,
+    "requires_no_active_project": true,
+    "duration_days": 5
+  },
+  {
+    "id": "investor_offer",
+    "type": "equity_investment",
+    "industries": ["game_dev", "software_house", "ai_automation", "digital_media", "hardware_iot"],
+    "title": "Angel Investor Introduction",
+    "source_name": "Nova Angel Network",
+    "investor_name": "Meridian Ventures",
+    "description": "An early-stage investor is willing to provide growth capital in exchange for a minority ownership stake. Accepting changes your company's ownership split.",
+    "funding_amount": 8000000,
+    "equity_percent": 8.0,
+    "minimum_reputation": 5,
+    "minimum_completed_projects": 0,
+    "duration_days": 5
+  },
+  {
+    "id": "publisher_intro",
+    "type": "grant",
+    "industries": ["game_dev"],
+    "title": "Independent Publisher Development Support",
+    "source_name": "Nova Creative Fund",
+    "description": "A local creative-industry program can sponsor an early prototype without taking company equity.",
+    "funding_amount": 2000000,
+    "funding_category": "publisher_development_grant",
+    "minimum_reputation": 5,
+    "minimum_completed_projects": 0,
+    "duration_days": 4
+  },
+  {
+    "id": "innovation_grant",
+    "type": "grant",
+    "industries": ["game_dev", "software_house", "ai_automation", "digital_media", "hardware_iot"],
+    "title": "Nova City Innovation Grant",
+    "source_name": "Nova City Development Office",
+    "description": "A small innovation grant is available to established local startups with a completed first project.",
+    "funding_amount": 1500000,
+    "funding_category": "innovation_grant",
+    "minimum_reputation": 10,
+    "minimum_completed_projects": 1,
+    "duration_days": 6
+  }
+]
