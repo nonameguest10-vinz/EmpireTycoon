@@ -11,7 +11,7 @@ func _init() -> void:
 	_remove_test_files()
 	var checks_passed := true
 
-	var original := _create_test_state()
+	var original: Variant = _create_test_state()
 	root.add_child(original)
 	if not original.start_new_game(
 		"QA Founder",
@@ -43,24 +43,24 @@ func _init() -> void:
 
 	# Force the most recent complete snapshot into both the primary and backup files.
 	original._save_game()
-	var expected_cash := original.cash
+	var expected_cash: int = int(original.cash)
 	var expected_company: Dictionary = original.startup_company.duplicate(true)
 	var expected_employees: Array = original.hired_employees.duplicate(true)
 	var expected_projects: Array = original.get_projects()
 	var expected_ledger: Array = original.finance_ledger.duplicate(true)
-	var expected_style := original.avatar_style_id
-	var expected_day := original.current_day
+	var expected_style: String = str(original.avatar_style_id)
+	var expected_day: int = int(original.current_day)
 	if expected_projects.size() != 1 or project_id.is_empty():
 		checks_passed = false
 	if expected_ledger.size() < 5:
 		checks_passed = false
 	if FinanceLedger.validate_entries(expected_ledger).size() > 0:
 		checks_passed = false
-	var expected_summary := original.get_finance_summary()
+	var expected_summary: Dictionary = original.get_finance_summary()
 	if int(expected_summary.get("reconciliation_delta", 1)) != 0:
 		checks_passed = false
 
-	var loaded := _create_test_state()
+	var loaded: Variant = _create_test_state()
 	root.add_child(loaded)
 	if not loaded.has_new_startup:
 		checks_passed = false
@@ -92,7 +92,7 @@ func _init() -> void:
 		corrupt_file.flush()
 		corrupt_file.close()
 
-	var recovered := _create_test_state()
+	var recovered: Variant = _create_test_state()
 	root.add_child(recovered)
 	if not recovered.has_new_startup:
 		checks_passed = false
@@ -110,7 +110,7 @@ func _init() -> void:
 	_finish(original, loaded, recovered, checks_passed)
 
 
-func _create_test_state():
+func _create_test_state() -> Variant:
 	var state: Node = GameStateScript.new()
 	state.set("save_file_path", TEST_SAVE_PATH)
 	state.set("backup_file_path", TEST_BACKUP_PATH)
@@ -127,9 +127,9 @@ func _remove_test_files() -> void:
 
 
 func _finish(
-	original: Node,
-	loaded: Node,
-	recovered: Node,
+	original: Variant,
+	loaded: Variant,
+	recovered: Variant,
 	checks_passed: bool
 ) -> void:
 	if is_instance_valid(original):
