@@ -540,7 +540,5 @@ func _load_json(path: String) -> Variant:
 
 func _mark_failed() -> bool:
 	var stack: Array = get_stack()
-	if stack.size() > 1:
-		var caller: Dictionary = stack[1]
-		push_error("Game Development assertion failed at %s:%s" % [str(caller.get("source", "unknown")), str(caller.get("line", 0))])
+	push_error("Game Development assertion failed. Call stack: %s" % [JSON.stringify(stack)])
 	return false
