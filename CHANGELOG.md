@@ -20,11 +20,11 @@ All notable project changes are documented here.
 - Full GameState round-trip and corrupted-primary backup-recovery tests for startup, employees, a live Software House project, and finance ledger.
 - Finance ledger and persistence smoke tests in GitHub Actions.
 - Finance ledger validation for transaction signs, non-decreasing in-game days, and per-entry balance continuity.
-- Persistence coverage for a live project simulation day, malformed JSON recovery, and semantically invalid primary-save recovery.
+- Persistence coverage for a live project simulation day, malformed JSON recovery, and semantically invalid primary-save recovery, including repair of the primary file after fallback.
 
 ### Fixed
 - Calculate net cash movement from the journal's signed cash deltas rather than assuming transaction amounts are internally consistent.
-- Reject semantically invalid startup snapshots before loading them and fall back to the latest valid backup.
+- Reject semantically invalid startup snapshots before loading them, fall back to the latest valid backup, and restore the repaired snapshot to the primary file.
 
 ### Changed
 - Project version updated to 0.17.0.
