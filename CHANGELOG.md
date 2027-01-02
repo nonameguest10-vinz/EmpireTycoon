@@ -16,7 +16,10 @@
 - Updated the visual direction to an original Kairosoft-inspired pixel-art style while retaining Empire Tycoon's own characters, buildings, and art.
 
 ### Validation
-- Godot CI validation is required for this visual milestone; physical Android layout, touch, and performance checks remain manual gates.
+- Android Debug APK run #35 passed ARM64 export, archive/package/signature verification, and artifact upload for head SHA `ec6320e2e4ba25555b7e228c225908830453bef4`: https://github.com/nonameguest10-vinz/EmpireTycoon/actions/runs/53274339415
+- Verified artifact: `empire-tycoon-android-debug`, 24,163,958 bytes, expires 2027-01-16.
+- Godot Validation run #414 is still running at the office visual-contract smoke-test step: https://github.com/nonameguest10-vinz/EmpireTycoon/actions/runs/53274339459
+- Physical Android layout, touch, and performance checks remain manual gates.
 
 
 ### Fixed
