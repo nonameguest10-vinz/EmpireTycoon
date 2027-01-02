@@ -447,7 +447,12 @@ func create_game_sequel(parent_project_id: String) -> bool:
 		var existing_root := str(existing_project.get("game_franchise_root_id", existing_project.get("project_id", "")))
 		if existing_root == root_id and str(existing_project.get("game_franchise_type", "")) == "sequel":
 			sequel_number += 1
-	var sequel_name := "%s %s" % [str(parent.get("name", "Game")), "II" if sequel_number == 1 else "III" if sequel_number == 2 else "IV" if sequel_number == 3 else "Sequel %d" % (sequel_number + 1)]
+	var franchise_name := str(parent.get("name", "Game"))
+	for existing_project in projects:
+		if str(existing_project.get("project_id", "")) == root_id:
+			franchise_name = str(existing_project.get("name", franchise_name))
+			break
+	var sequel_name := "%s %s" % [franchise_name, "II" if sequel_number == 1 else "III" if sequel_number == 2 else "IV" if sequel_number == 3 else "Sequel %d" % (sequel_number + 1)]
 	var sequel := GameFranchiseSimulationScript.create_sequel(
 		parent, "%s_project_%03d" % [str(startup_company.get("company_id", "company")), project_number],
 		sequel_name, current_day
