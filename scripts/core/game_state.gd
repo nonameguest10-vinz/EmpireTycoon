@@ -1078,12 +1078,18 @@ func _load_game() -> void:
 	var loaded_finance_ledger: Variant = data.get("finance_ledger", null)
 	if has_new_startup:
 		finance_ledger.clear()
-		if loaded_finance_ledger is Array:
-			finance_ledger = loaded_finance_ledger.duplicate(true)
+		if loaded_finance_ledger is Array and not loaded_finance_ledger.is_empty():
+			var candidate_ledger: Array = loaded_finance_ledger.duplicate(true)
+			var ledger_errors := FinanceLedgerScript.validate_entries(candidate_ledger)
+			if ledger_errors.is_empty():
+				finance_ledger = candidate_ledger
+			else:
+				push_warning("Saved finance ledger is invalid. Historical transactions are replaced by an opening balance.")
+				_append_finance_opening_balance()
 		else:
 			_append_finance_opening_balance()
 		next_finance_transaction_id = maxi(
-			1,
+			next_finance_transaction_id,
 			int(data.get("next_finance_transaction_id", finance_ledger.size() + 1))
 		)
 
