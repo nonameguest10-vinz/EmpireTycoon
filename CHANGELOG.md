@@ -2,6 +2,21 @@
 
 All notable project changes are documented here.
 
+## [0.15.0] - 2027-01-02
+
+### Added
+- AI & Automation project pipeline covering use-case discovery, data readiness, prototyping, validation, and deployment.
+- Data-readiness thresholds, accuracy targets, validation retries, adoption forecasts, and prototype iteration tracking.
+- Daily compute-cost accounting and one-time deployment cost.
+- Implementation-fee revenue on deployment and recurring monthly subscription billing with ongoing compute/support costs.
+- AI pipeline UI for data quality, accuracy, adoption, validation attempts, compute spending, deployment, and subscription revenue.
+- Dedicated smoke tests for the complete AI pipeline, deployment economics, and recurring subscription billing.
+
+### Changed
+- Project version updated to 0.15.0.
+- Godot Validation now runs the AI & Automation pipeline smoke test and accepts pull requests targeting the foundation feature branch.
+
+
 ## [0.13.0] - 2027-01-02
 
 ### Added
