@@ -45,7 +45,7 @@ const INTERACTABLES := [
 		"description": "Nadia can connect you with specialists for your selected industry. Review candidates, hiring fees, salaries, and available office capacity.",
 		"action_label": "View candidates",
 		"bounds": Rect2(0.82, 0.20, 0.09, 0.23),
-		"stand_position": Vector2(0.77, 0.45)
+		"stand_position": Vector2(0.89, 0.45)
 	},
 	{
 		"id": "business_advisor_npc",
@@ -53,7 +53,7 @@ const INTERACTABLES := [
 		"description": "Raka helps you review the company direction and prepare for client, investor, and partnership conversations. Current business activity is tracked in your company and project screens.",
 		"action_label": "Review company",
 		"bounds": Rect2(0.69, 0.23, 0.08, 0.20),
-		"stand_position": Vector2(0.65, 0.43)
+		"stand_position": Vector2(0.55, 0.46)
 	},
 	{
 		"id": "city_exit",
@@ -61,7 +61,7 @@ const INTERACTABLES := [
 		"description": "Step outside to explore Nova City and inspect the available business locations.",
 		"action_label": "Go to Nova City",
 		"bounds": Rect2(0.02, 0.37, 0.08, 0.22),
-		"stand_position": Vector2(0.15, 0.49)
+		"stand_position": Vector2(0.15, 0.82)
 	}
 ]
 
