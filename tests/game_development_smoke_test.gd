@@ -444,6 +444,8 @@ func _init() -> void:
 	franchise_parent["platform_fee_rate"] = 0.12
 	franchise_parent["publisher_contract_status"] = "expired"
 	franchise_parent["publisher_revenue_share"] = 0.12
+	franchise_parent["publisher_visibility_multiplier"] = 1.7
+	franchise_parent["publisher_revenue_share"] = 0.12
 	var invalid_dlc := GameFranchiseSimulation.create_dlc(invalid_update_project, "expansion_pack", market_options, 90)
 	if not invalid_dlc.is_empty():
 		checks_passed = _mark_failed(106)
@@ -572,6 +574,8 @@ func _init() -> void:
 			checks_passed = _mark_failed(135)
 		if str(sequel.get("publisher_contract_status", "missing")) != "none" or float(sequel.get("publisher_revenue_share", -1.0)) != 0.0 or float(sequel.get("publisher_visibility_multiplier", -1.0)) != 1.0:
 			checks_passed = _mark_failed(136)
+		if int(sequel.get("publisher_advance_remaining", -1)) != 0 or int(sequel.get("publisher_advance_received", -1)) != 0 or int(sequel.get("publisher_advance_buyout_paid", -1)) != 0:
+			checks_passed = _mark_failed(143)
 		if int(sequel.get("publisher_contract_days_remaining", -1)) != 0 or int(sequel.get("publisher_contract_days_elapsed", -1)) != 0 or int(sequel.get("publisher_advance_remaining", -1)) != 0:
 			checks_passed = _mark_failed(137)
 		if not sequel.get("publisher_contract_history", []).is_empty():
