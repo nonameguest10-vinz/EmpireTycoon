@@ -30,15 +30,23 @@ static func save_data(data: Dictionary, save_path: String = SAVE_PATH, backup_pa
 	return write_succeeded
 
 
-static func load_data(save_path: String = SAVE_PATH, backup_path: String = BACKUP_PATH) -> Dictionary:
+static func load_data(
+	save_path: String = SAVE_PATH,
+	backup_path: String = BACKUP_PATH,
+	validator: Callable = Callable()
+) -> Dictionary:
 	var primary := _read_dictionary(save_path)
 	if not primary.is_empty():
-		return primary
+		if validator.is_null() or bool(validator.call(primary)):
+			return primary
+		push_warning("Primary save failed semantic validation. Attempting backup recovery.")
 
 	var backup := _read_dictionary(backup_path)
 	if not backup.is_empty():
-		push_warning("Primary save is invalid. Recovered the previous backup.")
-		return backup
+		if validator.is_null() or bool(validator.call(backup)):
+			push_warning("Primary save is invalid. Recovered the previous backup.")
+			return backup
+		push_warning("Backup save also failed semantic validation.")
 
 	return {}
 
