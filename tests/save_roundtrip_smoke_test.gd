@@ -62,18 +62,18 @@ func _init() -> void:
 	_check(str(loaded.player_name) == "QA Founder" and str(loaded.avatar_style_id) == expected_style, "Round-trip load changed founder identity or appearance.", failures)
 	_check(int(loaded.current_day) == expected_day, "Round-trip load changed the current day.", failures)
 	_check(str(loaded.selected_industry_id) == "software_house" and str(loaded.startup_office_id) == "nova_coworking", "Round-trip load changed the selected industry or office.", failures)
-	if loaded.startup_company != expected_company:
+	if not _same_json(loaded.startup_company, expected_company):
 		_debug_difference("Round-trip company", expected_company, loaded.startup_company)
-	_check(loaded.startup_company == expected_company, "Round-trip load changed company state.", failures)
-	if loaded.hired_employees != expected_employees:
+	_check(_same_json(loaded.startup_company, expected_company), "Round-trip load changed company state.", failures)
+	if not _same_json(loaded.hired_employees, expected_employees):
 		_debug_difference("Round-trip employees", expected_employees, loaded.hired_employees)
-	_check(loaded.hired_employees == expected_employees, "Round-trip load changed hired employees.", failures)
-	if loaded.get_projects() != expected_projects:
+	_check(_same_json(loaded.hired_employees, expected_employees), "Round-trip load changed hired employees.", failures)
+	if not _same_json(loaded.get_projects(), expected_projects):
 		_debug_difference("Round-trip projects", expected_projects, loaded.get_projects())
-	_check(loaded.get_projects() == expected_projects, "Round-trip load changed project lifecycle state.", failures)
-	if loaded.finance_ledger != expected_ledger:
+	_check(_same_json(loaded.get_projects(), expected_projects), "Round-trip load changed project lifecycle state.", failures)
+	if not _same_json(loaded.finance_ledger, expected_ledger):
 		_debug_difference("Round-trip finance ledger", expected_ledger, loaded.finance_ledger)
-	_check(loaded.finance_ledger == expected_ledger, "Round-trip load changed finance ledger entries.", failures)
+	_check(_same_json(loaded.finance_ledger, expected_ledger), "Round-trip load changed finance ledger entries.", failures)
 	_check(int(loaded.get_finance_summary().get("reconciliation_delta", 1)) == 0, "Loaded finance ledger does not reconcile to cash.", failures)
 
 	# Corrupt the primary save. The latest valid backup must restore the same complete state.
@@ -87,12 +87,16 @@ func _init() -> void:
 	var recovered: Variant = _create_test_state()
 	_check(recovered.has_new_startup, "Backup recovery did not restore startup state.", failures)
 	_check(int(recovered.cash) == expected_cash, "Backup recovery changed company cash.", failures)
-	_check(recovered.startup_company == expected_company, "Backup recovery changed company state.", failures)
-	_check(recovered.hired_employees == expected_employees, "Backup recovery changed hired employees.", failures)
-	_check(recovered.get_projects() == expected_projects, "Backup recovery changed project lifecycle state.", failures)
-	_check(recovered.finance_ledger == expected_ledger, "Backup recovery changed finance ledger entries.", failures)
+	_check(_same_json(recovered.startup_company, expected_company), "Backup recovery changed company state.", failures)
+	_check(_same_json(recovered.hired_employees, expected_employees), "Backup recovery changed hired employees.", failures)
+	_check(_same_json(recovered.get_projects(), expected_projects), "Backup recovery changed project lifecycle state.", failures)
+	_check(_same_json(recovered.finance_ledger, expected_ledger), "Backup recovery changed finance ledger entries.", failures)
 
 	_finish(original, loaded, recovered, failures)
+
+
+func _same_json(expected: Variant, actual: Variant) -> bool:
+	return JSON.stringify(expected) == JSON.stringify(actual)
 
 
 func _debug_difference(label: String, expected: Variant, actual: Variant) -> void:
