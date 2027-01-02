@@ -2,6 +2,7 @@ extends RefCounted
 class_name ProjectSimulation
 
 const GameDevelopmentSimulation = preload("res://scripts/core/game_development_simulation.gd")
+const SoftwareHouseSimulation = preload("res://scripts/core/software_house_simulation.gd")
 
 static func create_project(
 	project_id: String,
@@ -23,7 +24,7 @@ static func create_project(
 	if not required_roles is Array:
 		return {}
 
-	return {
+	var project := {
 		"project_id": project_id,
 		"company_id": company_id,
 		"industry_id": str(template.get("industry_id", "")),
@@ -47,11 +48,19 @@ static func create_project(
 		"total_operating_costs": 0,
 		"completion_revenue": 0
 	}
+	if str(project.get("industry_id", "")) == "software_house":
+		return SoftwareHouseSimulation.initialize_project(project, template)
+	return project
+
 
 
 static func advance_project(project: Dictionary, employees: Array, day_number: int, market_options: Dictionary = {}) -> Dictionary:
 	if str(project.get("industry_id", "")) == "game_dev":
 		return GameDevelopmentSimulation.advance_game_project(project, employees, day_number, market_options)
+	if str(project.get("industry_id", "")) == "software_house":
+		if bool(project.get("maintenance_active", false)):
+			return SoftwareHouseSimulation.advance_maintenance(project)
+		return SoftwareHouseSimulation.advance_project(project, employees, day_number)
 	var updated := project.duplicate(true)
 	if str(updated.get("status", "")) != "in_progress":
 		return {"project": updated, "daily_cost": 0, "revenue": 0}

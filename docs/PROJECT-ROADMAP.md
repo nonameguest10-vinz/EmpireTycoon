@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.13.0 (DLC, sequels, and franchise management)  
+**Current project version:** 0.14.0 (Software House client contracts and maintenance)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-02
@@ -112,11 +112,11 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ### Software House — second module
 
-- [~] Starter client-application project template and candidate roles.
-- [ ] Client leads and requirements brief.
-- [ ] Project estimation, pricing, deadline, and acceptance criteria.
-- [ ] Scope changes, late delivery, client satisfaction, and penalties.
-- [ ] Delivery milestone and recurring maintenance contracts.
+- [x] Starter client-application project template and candidate roles.
+- [x] Data-driven sample client lead and requirements brief.
+- [x] Contract estimate, value, deadline, and acceptance criteria.
+- [x] Scope changes with fees and deadline extensions, deadline penalties, and client satisfaction.
+- [x] Milestone billing, delivery acceptance, and recurring maintenance contract.
 
 ### AI & Automation
 
@@ -171,17 +171,17 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ## Current implementation milestone
 
-**0.13 target — DLC, sequels, and franchise management**
+**0.14 target — Software House client contracts and maintenance**
 
-1. Select a released Game Studio product in either its active sales period or completed-sales state.
-2. Choose a Critical Bug Fix, Quality & Stability Patch, or Major Post-Launch Update.
-3. Show the upfront cost, per-day cost, total prepaid cost, and duration before starting.
-4. Progress update work alongside live sales; never pause or reset the existing sales curve.
-5. On completion, apply quality, player-rating, and company-reputation improvements so remaining sales demand can respond.
-6. Persist update history and report cost, duration, rating/quality/reputation changes, and sales earned during the update.
-7. Validate invalid transitions, duplicate active updates, cost totals, uninterrupted sales, post-update impact, and sales-ended update progress.
+1. Present a client brief, contract estimate, deadline, and acceptance criteria.
+2. Require explicit proposal acceptance before project delivery work begins.
+3. Simulate project progress, team quality, milestone billing, deadline extensions, and late-delivery penalties.
+4. Allow paid scope changes that update the contract value, required work, and deadline.
+5. Require delivery acceptance against a quality threshold before closing the contract.
+6. Activate recurring maintenance with monthly client billing and daily support costs.
+7. Validate proposal transitions, milestone totals, scope changes, delivery acceptance, and recurring maintenance.
 
-The publisher contract lifecycle is implemented in 0.11. Version 0.12 adds post-launch hotfixes and updates with prepaid time/cost, uninterrupted sales, quality/rating/reputation recovery, and persisted impact reporting. The next Game Studio milestones are DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
+The Game Studio remains the first product-sales loop. Software House adds a contrasting client-contract business model with milestone cash flow and recurring maintenance.
 
 ## Release and review gates
 

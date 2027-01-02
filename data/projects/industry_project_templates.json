@@ -40,7 +40,19 @@
     "base_daily_progress": 15,
     "base_quality": 62,
     "base_completion_revenue": 9200000,
-    "revenue_model": "project_fee"
+    "revenue_model": "project_fee",
+    "sample_client_name": "Northstar Retail Group",
+    "client_brief": "Build a responsive customer and inventory management application with role-based access, reporting, and a documented handover.",
+    "contract_value": 9200000,
+    "deadline_days": 11,
+    "acceptance_threshold": 68,
+    "milestone_payments": [
+      0.3,
+      0.4,
+      0.3
+    ],
+    "maintenance_monthly_fee": 450000,
+    "maintenance_cost_per_day": 65000
   },
   {
     "id": "automation_prototype",
