@@ -1,6 +1,7 @@
 extends SceneTree
 
 const OfficeInterior = preload("res://scripts/world/office_interior.gd")
+const CityMap = preload("res://scripts/world/city_map.gd")
 
 const EXPECTED_INTERACTIONS := [
 	"founder_desk",
@@ -14,6 +15,10 @@ const EXPECTED_INTERACTIONS := [
 
 func _init() -> void:
 	var checks_passed := true
+	if OfficeInterior.get_visual_style() != "original-kairosoft-inspired-pixel-art":
+		checks_passed = false
+	if CityMap.get_visual_style() != "original-kairosoft-inspired-pixel-art":
+		checks_passed = false
 	var ids := OfficeInterior.get_interactable_ids()
 	if ids.size() != EXPECTED_INTERACTIONS.size():
 		checks_passed = false
@@ -59,11 +64,14 @@ func _init() -> void:
 	if office.request_interaction("unknown_interaction"):
 		checks_passed = false
 
+	office.set_employee_count(12)
+	if office.employee_count != 8:
+		checks_passed = false
 	office.free()
 	if not checks_passed:
 		push_error("Empire Tycoon office interior smoke tests failed.")
 		quit(1)
 		return
 
-	print("Empire Tycoon office tests passed: six interactions, approach targets, movement setup, and three founder appearance presets.")
+	print("Empire Tycoon office tests passed: pixel-art office/city renderers, six interactions, approach targets, movement setup, and founder/team appearance.")
 	quit(0)
