@@ -171,14 +171,14 @@ func _draw() -> void:
 	if _pixel_texture != null:
 		draw_texture_rect(_pixel_texture, Rect2(Vector2.ZERO, size), false)
 	var player_pixel := Vector2(
-		player_position.x / size.x * LOGICAL_SIZE.x,
-		player_position.y / size.y * LOGICAL_SIZE.y
+		player_position.x / size.x * VIEW_SIZE.x,
+		player_position.y / size.y * VIEW_SIZE.y
 	)
 	var target_pixel := Vector2(
-		target_position.x / size.x * LOGICAL_SIZE.x,
-		target_position.y / size.y * LOGICAL_SIZE.y
+		target_position.x / size.x * VIEW_SIZE.x,
+		target_position.y / size.y * VIEW_SIZE.y
 	)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(size.x / LOGICAL_SIZE.x, size.y / LOGICAL_SIZE.y))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(size.x / VIEW_SIZE.x, size.y / VIEW_SIZE.y))
 	draw_rect(Rect2(Vector2(target_pixel.x - 3.0, target_pixel.y + 8.0), Vector2(7.0, 2.0)), Color("#4e604b", 0.45), true)
 	if _avatar_texture != null:
 		draw_texture(_avatar_texture, Vector2(player_pixel.x - 16.0, player_pixel.y - 25.0))
