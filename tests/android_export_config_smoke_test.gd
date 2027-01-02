@@ -29,6 +29,8 @@ func _init() -> void:
 		checks_passed = false
 	if int(ProjectSettings.get_setting("display/window/handheld/orientation", -1)) != 0:
 		checks_passed = false
+	if not bool(ProjectSettings.get_setting("rendering/textures/vram_compression/import_etc2_astc", false)):
+		checks_passed = false
 	if bool(config.get_value("preset.0.options", "user_data_backup/allow", true)):
 		checks_passed = false
 
