@@ -327,7 +327,8 @@ Not yet implemented or verified:
 - [x] Add a launch action and quality/reputation-based initial launch revenue.
 - [ ] Expand project choices with budget allocation, milestones, deeper QA/rework, and market conditions.
 - [x] Add review score estimates, launch pricing, marketing choices, publisher terms, and a decaying sales curve.
-- [x] Add written player review messages, campaign performance analytics, post-launch updates, DLC expansion lifecycle, and sequel/franchise lineage.\n- [ ] Add recurring revenue, client support, and repeat projects.
+- [x] Add written player review messages, campaign performance analytics, post-launch updates, DLC expansion lifecycle, and sequel/franchise lineage.
+- [ ] Add recurring revenue, client support, and repeat projects.
 
 ### Phase 4 — Industry modules
 - [x] Implement the Game Development loop: concept, scope, development, QA/bug fixing, launch pricing, marketing, publisher terms, and sales curve.
