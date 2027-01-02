@@ -23,9 +23,11 @@ on:
 permissions:
   contents: read
 
+# Do not cancel an in-progress Android export when another PR event arrives.
+# APK builds are relatively expensive and a cancelled run cannot publish an artifact.
 concurrency:
-  group: android-debug-\${{ github.event.pull_request.head.ref || github.ref_name }}
-  cancel-in-progress: true
+  group: android-debug-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   export-debug-apk:
