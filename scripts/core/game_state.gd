@@ -355,12 +355,11 @@ func respond_to_business_opportunity(opportunity_id: String, accept: bool) -> bo
 					"name": str(opportunity.get("investor_name", "Angel Investor")),
 					"share_percent": equity_percent
 				})
-				if CompanyModelScript.validate_company(startup_company).size() > 0:
-					# Validate the prospective ownership before writing it to the company.
-					var prospective := startup_company.duplicate(true)
-					prospective["ownership"] = ownership
-					if not CompanyModelScript.validate_company(prospective).is_empty():
-						return false
+				# Validate the full share split before writing it to the company.
+				var prospective := startup_company.duplicate(true)
+				prospective["ownership"] = ownership
+				if not CompanyModelScript.validate_company(prospective).is_empty():
+					return false
 				startup_company["ownership"] = ownership
 				var investors: Array = startup_company.get("investors", []).duplicate(true)
 				investors.append({
