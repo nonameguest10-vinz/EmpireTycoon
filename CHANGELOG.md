@@ -4,7 +4,7 @@
 
 ### Fixed
 - Fixed a duplicate local variable declaration in the Game Development simulation that prevented Godot from parsing the script.
-- Reset sequel project accounting, publisher-contract, launch/distribution, marketing, review, and daily-sales state so each sequel begins with clean lifecycle ledgers while retaining franchise lineage and game concept.
+- Reset sequel launch timestamp and project accounting, publisher-contract, launch/distribution, marketing, review, and daily-sales state so each sequel begins with clean lifecycle ledgers while retaining franchise lineage and game concept.
 
 
 All notable project changes are documented here.
