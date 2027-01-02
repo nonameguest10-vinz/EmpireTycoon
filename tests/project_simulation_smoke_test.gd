@@ -39,6 +39,11 @@ func _init() -> void:
 			if project.is_empty():
 				checks_passed = false
 				continue
+			if industry_id == "software_house":
+				if str(project.get("stage", "")) != "proposal" or str(project.get("contract_status", "")) != "proposal_pending":
+					checks_passed = false
+				continue
+
 			if industry_id == "game_dev":
 				var design_options := GameDevelopmentSimulation.get_design_options()
 				project = GameDevelopmentSimulation.apply_game_concept(project, {

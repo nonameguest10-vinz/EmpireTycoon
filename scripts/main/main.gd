@@ -568,6 +568,76 @@ func _show_startup_projects() -> void:
 				_add_publisher_contract_controls(project, project_box)
 				_add_post_launch_update_controls(project, project_box)
 				_add_franchise_controls(project, project_box)
+		elif project_industry_id == "software_house":
+			var software_stage := str(project.get("stage", "proposal"))
+			project_box.add_child(_make_label(
+				"CLIENT: %s · CONTRACT: %s" % [str(project.get("client_name", "Client")), str(project.get("contract_status", "proposal_pending")).replace("_", " ").to_upper()],
+				12, COLOR_ACCENT, true
+			))
+			project_box.add_child(_make_label(str(project.get("client_brief", "")), 12, COLOR_MUTED, false))
+			project_box.add_child(_make_label(
+				"Contract value: %s · Deadline: %d days · Acceptance target: %.0f/100" % [
+					_format_currency(int(project.get("contract_value", 0))),
+					int(project.get("contract_deadline_days", 0)),
+					float(project.get("acceptance_threshold", 70.0))
+				], 12, COLOR_TEXT, true
+			))
+			if software_stage == "proposal":
+				project_box.add_child(_make_label("PROPOSAL REVIEW\nMilestone payments: 30% / 40% / 30%. Accept the brief to begin delivery and unlock milestone billing.", 12, COLOR_MUTED, false))
+				var accept_proposal_button := _make_button("Accept Client Proposal", true)
+				accept_proposal_button.pressed.connect(_on_accept_software_proposal.bind(str(project.get("project_id", ""))))
+				project_box.add_child(accept_proposal_button)
+			elif software_stage == "development":
+				var software_progress := ProgressBar.new()
+				software_progress.min_value = 0.0
+				software_progress.max_value = 100.0
+				software_progress.value = float(project.get("progress", 0.0))
+				software_progress.custom_minimum_size.y = 18
+				project_box.add_child(software_progress)
+				project_box.add_child(_make_label(
+					"Deadline remaining: %d days · Milestones paid: %d/3\nScope changes: %d · Penalties accrued: %s\nOperating cost: %s/day · Team: %d specialist(s)" % [
+						int(project.get("contract_days_remaining", 0)),
+					(project.get("milestones_paid", []) as Array).size(),
+					int(project.get("client_scope_changes", 0)),
+					_format_currency(int(project.get("contract_penalties", 0))),
+					_format_currency(int(project.get("daily_operating_cost", 0))),
+				(project.get("assigned_employee_ids", []) as Array).size()
+				], 12, COLOR_MUTED, false
+				))
+				var scope_row := HBoxContainer.new()
+				for change in [{"id":"minor","label":"Minor scope"},{"id":"standard","label":"Standard scope"},{"id":"major","label":"Major scope"}]:
+					var scope_button := _make_button(str(change["label"]), false)
+					scope_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					scope_button.pressed.connect(_on_software_scope_change.bind(str(project.get("project_id", "")), str(change["id"])))
+					scope_row.add_child(scope_button)
+				project_box.add_child(scope_row)
+				var advance_software_button := _make_button("Advance Client Project Day", true)
+				advance_software_button.pressed.connect(_on_advance_project_day_pressed)
+				project_box.add_child(advance_software_button)
+			elif software_stage == "delivered":
+				project_box.add_child(_make_label(
+					"DELIVERY READY\nQuality: %.0f/100 · Client satisfaction: %.0f/100\nReview the delivered work and accept it to activate the maintenance contract." % [
+						float(project.get("delivery_quality_score", 0.0)),
+						float(project.get("client_satisfaction", 0.0))
+					], 12, COLOR_ACCENT, true
+				))
+				var accept_delivery_button := _make_button("Accept Final Delivery", true)
+				accept_delivery_button.disabled = float(project.get("delivery_quality_score", 0.0)) < float(project.get("acceptance_threshold", 70.0))
+				accept_delivery_button.pressed.connect(_on_accept_software_delivery.bind(str(project.get("project_id", ""))))
+				project_box.add_child(accept_delivery_button)
+			elif completed:
+				project_box.add_child(_make_label(
+					"DELIVERY ACCEPTED · Maintenance %s\nMaintenance fee: %s / 30 days · Daily support cost: %s\nMaintenance revenue collected: %s · Scope change fees: %s" % [
+						"active" if bool(project.get("maintenance_active", false)) else "inactive",
+						_format_currency(int(project.get("maintenance_monthly_fee", 0))),
+						_format_currency(int(project.get("maintenance_cost_per_day", 0))),
+						_format_currency(int(project.get("maintenance_revenue", 0))),
+						_format_currency(int(project.get("scope_change_costs", 0)))
+					], 12, COLOR_MUTED, false
+				))
+				var maintenance_button := _make_button("Advance Maintenance Day", true)
+				maintenance_button.pressed.connect(_on_advance_project_day_pressed)
+				project_box.add_child(maintenance_button)
 		else:
 			if completed:
 				project_box.add_child(_make_label(
@@ -905,6 +975,22 @@ func _refresh_game_launch_forecast() -> void:
 	]
 	if is_instance_valid(game_launch_button):
 		game_launch_button.disabled = GameState.cash + int(forecast.get("publisher_advance", 0)) < total_launch_cost
+
+
+func _on_accept_software_proposal(project_id: String) -> void:
+	GameState.accept_software_proposal(project_id)
+	_show_startup_projects()
+
+
+func _on_software_scope_change(project_id: String, change_id: String) -> void:
+	if not GameState.request_software_scope_change(project_id, change_id):
+		return
+	_show_startup_projects()
+
+
+func _on_accept_software_delivery(project_id: String) -> void:
+	GameState.accept_software_delivery(project_id)
+	_show_startup_projects()
 
 
 func _on_advance_project_day_pressed() -> void:
