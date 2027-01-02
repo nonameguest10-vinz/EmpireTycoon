@@ -22,7 +22,7 @@ All notable project changes are documented here.
 
 ### Fixed
 - Updated the shared project smoke test to validate Software House's proposal-pending state separately from generic projects.
-- Explicitly typed Software House smoke-test simulation results to satisfy Godot 4.3's strict warning handling.
+- Explicitly typed Software House smoke-test simulation results and project readback values to satisfy Godot 4.3's strict warning handling.
 
 ### Changed
 - Project version updated to 0.14.0.
