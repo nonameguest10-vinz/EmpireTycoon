@@ -1,0 +1,12 @@
+{
+  "id": "restaurant_basic",
+  "name": "Small Restaurant",
+  "type": "restaurant",
+  "category": "hospitality",
+  "startup_cost": 4500000,
+  "base_daily_revenue": 1350000,
+  "base_daily_costs": 600000,
+  "employee_capacity": 5,
+  "base_reputation": 5,
+  "description": "A neighborhood restaurant. Location demand and daily rent come from the property selected in Nova City."
+}

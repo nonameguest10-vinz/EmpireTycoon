@@ -1,0 +1,46 @@
+[
+  {
+    "id": "maya_putri",
+    "name": "Maya Putri",
+    "role": "Service Crew",
+    "specialty": "Customer service",
+    "salary_per_day": 85000,
+    "hiring_fee": 150000,
+    "productivity": 1.05,
+    "loyalty": 78,
+    "experience_years": 2
+  },
+  {
+    "id": "rafi_pratama",
+    "name": "Rafi Pratama",
+    "role": "Kitchen Staff",
+    "specialty": "Food preparation",
+    "salary_per_day": 105000,
+    "hiring_fee": 200000,
+    "productivity": 1.15,
+    "loyalty": 72,
+    "experience_years": 3
+  },
+  {
+    "id": "daniel_wijaya",
+    "name": "Daniel Wijaya",
+    "role": "Shift Supervisor",
+    "specialty": "Daily operations",
+    "salary_per_day": 170000,
+    "hiring_fee": 350000,
+    "productivity": 1.30,
+    "loyalty": 68,
+    "experience_years": 5
+  },
+  {
+    "id": "nina_amelia",
+    "name": "Nina Amelia",
+    "role": "Cashier",
+    "specialty": "Payments and customer service",
+    "salary_per_day": 90000,
+    "hiring_fee": 160000,
+    "productivity": 1.00,
+    "loyalty": 83,
+    "experience_years": 1
+  }
+]

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "game_dev",
+    "name": "Game Development",
+    "tagline": "Build games players love.",
+    "description": "Create original games by combining design, programming, art, sound, testing, and marketing.",
+    "starting_cash": 40000000,
+    "office_type": "small_tech_office",
+    "available_roles": [
+      "programmer",
+      "game_designer",
+      "2d_artist",
+      "sound_designer",
+      "qa_tester",
+      "producer",
+      "marketing"
+    ],
+    "starter_project_template": "game_prototype",
+    "revenue_streams": [
+      "game_sales",
+      "publishing_fee",
+      "royalties",
+      "dlc"
+    ]
+  },
+  {
+    "id": "software_house",
+    "name": "Software House",
+    "tagline": "Turn client problems into software.",
+    "description": "Win client projects, estimate scope, build reliable applications, deliver on time, and earn maintenance contracts.",
+    "starting_cash": 35000000,
+    "office_type": "small_tech_office",
+    "available_roles": [
+      "software_developer",
+      "ui_ux_designer",
+      "qa_tester",
+      "business_analyst",
+      "project_manager",
+      "sales"
+    ],
+    "starter_project_template": "client_application",
+    "revenue_streams": [
+      "project_fee",
+      "maintenance",
+      "software_license",
+      "saas_subscription"
+    ]
+  },
+  {
+    "id": "ai_automation",
+    "name": "AI & Automation",
+    "tagline": "Make work smarter with intelligent systems.",
+    "description": "Prototype AI products and automation services, validate quality, deploy solutions, and grow recurring customers.",
+    "starting_cash": 50000000,
+    "office_type": "small_tech_office",
+    "available_roles": [
+      "ai_engineer",
+      "data_specialist",
+      "automation_developer",
+      "qa_tester",
+      "solution_consultant",
+      "sales"
+    ],
+    "starter_project_template": "automation_prototype",
+    "revenue_streams": [
+      "implementation_fee",
+      "license",
+      "saas_subscription",
+      "support_contract"
+    ]
+  },
+  {
+    "id": "digital_media",
+    "name": "Digital Media",
+    "tagline": "Build an audience and monetize creativity.",
+    "description": "Produce digital content or services, publish consistently, grow audience engagement, and monetize your reach.",
+    "starting_cash": 30000000,
+    "office_type": "small_tech_office",
+    "available_roles": [
+      "content_creator",
+      "video_editor",
+      "graphic_designer",
+      "marketing",
+      "community_manager",
+      "developer"
+    ],
+    "starter_project_template": "content_channel",
+    "revenue_streams": [
+      "advertising",
+      "sponsorship",
+      "subscription",
+      "content_license"
+    ]
+  },
+  {
+    "id": "hardware_iot",
+    "name": "Hardware & IoT",
+    "tagline": "Turn prototypes into real products.",
+    "description": "Design connected devices, source components, test prototypes, manage production, and sell physical products.",
+    "starting_cash": 55000000,
+    "office_type": "tech_park_workshop",
+    "available_roles": [
+      "hardware_engineer",
+      "embedded_developer",
+      "industrial_designer",
+      "qa_tester",
+      "operations",
+      "supply_chain"
+    ],
+    "starter_project_template": "iot_device_prototype",
+    "revenue_streams": [
+      "device_sales",
+      "accessories",
+      "service_contract",
+      "software_license"
+    ]
+  }
+]

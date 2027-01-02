@@ -1,0 +1,408 @@
+# Empire Tycoon — Game Design Document
+
+**Document version:** 0.4.0 (design pivot)
+**Current prototype version:** 0.15.0
+**Platform:** Android first
+**Engine:** Godot 4.x / GDScript
+**Orientation:** Landscape
+**Mode:** Single-player, offline-first
+**Visual direction:** Modern 2D
+**Difficulty:** Casual
+**Gameplay style:** Hybrid — character exploration plus management UI
+
+## 1. High concept
+
+Build a business empire from a small technology startup in Nova City. At the beginning of a new game, the player chooses the startup's initial industry: Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT. Over time, the player can diversify into education, healthcare, hospitality, retail, property, logistics, manufacturing, energy, and other sectors through new ventures, investment, partnerships, acquisitions, and family-business connections. The endgame is a portfolio of companies—not a technology-only career.
+
+**Business management is the main game (approximately 80–90% of the experience), while character movement and city exploration provide context, discovery, and face-to-face interactions.** The avatar is a founder and business owner, not a character-needs simulator.
+
+The game takes high-level inspiration from business and game-development tycoon games, but uses original systems, content, UI, and visual assets.
+
+## 2. Design pillars
+
+1. **Technology-first start:** every new game begins as a technology startup; the player chooses the initial industry rather than being forced into a restaurant or a single fixed business.
+2. **Hybrid gameplay:** move the founder around the office and city, interact with locations and people, and use focused management screens for deeper decisions.
+3. **One shared business foundation:** finance, staff, projects, reputation, properties, time, and progression are reusable across industries.
+4. **Distinct industry loops:** products, production workflows, customers, and revenue models differ by industry; industries must not be simple visual reskins.
+5. **Mobile-friendly clarity:** readable dashboards, clear financial feedback, large touch targets, and low-friction controls.
+6. **Long-term growth:** progress from a small startup to a multi-company technology group and eventually a diversified holding company.
+7. **Offline ownership:** core simulation and local save/load work without an internet connection.
+
+## 3. New-game flow and starting company
+
+The opening flow should be short and understandable:
+
+1. Create the founder profile (name and basic appearance).
+2. Choose one starting industry.
+3. Review a concise description of the industry, its early product loop, risk profile, and main revenue sources.
+4. Name the startup.
+5. Start with limited capital, a small rented office, basic equipment, low reputation, and a small initial team or the ability to recruit the first employees.
+
+Starting capital and balancing values are placeholders until playtesting. Do not hardcode a single industry into the core state model.
+
+### Starting industries
+
+| Industry | Early product / service loop | Main revenue sources | Core specialties |
+|---|---|---|---|
+| Game Development | Plan, develop, test, market, and launch a game | Sales, royalties, DLC, publishing and contract work | Programmer, game designer, artist, sound designer, QA, producer |
+| Software House | Find a client brief, estimate, build, test, deliver, and support software | Project fees, maintenance, licensing, SaaS subscriptions | Software developer, UI/UX designer, QA, analyst, project manager |
+| AI & Automation | Identify a use case, prototype, train/configure, validate, deploy, and maintain a solution | Implementation fees, licenses, recurring subscriptions | AI/ML engineer, data specialist, automation developer, QA, consultant |
+| Digital Media | Plan, produce, publish, grow an audience, and monetize content or a platform | Advertising, subscriptions, sponsorships, content licensing | Content creator, editor, designer, developer, marketing |
+| Hardware & IoT | Design a prototype, source components, test, manufacture, and sell devices | Device sales, service, accessories, software and licensing | Hardware engineer, embedded developer, industrial designer, QA, operations |
+
+The first MVP should make the selection meaningful, but it does not need to fully simulate every industry at launch. Build the shared startup loop first, then implement industry modules in controlled slices. At least two contrasting industry loops should be playable before calling the industry choice fully validated.
+
+## 4. Player and character
+
+The player creates a lightweight avatar with a name, gender, face, hair, skin tone, clothing, and accessories. Visual customization can expand over time.
+
+Business skills are the character's main progression layer:
+
+- **Leadership:** employee productivity and team cohesion.
+- **Finance:** cost control and financial efficiency.
+- **Marketing:** demand, audience growth, and sales.
+- **Negotiation:** contract, partnership, investment, and acquisition terms.
+- **Management:** project delivery and overall company performance.
+- **Networking:** quality and frequency of business opportunities.
+
+Skills improve through business activity, milestones, projects, and events. There are no mandatory hunger, thirst, sleep, gym, hobby, or daily-routine meters.
+
+## 5. World and hybrid gameplay
+
+The long-term world is Nova City, with these planned districts:
+
+- Residential Edge
+- Commercial District
+- Downtown / Financial District
+- Entertainment District
+- Industrial Zone
+- Technology Park
+
+The city is a navigable space that supports business play rather than a separate life simulator. The player can move around the office and city, inspect properties, visit owned companies, interact with NPCs, meet clients and investors, and encounter opportunities.
+
+### Hybrid interaction model
+
+- **Character mode:** tap-to-move, touch-to-interact, and simple navigation around the office/city.
+- **Management mode:** dashboards and focused screens for company, projects, staff, finance, products, and progression.
+- **Context actions:** interacting with a person, desk, meeting room, office upgrade, or property opens the relevant management or dialogue screen.
+- **Mobile-first:** avoid precision platforming, tiny controls, or requiring constant manual movement to perform routine management.
+
+The office should be the initial safe hub. The first playable slice can use a compact office interior and a schematic city map; richer interiors and NPC animation can be added later.
+
+## 6. Property and office system
+
+Property is a strategic business decision, not only a visual location.
+
+Each property defines its deposit or purchase price, rent, district, demand/accessibility modifiers, setup cost, capacity, upgrade options, and map position. Early properties should include small startup offices and flexible commercial units rather than restaurant-specific storefronts.
+
+The first slice limits the player to one rented office and one active company. Multi-office ownership, branches, and property acquisition are later milestones.
+
+Property effects should be industry-neutral where possible. Examples include:
+- Office capacity affects the number of employees.
+- District/accessibility can influence hiring, client access, networking, or demand depending on industry.
+- Equipment and room upgrades unlock project capacity or improve productivity.
+
+## 7. Business and product systems
+
+### Shared company foundation
+
+All industries use a common company model:
+- Company identity, industry, reputation, valuation, and status.
+- Cash, revenue, operating costs, payroll, rent, and profit.
+- Employees, roles, skills, salary, loyalty, and capacity.
+- Projects/products, progress, quality, deadlines, and outcomes.
+- Marketing, customer/audience demand, and market trends.
+- Contracts, opportunities, partners, and investors.
+- Office/property ownership and upgrades.
+
+### Industry-specific gameplay modules
+
+| Industry | Main loop | Distinctive mechanics |
+|---|---|---|
+| Game Development | Concept → team assignment → development → QA/bug fixing → launch → sales | Genre, theme, platform, audience, scope, quality, review estimate, launch price, marketing, publisher visibility/revenue share, a 30-day sales curve, post-launch updates, DLC expansions, sequel projects, and franchise revenue tracking |
+| Software House | Lead → proposal → estimate → development → QA → delivery → support | Client requirements, scope, deadline, project fee, change requests, client satisfaction |
+| AI & Automation | Use case → prototype → validation → deployment → recurring support | Data readiness, model/solution quality, compute/operating cost, accuracy, adoption, subscription |
+| Digital Media | Plan → produce → publish → audience growth → monetize | Content category, consistency, reach, engagement, advertiser fit, subscription |
+| Hardware & IoT | Design → prototype → test → production → distribution → support | BOM/component cost, manufacturing capacity, defects, inventory, warranty and unit margin |
+
+### Product/project outcome
+
+Outcomes should be driven by understandable factors:
+- Team specialty and skill fit.
+- Budget and time allocated.
+- Scope and complexity.
+- Product quality and testing.
+- Marketing and reputation.
+- Market demand, trends, competition, and timing.
+
+Avoid opaque random outcomes. Show players a forecast or risk indicator before committing to a major project.
+
+## 8. Employees
+
+Employees have a role, specialty, experience, productivity, loyalty, salary, and skill profile. Hiring should be driven by company needs and project requirements.
+
+Shared career levels: Staff, Specialist, Supervisor, Manager, Director, and CEO.
+
+Initial technology specialties include:
+- Programmer / Software Developer
+- Game Designer
+- 2D / 3D Artist
+- Sound Designer / Composer
+- QA Tester
+- UI/UX Designer
+- AI / Data Specialist
+- Hardware / Embedded Engineer
+- Producer / Project Manager
+- Marketing / Publisher / Sales
+
+Not every role is available to every industry. The industry catalog determines relevant roles. Recruitment, payroll, and capacity are shared systems; training, promotion, salary adjustment, dismissal, resignation, and performance reviews can be introduced incrementally.
+
+## 9. Business opportunities, clients, and investors
+
+The game—not the player—generates opportunities based on reputation, wealth, industry, skills, relationships, city development, and progression.
+
+Potential sources include clients, investors, entrepreneurs, consultants, partners, universities, suppliers, family-owned groups, and competitors. Opportunities can introduce businesses outside the founder's original technology industry. The player can accept or reject opportunities in the first iteration; negotiation, equity terms, joint ventures, and partnership structures are later extensions.
+
+### Long-term business sectors
+
+The business catalog is designed to grow beyond technology. Examples include:
+
+| Sector | Example businesses | Distinctive management focus |
+|---|---|---|
+| Education | School, university, vocational college, training center | Admissions, tuition, educators, curriculum, facilities, accreditation and reputation |
+| Healthcare | Clinic, hospital, laboratory, pharmacy network | Medical staff, capacity, equipment, service quality, compliance, patient trust and operating costs |
+| Hospitality & Lifestyle | Restaurant, cafe, bakery, hotel, resort, gym, salon | Menu/service mix, occupancy, inventory, staffing, customer satisfaction and location |
+| Retail & Commerce | Supermarket, fashion, electronics, e-commerce | Procurement, stock, pricing, logistics, sales channels and margins |
+| Property & Infrastructure | Property developer, rental portfolio, mall, construction | Land, projects, financing, occupancy, contractors and asset value |
+| Transport & Logistics | Courier, warehouse, taxi, airline, fleet services | Fleet, routes, utilization, maintenance, fuel and delivery performance |
+| Industrial & Energy | Manufacturing, technology hardware, energy services | Production capacity, raw materials, quality, supply chain and capital expenditure |
+
+These are long-term catalog families, not a promise that every business is playable in the first release. Each family should get its own focused loop while reusing finance, staff, property, reputation, time, and portfolio systems. The game should prefer opportunity-driven access over rigid level gates: capital, reputation, relevant expertise, licenses/requirements, and available partners determine whether an opportunity is viable.
+
+Opportunities should match the player's industry and current company capability. Cross-industry opportunities can become a path to expansion.
+
+## 10. Career progression and economy
+
+Career tiers:
+
+1. Beginner
+2. Small Entrepreneur
+3. Established Owner
+4. Business Executive
+5. Business Tycoon
+6. Industrial Magnate
+7. Conglomerate Owner
+
+Unlocks consider revenue, reputation, valuation, employees, products, contracts, branches, and achievements.
+
+Core financial categories include payroll, office rent, equipment, research/development, production or hosting costs, marketing, taxes, support, and financing. Revenue differs by industry but flows into the shared company ledger.
+
+Competitor companies can launch products, win clients, change prices, attract employees, expand, and struggle financially. Their behavior should remain understandable and forgiving at casual difficulty.
+
+## 11. UI and visual direction
+
+Primary navigation: Dashboard, City, Company, Projects/Products, Employees, Finance, Career, and Profile.
+
+The UI should maintain a clear distinction between:
+- **World view:** avatar, office, city, NPCs, and interactive objects.
+- **Management view:** information-dense but readable screens with summaries, drill-down details, and clear actions.
+
+Use consistent Rupiah formatting, large touch targets, short labels, contextual help, and confirmation for costly irreversible actions. The current build uses vector-drawn placeholder city art; character sprites, animated NPCs, detailed office art, and final visual assets are future polish work.
+
+## 12. MVP scope and acceptance
+
+### MVP target
+
+- New-game flow with founder profile and initial industry selection.
+- One playable avatar and basic appearance setup.
+- Hybrid controls: tap-to-move in a compact office/city and management menus.
+- One startup office with rent, capacity, and basic upgrades.
+- Shared company state, finance ledger, staff roster, and daily/weekly time simulation.
+- Basic project/product workflow with progress, cost, quality, and outcome.
+- Industry-specific catalog data and at least two playable, meaningfully different industry loops.
+- Recruitment and payroll with industry-relevant employee roles.
+- Basic marketing, reputation, demand, and opportunities.
+- Reliable local save/load and offline play.
+- Android-friendly landscape UI and touch controls.
+
+### Acceptance checks
+
+- Player can create a founder profile and select one of the available starting industries.
+- The selected industry persists after save/load and controls the initial catalog and available roles.
+- Player can enter the office, move the avatar, and interact with at least one object/NPC.
+- Player can open management screens and manage the company without needing to move the avatar for every routine action.
+- Player can rent/start with an office, recruit employees, and see payroll affect finances.
+- Player can create and complete an industry-appropriate product/project.
+- Project outcomes visibly respond to team fit, scope, budget/time, quality, and marketing.
+- Revenue, costs, and profit are understandable and update through time simulation.
+- At least two industry loops have distinct mechanics rather than only different labels.
+- Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
+- Core game loop works offline and is usable in landscape on Android.
+
+## 13. Current prototype implementation (0.15.0)
+
+The 0.14.0 Software House module adds a client proposal and brief, explicit contract acceptance, contract value/deadline/acceptance criteria, milestone billing, paid scope changes, deadline penalties, delivery acceptance, and recurring maintenance with daily support costs.
+
+The 0.15.0 AI & Automation module adds use-case discovery, data-readiness scoring, prototype iterations, accuracy validation with bounded rework, adoption forecasting, deployment cost, implementation-fee revenue, and recurring subscription billing with daily compute/support costs.
+
+The 0.10.0 slice extends the Game Studio market loop with live player reviews, sentiment-driven sales, recoupable publisher advances, platform store economics, campaign attribution, and negotiable publisher contract packages. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use shared starter project templates.
+
+Implemented in 0.6.0:
+- All 0.4.0 New Game, startup company, office, candidate recruitment, and version 4 save features.
+- Five industry-specific starter project templates and shared project simulation.
+- Game Studio concept setup: genre, theme, target platform, target audience, and project scope.
+- Small, Standard, and Ambitious scope trade-offs affecting setup cost, duration, ongoing project costs, and launch revenue potential.
+- Game Studio-specific development stage with team-influenced progress and quality.
+- Dedicated QA phase with remaining QA days and open bug count.
+- QA specialists reduce more bugs per QA day and contribute to quality.
+- Manual launch decision after QA passes.
+- Configurable launch price with a price-elasticity effect on forecast unit sales.
+- Player review score and estimated review count based on game quality and company reputation.
+- Organic/community/paid marketing campaign choices with upfront campaign costs and different demand/review-volume multipliers.
+- Self-publishing, indie publisher, and major publisher options with different visibility multipliers, revenue shares, and upfront recoupable advances.
+- Negotiable Standard Offer, Lower Royalty, and Marketing Support packages that adjust publisher royalty share, advance, visibility contribution, and contract duration.
+- Publisher advance credited to company cash at launch; accrued publisher royalties recoup the outstanding advance before any cash royalty payout is made.
+- Selected contract package and effective negotiated terms are stored on the launched game and shown in its contract summary.
+- Separate tracking for publisher royalty accrual, advance recoupment, outstanding advance, and cash actually paid to the publisher.
+- Forecast preview for player rating, estimated units, gross revenue, publisher royalty accrual, royalty cash payout after advance recoupment, studio net sales, publisher advance, campaign cost, and remaining cash.
+- A 30-day decaying sales curve with daily units sold, gross sales, publisher share, and studio net revenue.
+- Continued daily company simulation during the sales window, including office rent and payroll costs.
+- Project UI for concept setup, development, QA, launch strategy, live review samples/sentiment, publisher contract/advance balances, sales progress, and final market results.
+- Automated Game Development smoke tests for concept validation, scope trade-offs, development, QA, pricing, campaign/publisher comparisons, live positive/negative review sentiment, review-driven daily sales, recoupable advances, forecast reconciliation, and the complete sales curve.
+
+Retained from the 0.3.0 baseline:
+- Godot landscape project scaffold and dashboard/navigation patterns.
+- Tap-to-move avatar marker and schematic Nova City map interaction.
+- Local JSON save with backup recovery.
+- Restaurant economy and hospitality data for legacy-save compatibility only.
+
+Validated in CI:
+- Godot 4.3.0 project import and headless startup.
+- Existing economy/data smoke test.
+- Startup foundation smoke test, including version 3 legacy-save detection and version 4 legacy-mode persistence.
+- Shared project simulation smoke test for all five starting industries, including the Game Studio release-to-sales route.
+- AI & Automation pipeline smoke test for data readiness, prototype iteration, accuracy validation, deployment, compute costs, implementation revenue, and recurring subscriptions.
+- Game Development gameplay smoke test for concept validation, scope trade-offs, development, QA/bug fixing, launch review estimate, live review snippets/sentiment, rating-driven daily sales, price elasticity, marketing spend, publisher contract/advance terms, royalty recoupment, forecast reconciliation, daily sales, and final units/revenue.
+
+Not yet implemented or verified:
+- Reviewer identities/profiles, a larger varied review feed, sentiment trend analytics, and more detailed reputation effects.
+- Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
+- Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
+- Game Studio, Software House, and AI & Automation are implemented as distinct playable modules; Digital Media and Hardware & IoT still need their deeper specialized mechanics.
+- A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
+- Automated full live GameState save/load round-trip and legacy-save recovery tests.
+- Android export, APK artifact verification, installation, and physical-device testing.
+
+## 14. Revised implementation roadmap
+
+### Phase 0 — Design and architecture pivot
+- Update GDD, architecture, README, and changelog.
+- Define industry identifiers, shared company schema, product/project schema, and industry catalogs.
+- Audit existing restaurant-specific code and mark reusable versus replaceable components.
+- Keep current Draft PR unmerged until the pivot implementation is tested.
+
+### Phase 1 — Startup foundation
+- [x] Define data-driven catalogs for five starting technology industries.
+- [x] Define the long-term business-sector catalog and initial startup office options.
+- [x] Add a generic company model with explicit ownership and management appointment records.
+- [x] Add headless smoke coverage for catalog integrity and company ownership totals.
+- [x] Add new-game industry selection and persist the selected industry.
+- [x] Introduce the generic company model into live GameState and startup setup flow.
+- [x] Replace the new-game restaurant storefront flow with startup office properties.
+- [x] Add industry-specific candidate pools and employee capacity checks.
+- [x] Keep version 3 restaurant saves in legacy mode without silently converting them.
+- [ ] Add a unified finance ledger and richer industry-aware day simulation.
+
+### Phase 2 — Hybrid office and city
+- Add a compact office interior as the first hub.
+- Make the founder avatar controllable by tap-to-move.
+- Add contextual interactions for desk, computer, meeting area, office upgrade, and NPC.
+- Keep dashboard and management screens accessible from navigation at all times.
+- Reuse the city/property map where practical, replacing restaurant-specific property labels and balancing.
+
+### Phase 3 — Shared project and product engine
+- [x] Add shared project creation from an industry-specific template.
+- [x] Persist project name, industry/template, duration, progress, team assignment, daily operating cost, quality, and completion revenue.
+- [x] Simulate project progress and daily project/office/payroll costs independently from UI.
+- [x] Calculate initial progress and quality modifiers from assigned employee productivity and experience.
+- [x] Add project management UI for starting projects, viewing progress, and advancing a project day.
+- [x] Add project lifecycle smoke tests for all five starting industries.
+- [x] Add game-specific scope choices with cost/time/revenue trade-offs.
+- [x] Add Game Studio QA and bug fixing as a distinct stage before launch.
+- [x] Add a launch action and quality/reputation-based initial launch revenue.
+- [ ] Expand project choices with budget allocation, milestones, deeper QA/rework, and market conditions.
+- [x] Add review score estimates, launch pricing, marketing choices, publisher terms, and a decaying sales curve.
+- [x] Add written player review messages, campaign performance analytics, post-launch updates, DLC expansion lifecycle, and sequel/franchise lineage.
+- [ ] Add recurring revenue, client support, and repeat projects.
+
+### Phase 4 — Industry modules
+- [x] Implement the Game Development loop: concept, scope, development, QA/bug fixing, launch pricing, marketing, publisher terms, and sales curve.
+- [~] Add written player reviews, campaign attribution, and three publisher negotiation packages.
+- [x] Add contract renewal/termination, post-launch support, updates, DLC, and sequel/franchise foundations.
+- Implement Software House as a contrasting client-project module.
+- Keep AI & Automation, Digital Media, and Hardware & IoT as selectable industry definitions with clearly disclosed limited MVP depth until their modules are implemented.
+- Do not claim all five industries are fully playable until each has a distinct tested loop.
+
+### Phase 5 — Growth and opportunity
+- Add clients, investors, contracts, partnerships, and generated opportunities.
+- Add marketing, market trends, competitors, and career unlocks.
+- Add office upgrades, larger properties, and additional teams.
+
+### Phase 6 — Android validation and polish
+- Run automated Godot import/startup and simulation smoke tests.
+- Configure Android export and build an APK.
+- Verify the APK artifact before sharing it.
+- Test touch targets, safe areas, layout, performance, save/load, and offline behavior on a physical device.
+
+## 15. Deferred scope
+
+Advanced multi-company holding operations, advanced competitor AI, acquisitions, marriage, infidelity, children, inheritance, and succession remain post-MVP. The architecture should keep these systems modular so they can be introduced without turning the game into a daily household-management simulator.
+
+## 16. Cross-industry expansion and business portfolio
+
+The player's starting industry is a beginning, not a permanent restriction. New business lines can be entered through:
+
+- Starting a new company with sufficient capital and suitable expertise.
+- An opportunity offered by an investor, client, supplier, consultant, or city contact.
+- Acquiring an existing company or taking a stake in it.
+- Forming a joint venture or strategic partnership.
+- A spouse or family connection introducing an independently owned family business.
+
+The player should be able to own several companies across unrelated sectors. A central portfolio/holding-company view summarizes subsidiaries, ownership shares, appointed executives, cash flow, valuation, and risks. Each company retains its own operating team and industry-specific management loop. The player should be able to delegate daily operations to managers/CEOs and intervene in strategic decisions.
+
+Expansion should be paced by readiness rather than arbitrary level locks. Relevant factors include available capital, cash flow, reputation, management capacity, staff expertise, property/facility needs, sector-specific prerequisites, and partner relationships. Some sectors—especially healthcare, education, transport, and energy—can require additional compliance, licenses, qualified personnel, or infrastructure as game mechanics.
+
+## 17. Relationships, family businesses, and playable household
+
+Marriage and family are optional long-term systems. They can create personal storylines and business relationships, but they must not be mandatory for reaching the business endgame.
+
+### Family business relationships
+
+A potential spouse may come from a family that owns one or more businesses, such as a hospital group, restaurant chain, hotel, school, or property company. Relationship progression can create introductions and opportunities to collaborate. Marriage does not automatically transfer ownership. The family business remains a separate legal/ownership entity unless the story and explicit business decisions establish shares, inheritance, a merger, or a management appointment.
+
+Possible roles for the founder include external technology partner, investor, board member, minority shareholder, co-owner, appointed director, or temporary operator. The spouse may also join the founder's company, lead a family company, or pursue an independent career.
+
+### Playable household characters
+
+A later milestone may allow the player to switch control between the founder and an eligible spouse (and, much later, adult heirs). Each playable character has their own:
+
+- Identity, appearance, skills, experience, relationships, and reputation.
+- Career, current position, employer/company affiliation, and management authority.
+- Active location and current task/context.
+
+Switching characters changes whose avatar and direct-management perspective the player controls. It does not silently transfer company ownership, cash, employee contracts, or authority. Actions available to a character depend on their role, shares, board authority, family agreements, and company permissions. For example, the founder may manage the technology group while the spouse manages the family hospital group; the player can switch between them and oversee both businesses through the portfolio screen.
+
+Character switching should be an optional strategic feature, not a requirement to keep every business alive. Appointed managers and CEOs continue normal operations while a character is focused elsewhere.
+
+### Family conflict and legacy
+
+Optional systems may include trust, disagreements, separation, divorce, infidelity, succession, and inheritance. Consequences should be contextual and understandable. A relationship event must not automatically seize or destroy a company; ownership agreements, legal structures, family decisions, and succession plans determine business outcomes.
+
+
+## Publisher contract lifecycle (Game Studio)
+
+Publisher agreements have an explicit lifecycle independent of the initial 30-day sales simulation. Each in-game day reduces the remaining contract term; the contract expires automatically when the countdown reaches zero. While active, the publisher royalty share applies to sales. After expiry or termination, new sales no longer accrue publisher royalties.
+
+An expired agreement can be renewed using one of the existing negotiation packages. Renewal changes the royalty share and term but does not issue a second upfront advance. The original outstanding advance remains tracked and can continue to be recouped by future product revenue.
+
+The player may close an active or expired agreement by settling the entire unrecouped advance balance. This buyout is charged immediately, clears the advance liability, and ends future publisher royalty obligations. The game records signed, renewed, and terminated contract events for reporting and future content lifecycle systems.

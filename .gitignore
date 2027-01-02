@@ -1,0 +1,15 @@
+# Godot generated files
+.godot/
+.import/
+
+# Exported builds
+/build/
+/dist/
+*.apk
+*.aab
+*.pck
+
+# Local editor/user files
+*.translation
+.DS_Store
+Thumbs.db

@@ -1,0 +1,93 @@
+name: Godot Validation
+
+on:
+  # Keep feature-branch validation on pull_request only to avoid duplicate
+  # push + pull_request runs for the same commit.
+  push:
+    branches:
+      - main
+    paths:
+      - '**.gd'
+      - '**.json'
+      - '**.tscn'
+      - '**.tres'
+      - 'project.godot'
+      - '.github/workflows/godot-validation.yml'
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'data/**'
+      - 'tests/**'
+      - 'addons/**'
+  pull_request:
+    branches:
+      - main
+      - feature/mvp-foundation
+      - 'fix/**'
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '**.gd'
+      - '**.json'
+      - '**.tscn'
+      - '**.tres'
+      - 'project.godot'
+      - '.github/workflows/godot-validation.yml'
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'data/**'
+      - 'tests/**'
+      - 'addons/**'
+  # Allows a manual retry from the Actions tab when runner dispatch recovers.
+  workflow_dispatch:
+
+# Only the newest validation for a given branch/PR should occupy a runner.
+concurrency:
+  group: godot-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Godot 4.3.0
+        uses: chickensoft-games/setup-godot@v2.4.3
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: false
+
+      - name: Show Godot version
+        run: godot --version
+
+      - name: Import project and validate resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Run project headlessly
+        run: godot --headless --path . --quit-after 3
+
+      - name: Run economy and data smoke tests
+        run: godot --headless --path . --script tests/economy_smoke_test.gd
+
+      - name: Run startup foundation smoke tests
+        run: godot --headless --path . --script tests/startup_foundation_smoke_test.gd
+
+      - name: Run project simulation smoke tests
+        run: godot --headless --path . --script tests/project_simulation_smoke_test.gd
+
+      - name: Run Game Development gameplay smoke tests
+        run: godot --headless --path . --script tests/game_development_smoke_test.gd
+
+
+      - name: Run Software House contract smoke tests
+        run: godot --headless --path . --script tests/software_house_smoke_test.gd
+
+      - name: Run AI and Automation pipeline smoke tests
+        run: godot --headless --path . --script tests/ai_automation_smoke_test.gd

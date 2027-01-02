@@ -1,0 +1,197 @@
+{
+  "pricing": {
+    "reference_price": 69000,
+    "minimum_price": 9000,
+    "maximum_price": 249000,
+    "step": 1000,
+    "default_price": 69000,
+    "price_elasticity": 0.72
+  },
+  "sales": {
+    "duration_days": 30,
+    "daily_decay_rate": 0.9,
+    "minimum_target_units": 12,
+    "maximum_target_units": 12000
+  },
+  "marketing_campaigns": [
+    {
+      "id": "organic",
+      "name": "Organic Launch",
+      "cost": 0,
+      "demand_multiplier": 1,
+      "review_count_multiplier": 1,
+      "description": "No paid campaign. Rely on your community and store discovery."
+    },
+    {
+      "id": "community_push",
+      "name": "Community Push",
+      "cost": 350000,
+      "demand_multiplier": 1.16,
+      "review_count_multiplier": 1.2,
+      "description": "Small creator and community outreach campaign."
+    },
+    {
+      "id": "digital_campaign",
+      "name": "Digital Launch Campaign",
+      "cost": 1200000,
+      "demand_multiplier": 1.45,
+      "review_count_multiplier": 1.5,
+      "description": "Paid social, creator placements, and launch-week promotion."
+    },
+    {
+      "id": "major_campaign",
+      "name": "Major Launch Campaign",
+      "cost": 2800000,
+      "demand_multiplier": 1.85,
+      "review_count_multiplier": 1.85,
+      "description": "A broad launch campaign designed to create a larger first-week audience."
+    }
+  ],
+  "publishers": [
+    {
+      "id": "self_publish",
+      "name": "Self-publish",
+      "revenue_share": 0,
+      "visibility_multiplier": 1,
+      "advance": 0,
+      "contract_term_days": 0,
+      "advance_recoupable": false,
+      "description": "Keep full sales revenue and manage distribution yourself."
+    },
+    {
+      "id": "indie_publisher",
+      "name": "Indie Publisher",
+      "revenue_share": 0.12,
+      "visibility_multiplier": 1.22,
+      "advance": 1500000,
+      "contract_term_days": 180,
+      "advance_recoupable": true,
+      "description": "Receive a Rp1.500.000 recoupable advance, with 12% of gross sales allocated to the publisher until the advance is recouped."
+    },
+    {
+      "id": "major_publisher",
+      "name": "Major Publisher",
+      "revenue_share": 0.28,
+      "visibility_multiplier": 1.62,
+      "advance": 5000000,
+      "contract_term_days": 365,
+      "advance_recoupable": true,
+      "description": "Receive a Rp5.000.000 recoupable advance, with 28% of gross sales allocated to the publisher until the advance is recouped."
+    }
+  ],
+  "publisher_contract_terms": [
+    {
+      "id": "standard",
+      "name": "Standard Offer",
+      "share_multiplier": 1.0,
+      "advance_multiplier": 1.0,
+      "visibility_multiplier": 1.0,
+      "term_multiplier": 1.0,
+      "description": "Keep the publisher's advertised terms."
+    },
+    {
+      "id": "lower_royalty",
+      "name": "Negotiate Lower Royalty",
+      "share_multiplier": 0.75,
+      "advance_multiplier": 0.75,
+      "visibility_multiplier": 0.95,
+      "term_multiplier": 1.0,
+      "description": "Reduce the publisher's revenue share and advance in exchange for slightly less promotion."
+    },
+    {
+      "id": "marketing_support",
+      "name": "Request More Marketing Support",
+      "share_multiplier": 1.15,
+      "advance_multiplier": 1.35,
+      "visibility_multiplier": 1.20,
+      "term_multiplier": 1.25,
+      "description": "Increase publisher funding and store visibility for a higher royalty share and longer contract."
+    }
+  ],
+  "reviews": {
+    "reviews_per_unit": 0.018,
+    "positive_ratio_base": 0.42,
+    "positive_quality_sensitivity": 0.009,
+    "negative_ratio_base": 0.28,
+    "negative_quality_sensitivity": 0.007,
+    "sales_rating_sensitivity": 0.08,
+    "positive_star_rating": 4.5,
+    "neutral_star_rating": 3,
+    "negative_star_rating": 1.8,
+    "positive_phrases": [
+      "A polished and enjoyable experience.",
+      "A great game with satisfying gameplay.",
+      "The presentation and gameplay work really well.",
+      "I would happily recommend this to other players."
+    ],
+    "neutral_phrases": [
+      "A promising game, although some parts could be better.",
+      "Enjoyable in places, but the experience feels uneven.",
+      "A decent concept that still has room to improve.",
+      "There are good ideas here, mixed with a few rough edges."
+    ],
+    "negative_phrases": [
+      "The experience needs more polish before it feels worth the price.",
+      "I wanted to enjoy it, but several parts felt disappointing.",
+      "The game has potential, but the current experience is frustrating.",
+      "The concept is interesting, though the execution needs work."
+    ]
+  },
+  "post_launch_updates": [
+    {"id":"hotfix","name":"Critical Bug Fix","duration_days":2,"upfront_cost":250000,"daily_cost":50000,"quality_delta":3.0,"review_score_delta":0.25,"reputation_delta":0.35,"description":"Resolve critical issues and improve the immediate player experience."},
+    {"id":"stability_patch","name":"Quality & Stability Patch","duration_days":4,"upfront_cost":500000,"daily_cost":75000,"quality_delta":8.0,"review_score_delta":0.6,"reputation_delta":0.8,"description":"Fix reported bugs, improve stability, and rebuild player confidence."},
+    {"id":"major_update","name":"Major Post-Launch Update","duration_days":7,"upfront_cost":1200000,"daily_cost":100000,"quality_delta":12.0,"review_score_delta":1.0,"reputation_delta":1.2,"description":"A larger quality and feature update with a longer development cycle."}
+  ],
+  "dlc_options": [
+    {"id":"expansion_pack","name":"Expansion Pack","duration_days":5,"development_cost":650000,"price":29000,"demand_multiplier":0.55,"quality_bonus":3.0,"description":"A substantial new chapter or feature set for the released game."},
+    {"id":"premium_expansion","name":"Premium Expansion","duration_days":9,"development_cost":1400000,"price":49000,"demand_multiplier":0.85,"quality_bonus":6.0,"description":"A larger expansion with more content and a stronger returning-player offer."}
+  ],
+  "distribution_stores": [
+    {
+      "id": "direct_distribution",
+      "name": "Direct Distribution",
+      "supported_platforms": [
+        "pc",
+        "mobile",
+        "console"
+      ],
+      "platform_fee_rate": 0.05,
+      "listing_fee": 0,
+      "visibility_multiplier": 0.92,
+      "description": "Publish directly with a lower platform fee but less built-in store discovery."
+    },
+    {
+      "id": "indie_pc_store",
+      "name": "Indie PC Storefront",
+      "supported_platforms": [
+        "pc"
+      ],
+      "platform_fee_rate": 0.12,
+      "listing_fee": 250000,
+      "visibility_multiplier": 1.2,
+      "description": "PC-focused storefront with stronger discovery and a 12% platform fee."
+    },
+    {
+      "id": "mobile_app_store",
+      "name": "Mobile App Store",
+      "supported_platforms": [
+        "mobile"
+      ],
+      "platform_fee_rate": 0.15,
+      "listing_fee": 300000,
+      "visibility_multiplier": 1.12,
+      "description": "Mobile storefront with broad reach and a 15% platform fee."
+    },
+    {
+      "id": "console_marketplace",
+      "name": "Console Marketplace",
+      "supported_platforms": [
+        "console"
+      ],
+      "platform_fee_rate": 0.2,
+      "listing_fee": 600000,
+      "visibility_multiplier": 1.25,
+      "description": "Console storefront with higher discovery potential and a 20% platform fee."
+    }
+  ]
+}

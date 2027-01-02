@@ -1,0 +1,121 @@
+[
+  {
+    "id": "game_prototype",
+    "industry_id": "game_dev",
+    "name": "Original Game Prototype",
+    "default_project_name": "My First Game",
+    "description": "Develop a small original game prototype and prepare it for a first public launch.",
+    "required_roles": [
+      "programmer",
+      "game_designer"
+    ],
+    "duration_days": 8,
+    "setup_cost": 1200000,
+    "daily_operating_cost": 110000,
+    "base_daily_progress": 13,
+    "base_quality": 58,
+    "base_completion_revenue": 7800000,
+    "revenue_model": "game_sales",
+    "support_roles": [
+      "2d_artist",
+      "sound_designer",
+      "qa_tester",
+      "producer",
+      "marketing"
+    ]
+  },
+  {
+    "id": "client_application",
+    "industry_id": "software_house",
+    "name": "Client Application Project",
+    "default_project_name": "First Client App",
+    "description": "Build a small client application with clear scope, implementation, and quality checks.",
+    "required_roles": [
+      "software_developer",
+      "ui_ux_designer"
+    ],
+    "duration_days": 7,
+    "setup_cost": 900000,
+    "daily_operating_cost": 95000,
+    "base_daily_progress": 15,
+    "base_quality": 62,
+    "base_completion_revenue": 9200000,
+    "revenue_model": "project_fee",
+    "sample_client_name": "Northstar Retail Group",
+    "client_brief": "Build a responsive customer and inventory management application with role-based access, reporting, and a documented handover.",
+    "contract_value": 9200000,
+    "deadline_days": 11,
+    "acceptance_threshold": 68,
+    "milestone_payments": [
+      0.3,
+      0.4,
+      0.3
+    ],
+    "maintenance_monthly_fee": 450000,
+    "maintenance_cost_per_day": 65000
+  },
+  {
+    "id": "automation_prototype",
+    "industry_id": "ai_automation",
+    "name": "AI Automation Prototype",
+    "default_project_name": "First Automation Solution",
+    "description": "Prototype an automation solution, validate its output, and prepare a customer demonstration.",
+    "required_roles": [
+      "ai_engineer",
+      "automation_developer"
+    ],
+    "duration_days": 9,
+    "setup_cost": 1600000,
+    "daily_operating_cost": 145000,
+    "base_daily_progress": 12,
+    "base_quality": 60,
+    "base_completion_revenue": 12500000,
+    "revenue_model": "implementation_fee",
+    "use_case_name": "Invoice & Operations Automation",
+    "use_case_description": "Automate invoice intake, data extraction, validation, and routing for a small business operations team.",
+    "data_readiness_score": 76,
+    "data_readiness_threshold": 68,
+    "target_accuracy": 78,
+    "discovery_days": 2,
+    "compute_cost_per_day": 110000,
+    "deployment_cost": 950000,
+    "implementation_fee": 12500000,
+    "subscription_monthly_fee": 720000
+  },
+  {
+    "id": "content_channel",
+    "industry_id": "digital_media",
+    "name": "Digital Content Channel",
+    "default_project_name": "First Content Channel",
+    "description": "Prepare a content identity, produce an initial batch, publish, and establish an audience.",
+    "required_roles": [
+      "content_creator",
+      "video_editor"
+    ],
+    "duration_days": 5,
+    "setup_cost": 450000,
+    "daily_operating_cost": 55000,
+    "base_daily_progress": 21,
+    "base_quality": 55,
+    "base_completion_revenue": 2700000,
+    "revenue_model": "advertising_sponsorship"
+  },
+  {
+    "id": "iot_device_prototype",
+    "industry_id": "hardware_iot",
+    "name": "IoT Device Prototype",
+    "default_project_name": "First IoT Device",
+    "description": "Design and assemble a connected-device prototype, test it, and prepare a demo unit.",
+    "required_roles": [
+      "hardware_engineer",
+      "embedded_developer"
+    ],
+    "duration_days": 11,
+    "setup_cost": 2800000,
+    "daily_operating_cost": 210000,
+    "base_daily_progress": 10,
+    "base_quality": 64,
+    "base_completion_revenue": 16800000,
+    "revenue_model": "device_sales"
+  }
+]

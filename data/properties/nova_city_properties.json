@@ -1,0 +1,41 @@
+[
+  {
+    "id": "cedar_shop",
+    "name": "Cedar Street Shop",
+    "district": "Residential Edge",
+    "description": "A modest storefront near apartment buildings. Lower rent and steady neighborhood traffic.",
+    "deposit": 2000000,
+    "daily_rent": 120000,
+    "demand_multiplier": 0.95,
+    "business_startup_cost": 4500000,
+    "default_business_name": "Cedar Corner Bistro",
+    "visual_x": 0.20,
+    "visual_y": 0.29
+  },
+  {
+    "id": "midtown_corner",
+    "name": "Midtown Corner Unit",
+    "district": "Commercial District",
+    "description": "A visible corner location with stronger foot traffic, higher rent, and a larger deposit.",
+    "deposit": 3800000,
+    "daily_rent": 210000,
+    "demand_multiplier": 1.22,
+    "business_startup_cost": 4500000,
+    "default_business_name": "Midtown Table",
+    "visual_x": 0.54,
+    "visual_y": 0.24
+  },
+  {
+    "id": "riverside_foodlot",
+    "name": "Riverside Food Lot",
+    "district": "Entertainment District",
+    "description": "A popular evening destination. High demand potential, but the rent and deposit are highest.",
+    "deposit": 5000000,
+    "daily_rent": 320000,
+    "demand_multiplier": 1.48,
+    "business_startup_cost": 4500000,
+    "default_business_name": "Riverside Kitchen",
+    "visual_x": 0.79,
+    "visual_y": 0.69
+  }
+]
