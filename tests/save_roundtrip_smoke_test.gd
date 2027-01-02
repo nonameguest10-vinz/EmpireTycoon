@@ -9,37 +9,36 @@ const TEST_BACKUP_PATH := "user://empire_tycoon_roundtrip_test.backup.json"
 
 func _init() -> void:
 	_remove_test_files()
-	var checks_passed := true
+	var failures: Array = []
 
 	var original: Variant = _create_test_state()
 	root.add_child(original)
-	if not original.start_new_game(
+	_check(original.has_new_startup == false, "Fresh test GameState unexpectedly loaded a startup.", failures)
+	_check(FileAccess.file_exists(TEST_SAVE_PATH) == false, "The isolated test save path was not applied.", failures)
+
+	var started: bool = original.start_new_game(
 		"QA Founder",
 		"Female",
 		"software_house",
 		"Roundtrip Software",
 		"nova_coworking"
-	):
-		checks_passed = false
-		_finish(original, null, null, checks_passed)
+	)
+	_check(started, "Could not create the Software House test startup.", failures)
+	if not started:
+		_finish(original, null, null, failures)
 		return
 
 	original.set_avatar_style("modern")
-	if not original.hire_employee("soft_dev_01"):
-		checks_passed = false
-	if not original.hire_employee("soft_ux_01"):
-		checks_passed = false
-	if not original.create_project("client_application", "Roundtrip CRM"):
-		checks_passed = false
+	_check(original.hire_employee("soft_dev_01"), "Could not hire the Software Developer test candidate.", failures)
+	_check(original.hire_employee("soft_ux_01"), "Could not hire the UI/UX Designer test candidate.", failures)
+	_check(original.create_project("client_application", "Roundtrip CRM"), "Could not create the Software House test project.", failures)
 
 	var project_id := ""
 	var projects_before: Array = original.get_projects()
-	if projects_before.size() != 1:
-		checks_passed = false
-	else:
+	_check(projects_before.size() == 1, "Expected one project before save.", failures)
+	if projects_before.size() == 1:
 		project_id = str(projects_before[0].get("project_id", ""))
-		if not original.accept_software_proposal(project_id):
-			checks_passed = false
+		_check(original.accept_software_proposal(project_id), "Could not accept the Software House proposal.", failures)
 
 	# Force the most recent complete snapshot into both the primary and backup files.
 	original._save_game()
@@ -50,64 +49,50 @@ func _init() -> void:
 	var expected_ledger: Array = original.finance_ledger.duplicate(true)
 	var expected_style: String = str(original.avatar_style_id)
 	var expected_day: int = int(original.current_day)
-	if expected_projects.size() != 1 or project_id.is_empty():
-		checks_passed = false
-	if expected_ledger.size() < 5:
-		checks_passed = false
-	if FinanceLedger.validate_entries(expected_ledger).size() > 0:
-		checks_passed = false
+	_check(expected_projects.size() == 1 and not project_id.is_empty(), "Project snapshot was incomplete.", failures)
+	_check(expected_ledger.size() >= 5, "Expected funding, office, hiring, and project entries in the finance ledger.", failures)
+	_check(FinanceLedger.validate_entries(expected_ledger).is_empty(), "Finance ledger snapshot failed validation.", failures)
 	var expected_summary: Dictionary = original.get_finance_summary()
-	if int(expected_summary.get("reconciliation_delta", 1)) != 0:
-		checks_passed = false
+	_check(int(expected_summary.get("reconciliation_delta", 1)) == 0, "Original GameState ledger does not reconcile to cash.", failures)
+	_check(FileAccess.file_exists(TEST_SAVE_PATH), "Primary test save file was not written.", failures)
+	_check(FileAccess.file_exists(TEST_BACKUP_PATH), "Backup test save file was not written.", failures)
 
 	var loaded: Variant = _create_test_state()
 	root.add_child(loaded)
-	if not loaded.has_new_startup:
-		checks_passed = false
-	if loaded.cash != expected_cash:
-		checks_passed = false
-	if loaded.player_name != "QA Founder" or loaded.avatar_style_id != expected_style:
-		checks_passed = false
-	if loaded.current_day != expected_day:
-		checks_passed = false
-	if loaded.selected_industry_id != "software_house" or loaded.startup_office_id != "nova_coworking":
-		checks_passed = false
-	if loaded.startup_company != expected_company:
-		checks_passed = false
-	if loaded.hired_employees != expected_employees:
-		checks_passed = false
-	if loaded.get_projects() != expected_projects:
-		checks_passed = false
-	if loaded.finance_ledger != expected_ledger:
-		checks_passed = false
-	if int(loaded.get_finance_summary().get("reconciliation_delta", 1)) != 0:
-		checks_passed = false
+	_check(loaded.has_new_startup, "Round-trip load did not restore startup state.", failures)
+	_check(int(loaded.cash) == expected_cash, "Round-trip load changed company cash.", failures)
+	_check(str(loaded.player_name) == "QA Founder" and str(loaded.avatar_style_id) == expected_style, "Round-trip load changed founder identity or appearance.", failures)
+	_check(int(loaded.current_day) == expected_day, "Round-trip load changed the current day.", failures)
+	_check(str(loaded.selected_industry_id) == "software_house" and str(loaded.startup_office_id) == "nova_coworking", "Round-trip load changed the selected industry or office.", failures)
+	_check(loaded.startup_company == expected_company, "Round-trip load changed company state.", failures)
+	_check(loaded.hired_employees == expected_employees, "Round-trip load changed hired employees.", failures)
+	_check(loaded.get_projects() == expected_projects, "Round-trip load changed project lifecycle state.", failures)
+	_check(loaded.finance_ledger == expected_ledger, "Round-trip load changed finance ledger entries.", failures)
+	_check(int(loaded.get_finance_summary().get("reconciliation_delta", 1)) == 0, "Loaded finance ledger does not reconcile to cash.", failures)
 
 	# Corrupt the primary save. The latest valid backup must restore the same complete state.
 	var corrupt_file := FileAccess.open(TEST_SAVE_PATH, FileAccess.WRITE)
-	if corrupt_file == null:
-		checks_passed = false
-	else:
+	_check(corrupt_file != null, "Could not open the primary test save for corruption.", failures)
+	if corrupt_file != null:
 		corrupt_file.store_string("{ invalid save json")
 		corrupt_file.flush()
 		corrupt_file.close()
 
 	var recovered: Variant = _create_test_state()
 	root.add_child(recovered)
-	if not recovered.has_new_startup:
-		checks_passed = false
-	if recovered.cash != expected_cash:
-		checks_passed = false
-	if recovered.startup_company != expected_company:
-		checks_passed = false
-	if recovered.hired_employees != expected_employees:
-		checks_passed = false
-	if recovered.get_projects() != expected_projects:
-		checks_passed = false
-	if recovered.finance_ledger != expected_ledger:
-		checks_passed = false
+	_check(recovered.has_new_startup, "Backup recovery did not restore startup state.", failures)
+	_check(int(recovered.cash) == expected_cash, "Backup recovery changed company cash.", failures)
+	_check(recovered.startup_company == expected_company, "Backup recovery changed company state.", failures)
+	_check(recovered.hired_employees == expected_employees, "Backup recovery changed hired employees.", failures)
+	_check(recovered.get_projects() == expected_projects, "Backup recovery changed project lifecycle state.", failures)
+	_check(recovered.finance_ledger == expected_ledger, "Backup recovery changed finance ledger entries.", failures)
 
-	_finish(original, loaded, recovered, checks_passed)
+	_finish(original, loaded, recovered, failures)
+
+
+func _check(condition: bool, message: String, failures: Array) -> void:
+	if not condition:
+		failures.append(message)
 
 
 func _create_test_state() -> Variant:
@@ -130,17 +115,15 @@ func _finish(
 	original: Variant,
 	loaded: Variant,
 	recovered: Variant,
-	checks_passed: bool
+	failures: Array
 ) -> void:
-	if is_instance_valid(original):
-		original.free()
-	if is_instance_valid(loaded):
-		loaded.free()
-	if is_instance_valid(recovered):
-		recovered.free()
+	for value in [original, loaded, recovered]:
+		if is_instance_valid(value):
+			value.free()
 	_remove_test_files()
-	if not checks_passed:
-		push_error("Empire Tycoon full save/load and backup-recovery smoke tests failed.")
+	if not failures.is_empty():
+		for failure in failures:
+			push_error("Persistence test: " + str(failure))
 		quit(1)
 		return
 	print("Empire Tycoon persistence tests passed: startup, employees, project lifecycle, finance ledger round-trip, and complete backup recovery.")
