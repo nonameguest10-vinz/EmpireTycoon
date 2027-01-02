@@ -61,6 +61,8 @@ The new-game flow now lets the player:
 - Review the Company Finance screen with categorized funding, operating income, expenses, recent transactions, and a cash-balance reconciliation indicator.
 - Track startup capital, office deposit/setup, hiring fees, project setup, and day-to-day revenue/operating costs in a persistent cash ledger; financing inflows are separated from operating income.
 - Preserve the existing save schema version 4; saves without historical ledger entries start with a transparent opening balance instead of invented transactions.
+- Validate finance transaction signs and every resulting cash balance before accepting a saved journal.
+- Recover both malformed and semantically invalid primary saves from the latest valid backup, then repair the primary file before future saves.
 - Save the selected industry, company, team, founder outfit, project, and finance ledger using save schema version 4.
 
 Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use simplified shared project templates. Full GameState startup/team/project/ledger round-trip and corrupted-primary backup recovery are covered by CI. Final Android APK/device validation has not been completed.
