@@ -132,7 +132,17 @@ static func advance_products(parent: Dictionary, day_number: int) -> Dictionary:
 			var publisher_rate := clampf(float(updated.get("publisher_revenue_share", 0.0)), 0.0, 0.8) if str(updated.get("publisher_contract_status", "none")) == "active" else 0.0
 			var platform_fee := int(round(float(gross) * fee_rate))
 			var publisher_share := int(round(float(gross - platform_fee) * publisher_rate))
-			var net := gross - platform_fee - publisher_share
+			var advance_remaining := maxi(0, int(updated.get("publisher_advance_remaining", 0)))
+			var advance_recouped := mini(advance_remaining, publisher_share) if publisher_rate > 0.0 else 0
+			var publisher_cash_paid := publisher_share - advance_recouped
+			var net := gross - platform_fee - publisher_cash_paid
+			updated["publisher_advance_remaining"] = maxi(0, advance_remaining - advance_recouped)
+			updated["sales_publisher_share_accrued"] = int(updated.get("sales_publisher_share_accrued", 0)) + publisher_share
+			updated["sales_publisher_share_recouped"] = int(updated.get("sales_publisher_share_recouped", 0)) + advance_recouped
+			updated["sales_publisher_cash_paid"] = int(updated.get("sales_publisher_cash_paid", 0)) + publisher_cash_paid
+			product["publisher_share_accrued"] = int(product.get("publisher_share_accrued", 0)) + publisher_share
+			product["publisher_advance_recouped"] = int(product.get("publisher_advance_recouped", 0)) + advance_recouped
+			product["publisher_cash_paid"] = int(product.get("publisher_cash_paid", 0)) + publisher_cash_paid
 			product["sales_units_sold"] = int(product.get("sales_units_sold", 0)) + units
 			product["gross_revenue"] = int(product.get("gross_revenue", 0)) + gross
 			product["net_revenue"] = int(product.get("net_revenue", 0)) + net
