@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.15.0 (AI & Automation pipeline and recurring subscriptions)  
+**Current project version:** 0.16.0 (playable startup office and contextual interactions)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-02
@@ -12,7 +12,7 @@
 
 | Scope | Current estimate | Meaning |
 |---|---:|---|
-| MVP prototype | **59%** | Startup creation, shared project simulation, and the Game Studio concept-to-sales loop now include live review sentiment, publisher advance accounting, campaign analytics, and store distribution fees, negotiated publisher contracts, and contract lifecycle management; office gameplay, deeper industry systems, and Android device validation remain. |
+| MVP prototype | **63%** | Startup creation and three distinct industry loops are in place; the compact office now supports tap-to-move, keyboard movement, contextual object/NPC interactions, and founder appearance presets. Deeper opportunity workflows, broader industry systems, and Android device validation remain. |
 | Full long-term game vision | **28%** | The first industry now includes live market feedback, publisher financing/royalty recoupment, marketing attribution, and platform distribution economics; most additional sectors, portfolio, relationship, and family gameplay is not implemented. |
 
 The MVP estimate weights the major playable pillars: startup creation, hybrid world, shared simulation, industry gameplay, and Android readiness. The full-vision estimate also includes portfolio expansion, acquisitions, family businesses, playable household characters, and long-term succession.
@@ -47,15 +47,15 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [ ] Unified finance ledger with categorized transactions and richer reporting.
 - [ ] New-game difficulty and optional starting-condition settings.
 
-## 3. Hybrid office and city — 20%
+## 3. Hybrid office and city — 55%
 
 - [x] Schematic Nova City map.
 - [x] Tap-to-move avatar marker and basic property selection.
 - [~] Startup office locations shown on the city map.
-- [ ] Playable office interior with readable navigation.
-- [ ] Contextual interactions for desk, computer, meeting room, and office upgrades.
-- [ ] NPC interactions for recruitment, clients, investors, and opportunities.
-- [ ] Founder appearance customization and improved character movement.
+- [x] Compact playable office interior with readable navigation.
+- [~] Contextual interactions for founder desk, project workstation, meeting table, and office entrance; office-upgrade actions remain outstanding.
+- [~] NPC interactions for recruitment and basic business guidance; live client, investor, and generated-opportunity workflows remain outstanding.
+- [~] Founder appearance presets and improved touch/keyboard movement; deeper face, hair, and clothing customization remains outstanding.
 - [ ] Android touch layout and safe-area verification on physical devices.
 
 ## 4. Shared project and simulation engine — 78%
