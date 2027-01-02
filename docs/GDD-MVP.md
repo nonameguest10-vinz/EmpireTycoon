@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.14.0
+**Current prototype version:** 0.15.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
@@ -239,11 +239,13 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.14.0)
+## 13. Current prototype implementation (0.15.0)
 
 The 0.14.0 Software House module adds a client proposal and brief, explicit contract acceptance, contract value/deadline/acceptance criteria, milestone billing, paid scope changes, deadline penalties, delivery acceptance, and recurring maintenance with daily support costs.
 
-The 0.10.0 slice extends the Game Studio market loop with live player reviews, sentiment-driven sales, recoupable publisher advances, platform store economics, campaign attribution, and negotiable publisher contract packages. The other four starting industries still use shared starter project templates and should not yet be considered fully distinct, playable business systems.
+The 0.15.0 AI & Automation module adds use-case discovery, data-readiness scoring, prototype iterations, accuracy validation with bounded rework, adoption forecasting, deployment cost, implementation-fee revenue, and recurring subscription billing with daily compute/support costs.
+
+The 0.10.0 slice extends the Game Studio market loop with live player reviews, sentiment-driven sales, recoupable publisher advances, platform store economics, campaign attribution, and negotiable publisher contract packages. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use shared starter project templates.
 
 Implemented in 0.6.0:
 - All 0.4.0 New Game, startup company, office, candidate recruitment, and version 4 save features.
@@ -279,13 +281,14 @@ Validated in CI:
 - Existing economy/data smoke test.
 - Startup foundation smoke test, including version 3 legacy-save detection and version 4 legacy-mode persistence.
 - Shared project simulation smoke test for all five starting industries, including the Game Studio release-to-sales route.
+- AI & Automation pipeline smoke test for data readiness, prototype iteration, accuracy validation, deployment, compute costs, implementation revenue, and recurring subscriptions.
 - Game Development gameplay smoke test for concept validation, scope trade-offs, development, QA/bug fixing, launch review estimate, live review snippets/sentiment, rating-driven daily sales, price elasticity, marketing spend, publisher contract/advance terms, royalty recoupment, forecast reconciliation, daily sales, and final units/revenue.
 
 Not yet implemented or verified:
 - Reviewer identities/profiles, a larger varied review feed, sentiment trend analytics, and more detailed reputation effects.
 - Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
 - Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
-- Fully distinct gameplay loops for Software House and Game Studio are implemented as first playable modules; AI & Automation, Digital Media, and Hardware & IoT still need their deeper specialized mechanics.
+- Game Studio, Software House, and AI & Automation are implemented as distinct playable modules; Digital Media and Hardware & IoT still need their deeper specialized mechanics.
 - A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
 - Automated full live GameState save/load round-trip and legacy-save recovery tests.
 - Android export, APK artifact verification, installation, and physical-device testing.
