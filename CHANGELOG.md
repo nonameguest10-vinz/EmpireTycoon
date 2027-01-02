@@ -9,6 +9,27 @@
 
 All notable project changes are documented here.
 
+## [0.18.0] - 2027-01-02
+
+### Added
+- Industry-filtered business opportunities for client leads, minority angel investment, and non-dilutive development grants.
+- Client-lead acceptance creates an industry-specific project while preserving explicit proposal acceptance for Software House.
+- Investor acceptance records an investor ownership share, founder dilution, and financing inflow in the finance ledger; accepted offers are not duplicated after save/load.
+- Seven career tiers with transparent revenue, reputation, team-size, and completed-project requirements.
+- Data-driven office upgrades: Team Pod increases employee capacity and Professional Meeting Room improves company reputation.
+- Growth smoke tests for client leads, ownership dilution, grants, career progression, office upgrades, finance reconciliation, and persistence.
+- Android landscape/ARM64 debug export preset and CI workflow for SDK setup, matching Godot templates, APK archive/package/signature verification, and artifact upload.
+
+### Changed
+- Project version updated to 0.18.0.
+- Enabled ETC2/ASTC texture import for Android export.
+- Save schema remains version 4; opportunities, investors, and office-upgrade fields are additive and optional.
+
+### Validation
+- Godot Validation run #389 passed all 12 checks, including growth and Android export configuration.
+- Android Debug APK run #12 exported and verified the APK and uploaded the debug artifact.
+- Physical-device installation and UX/performance testing remain pending.
+
 ## [0.17.0] - 2027-01-02
 
 ### Added
