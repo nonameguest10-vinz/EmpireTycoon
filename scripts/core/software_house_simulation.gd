@@ -131,7 +131,7 @@ static func accept_delivery(project: Dictionary) -> Dictionary:
 	updated["contract_status"] = "accepted"
 	updated["completed_day"] = int(updated.get("completed_day", 0))
 	updated["maintenance_active"] = true
-	updated["completion_revenue"] = maxi(0, int(updated.get("contract_value", 0)) - int(updated.get("contract_revenue_received", 0)) - int(updated.get("contract_penalties", 0)))
+	updated["completion_revenue"] = maxi(0, int(updated.get("contract_value", 0)) - int(updated.get("contract_revenue_received", 0)))
 	updated["contract_revenue_received"] = int(updated.get("contract_revenue_received", 0)) + int(updated["completion_revenue"])
 	return updated
 
