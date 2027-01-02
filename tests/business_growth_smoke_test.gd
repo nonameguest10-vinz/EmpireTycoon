@@ -81,6 +81,9 @@ func _init() -> void:
 	var loaded: Variant = _create_test_state()
 	_check(loaded.has_new_startup, "Growth state did not load after save.", failures)
 	_check(loaded.cash == expected_cash, "Growth save/load changed company cash.", failures)
+	if JSON.stringify(loaded.startup_company) != JSON.stringify(expected_company):
+		print("DEBUG growth save expected=" + JSON.stringify(expected_company))
+		print("DEBUG growth save actual=" + JSON.stringify(loaded.startup_company))
 	_check(JSON.stringify(loaded.startup_company) == JSON.stringify(expected_company), "Growth save/load changed investors, opportunities, projects, or upgrades.", failures)
 
 	var beginner: Dictionary = CareerProgression.get_profile(0, 5.0, 0, 0)
