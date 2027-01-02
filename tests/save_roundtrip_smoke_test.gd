@@ -110,10 +110,10 @@ func _init() -> void:
 	_finish(original, loaded, recovered, checks_passed)
 
 
-func _create_test_state() -> Node:
+func _create_test_state():
 	var state: Node = GameStateScript.new()
-	state.save_file_path = TEST_SAVE_PATH
-	state.backup_file_path = TEST_BACKUP_PATH
+	state.set("save_file_path", TEST_SAVE_PATH)
+	state.set("backup_file_path", TEST_BACKUP_PATH)
 	return state
 
 
