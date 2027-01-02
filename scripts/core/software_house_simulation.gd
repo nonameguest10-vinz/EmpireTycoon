@@ -106,6 +106,8 @@ static func advance_project(project: Dictionary, employees: Array, day_number: i
 	if int(updated.get("contract_days_remaining", 0)) == 0 and float(updated.get("progress", 0.0)) < 100.0:
 		var penalty := int(round(float(updated.get("contract_value", 0)) * 0.05))
 		updated["contract_penalties"] = int(updated.get("contract_penalties", 0)) + penalty
+		daily_cost += penalty
+		updated["total_operating_costs"] = int(updated.get("total_operating_costs", 0)) + penalty
 		updated["contract_deadline_days"] = int(updated.get("contract_deadline_days", 0)) + 3
 		updated["contract_days_remaining"] = 3
 	if float(updated.get("progress", 0.0)) >= 100.0:
