@@ -97,7 +97,7 @@ The city is a navigable space that supports business play rather than a separate
 - **Context actions:** interacting with a person, desk, meeting room, office upgrade, or property opens the relevant management or dialogue screen.
 - **Mobile-first:** avoid precision platforming, tiny controls, or requiring constant manual movement to perform routine management.
 
-The office should be the initial safe hub. The first playable slice can use a compact office interior and a schematic city map; richer interiors and NPC animation can be added later.
+The office is the initial safe hub. The current playable slice includes an original pixel-art office interior and a Nova City district; future expansion adds more enterable buildings, richer NPC schedules, and additional districts.
 
 ## 6. Property and office system
 
@@ -211,13 +211,13 @@ Competitor companies can launch products, win clients, change prices, attract em
 
 ## 11. UI and visual direction
 
-Primary navigation: Dashboard, City, Company, Projects/Products, Employees, Finance, Career, and Profile.
+Exploration is the primary navigation layer: players move between the office and Nova City directly. Compact in-world controls open Company, Team, Projects, and Finance; full management screens provide deeper decisions, opportunities, career progression, and profile settings.
 
 The UI should maintain a clear distinction between:
 - **World view:** avatar, office, city, NPCs, and interactive objects.
 - **Management view:** information-dense but readable screens with summaries, drill-down details, and clear actions.
 
-Use consistent Rupiah formatting, large touch targets, short labels, contextual help, and confirmation for costly irreversible actions. The current build uses vector-drawn placeholder city art; character sprites, animated NPCs, detailed office art, and final visual assets are future polish work.
+Use consistent Rupiah formatting, large touch targets, short labels, contextual help, and confirmation for costly irreversible actions. The current prototype includes original low-resolution pixel-art office and city scenes, a controllable founder sprite, visible employees, ambient pedestrians, traffic, and contextual interaction trays. Further art polish, deeper NPC behaviour, additional interiors, and physical-device layout tuning remain iterative work.
 
 ## 12. MVP scope and acceptance
 
