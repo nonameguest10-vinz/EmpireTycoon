@@ -90,6 +90,7 @@ var employee_count := 0
 var _pixel_texture: ImageTexture
 var _avatar_texture: ImageTexture
 var _animation_clock := 0.0
+var _ambient_clock := 0.0
 var _animation_frame := 0
 var _last_size := Vector2.ZERO
 
@@ -194,6 +195,11 @@ func _process(delta: float) -> void:
 		_animation_clock = 0.0
 		_animation_frame = (_animation_frame + 1) % 4
 		_refresh_avatar_texture()
+		queue_redraw()
+	_ambient_clock += delta
+	if _ambient_clock >= 0.72:
+		_ambient_clock = 0.0
+		_render_pixel_world()
 		queue_redraw()
 
 	var keyboard_direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -323,13 +329,13 @@ func _render_pixel_world() -> void:
 	_px_rect(image, 0, 0, 320, 5, Color("#8a6949"))
 	_px_rect(image, 0, 40, 320, 8, Color("#b67e4f"))
 	_px_rect(image, 0, 46, 320, 194, Color("#a66d45"))
-	for y in range(50, 238, 14):
-		for x in range(4, 318, 18):
-			var tile_color := Color("#d7a36a") if ((x / 18 + y / 14) % 2 == 0) else Color("#cb925b")
-			_px_rect(image, x, y, 17, 13, tile_color)
-			_px_rect(image, x, y + 12, 17, 1, Color("#9c6847", 0.45))
-	for x in range(8, 320, 36):
-		_px_rect(image, x, 48, 1, 188, Color("#9c6847", 0.30))
+	# Diamond floor tiles create the elevated three-quarter room perspective.
+	for row in range(0, 15):
+		var tile_y := 56 + row * 12
+		for column in range(0, 17):
+			var tile_x := 10 + column * 20 + (10 if row % 2 == 1 else 0)
+			var tile_color := Color("#d9a56d") if (row + column) % 2 == 0 else Color("#c98f5c")
+			_draw_floor_diamond(image, tile_x, tile_y, 10, 6, tile_color)
 
 	# Three bright windows and indoor lighting.
 	for window_x in [42, 126, 210]:
@@ -398,7 +404,7 @@ func _render_pixel_world() -> void:
 		_px_rect(image, staff_position.x - 10, staff_position.y - 4, 21, 12, Color("#7d5239"))
 		_px_rect(image, staff_position.x - 8, staff_position.y - 6, 17, 9, Color("#d0a06e"))
 		_px_rect(image, staff_position.x - 4, staff_position.y - 12, 8, 6, Color("#3d5368"))
-		_draw_character(image, staff_position + Vector2i(0, 7), Color("#648d72") if index % 2 == 0 else Color("#627b9b"), Color("#493a34"), Color("#e8b58e"), _animation_frame + index)
+		_draw_character(image, staff_position + Vector2i(0, 7 + (_animation_frame % 2)), Color("#648d72") if index % 2 == 0 else Color("#627b9b"), Color("#493a34"), Color("#e8b58e"), _animation_frame + index)
 
 	# Highlight the currently approached item without covering the art.
 	if not pending_interactable_id.is_empty():
@@ -413,6 +419,15 @@ func _render_pixel_world() -> void:
 		_px_outline(image, px_rect, Color("#ffe38a"))
 
 	_pixel_texture = ImageTexture.create_from_image(image)
+
+
+func _draw_floor_diamond(image: Image, center_x: int, center_y: int, half_width: int, half_height: int, color: Color) -> void:
+	for row in range(-half_height, half_height + 1):
+		var width_ratio := 1.0 - absf(float(row) / float(half_height))
+		var row_width := maxi(1, int(round(float(half_width) * width_ratio)))
+		_px_rect(image, center_x - row_width, center_y + row, row_width * 2 + 1, 1, color)
+	if half_height > 0:
+		_px_rect(image, center_x - half_width + 1, center_y + half_height, half_width * 2 - 1, 1, Color("#9d6949", 0.65))
 
 
 func _draw_desk(image: Image, rect: Rect2i, founder_desk: bool) -> void:
