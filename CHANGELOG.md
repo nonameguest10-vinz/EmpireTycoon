@@ -9,6 +9,21 @@
 
 All notable project changes are documented here.
 
+## [0.17.0] - 2027-01-02
+
+### Added
+- Persistent categorized finance ledger with stable transaction IDs, in-game day, source reference, signed cash delta, and resulting cash balance.
+- Separate financing inflows from operating income; categorized office deposits/setup, hiring, project setup, scope changes, delivery/project/franchise income, marketing, distribution, project operating costs, office rent, payroll, publisher advances, franchise development, and contract settlements.
+- Company Finance screen with cash position, operating income, expenses, financing inflows, category breakdown, recent transactions, and balance reconciliation.
+- Explicit opening-balance entry for existing version 4 saves that predate the ledger; historical transactions are not fabricated.
+- Isolated save/backup path support in SaveManager for safe persistence testing.
+- Full GameState round-trip and corrupted-primary backup-recovery tests for startup, employees, a live Software House project, and finance ledger.
+- Finance ledger and persistence smoke tests in GitHub Actions.
+
+### Changed
+- Project version updated to 0.17.0.
+- Save data remains version 4 because finance-ledger fields are additive and optional; existing version 4 saves remain compatible.
+
 ## [0.16.0] - 2027-01-02
 
 ### Added
