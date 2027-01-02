@@ -1489,18 +1489,27 @@ func _show_startup_finance() -> void:
 	var income_panel := _make_card()
 	income_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	totals_row.add_child(income_panel)
-	income_panel.add_child(_make_label("OPERATING INCOME", 10, COLOR_MUTED, true))
-	income_panel.add_child(_make_label(_format_currency(int(summary.get("income_total", 0))), 17, COLOR_ACCENT, true))
+	var income_box := VBoxContainer.new()
+	income_box.add_theme_constant_override("separation", 4)
+	income_panel.add_child(income_box)
+	income_box.add_child(_make_label("OPERATING INCOME", 10, COLOR_MUTED, true))
+	income_box.add_child(_make_label(_format_currency(int(summary.get("income_total", 0))), 17, COLOR_ACCENT, true))
 	var expense_panel := _make_card()
 	expense_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	totals_row.add_child(expense_panel)
-	expense_panel.add_child(_make_label("RECORDED EXPENSES", 10, COLOR_MUTED, true))
-	expense_panel.add_child(_make_label(_format_currency(int(summary.get("expense_total", 0))), 17, COLOR_TEXT, true))
+	var expense_box := VBoxContainer.new()
+	expense_box.add_theme_constant_override("separation", 4)
+	expense_panel.add_child(expense_box)
+	expense_box.add_child(_make_label("RECORDED EXPENSES", 10, COLOR_MUTED, true))
+	expense_box.add_child(_make_label(_format_currency(int(summary.get("expense_total", 0))), 17, COLOR_TEXT, true))
 	var funding_panel := _make_card()
 	funding_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	totals_row.add_child(funding_panel)
-	funding_panel.add_child(_make_label("FINANCING INFLOWS", 10, COLOR_MUTED, true))
-	funding_panel.add_child(_make_label(_format_currency(int(summary.get("financing_total", 0))), 17, COLOR_ACCENT, true))
+	var funding_box := VBoxContainer.new()
+	funding_box.add_theme_constant_override("separation", 4)
+	funding_panel.add_child(funding_box)
+	funding_box.add_child(_make_label("FINANCING INFLOWS", 10, COLOR_MUTED, true))
+	funding_box.add_child(_make_label(_format_currency(int(summary.get("financing_total", 0))), 17, COLOR_ACCENT, true))
 
 	var net_flow := int(summary.get("net_cash_flow", 0))
 	var net_sign := "+" if net_flow >= 0 else "−"
