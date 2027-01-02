@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.16.0
+## Current prototype — 0.17.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -58,9 +58,12 @@ The new-game flow now lets the player:
 - Interact with the founder desk, project workstation, meeting table, office entrance, recruitment partner, and business advisor; available actions open the corresponding management screens.
 - Choose one of three founder outfit presets (Classic Executive, Creative, or Modern), which is saved with the existing version 4 save data.
 - Explore the Nova City startup office map and view company/finance summaries.
-- Save the selected industry, company, team, founder outfit, and project using save schema version 4.
+- Review the Company Finance screen with categorized funding, operating income, expenses, recent transactions, and a cash-balance reconciliation indicator.
+- Track startup capital, office deposit/setup, hiring fees, project setup, and day-to-day revenue/operating costs in a persistent cash ledger; financing inflows are separated from operating income.
+- Preserve the existing save schema version 4; saves without historical ledger entries start with a transparent opening balance instead of invented transactions.
+- Save the selected industry, company, team, founder outfit, project, and finance ledger using save schema version 4.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use simplified shared project templates. Final Android APK/device validation has not been completed.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use simplified shared project templates. Full GameState startup/team/project/ledger round-trip and corrupted-primary backup recovery are covered by CI. Final Android APK/device validation has not been completed.
 
 ## Retained prototype baseline — 0.3.0
 
