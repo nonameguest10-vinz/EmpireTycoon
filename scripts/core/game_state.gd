@@ -231,6 +231,25 @@ func get_projects() -> Array:
 	return []
 
 
+func get_game_franchise_summary(root_project_id: String) -> Dictionary:
+	var total_revenue := 0
+	var dlc_count := 0
+	var sequel_count := 0
+	var product_count := 0
+	for project in get_projects():
+		var project_id := str(project.get("project_id", ""))
+		var root_id := str(project.get("game_franchise_root_id", project_id))
+		if project_id != root_project_id and root_id != root_project_id:
+			continue
+		var summary := GameFranchiseSimulationScript.get_franchise_summary(project)
+		total_revenue += int(summary.get("total_revenue", 0))
+		dlc_count += int(summary.get("dlc_count", 0))
+		product_count += int(summary.get("product_count", 0))
+		if str(project.get("game_franchise_type", "")) == "sequel":
+			sequel_count += 1
+	return {"total_revenue": total_revenue, "dlc_count": dlc_count, "sequel_count": sequel_count, "product_count": product_count}
+
+
 func get_active_project() -> Dictionary:
 	for project in get_projects():
 		if str(project.get("status", "")) == "in_progress":
