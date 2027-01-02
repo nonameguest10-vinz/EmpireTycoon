@@ -21,6 +21,7 @@ on:
   pull_request:
     branches:
       - main
+      - feature/mvp-foundation
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '**.gd'
@@ -82,3 +83,6 @@ jobs:
 
       - name: Run Game Development gameplay smoke tests
         run: godot --headless --path . --script tests/game_development_smoke_test.gd
+
+      - name: Run AI and Automation pipeline smoke tests
+        run: godot --headless --path . --script tests/ai_automation_smoke_test.gd
