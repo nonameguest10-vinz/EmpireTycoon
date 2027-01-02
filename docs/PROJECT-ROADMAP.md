@@ -104,11 +104,11 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Continue sales while post-launch updates are in progress.
 - [x] Apply quality, rating, reputation, and remaining-demand impact when updates complete.
 - [x] Persist update history and report duration, cost, quality/rating/reputation changes, and sales during update work.
-- [x] Data-driven DLC expansion options with independent cost, duration, quality, price, and demand.
-- [x] DLC development and sales lifecycle with platform and active publisher deductions.
-- [x] Franchise product history and aggregate revenue reporting.
-- [x] Sequel creation linked to the original game with inherited concept and review-informed quality baseline.
-- [x] Sequel state reset for independent development, QA, launch, sales, and publisher lifecycle.
+- [~] Data-driven DLC expansion options with independent cost, duration, quality, price, and demand.
+- [~] DLC development and sales lifecycle with platform and active publisher deductions.
+- [~] Franchise product history and aggregate revenue reporting.
+- [~] Sequel creation linked to the original game with inherited concept and review-informed quality baseline.
+- [~] Sequel state reset for independent development, QA, launch, sales, and publisher lifecycle.
 
 ### Software House — second module
 
