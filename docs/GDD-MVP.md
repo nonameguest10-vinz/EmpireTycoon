@@ -119,7 +119,7 @@ All industries use a common company model:
 
 | Industry | Main loop | Distinctive mechanics |
 |---|---|---|
-| Game Development | Concept → team assignment → development → QA/bug fixing → launch → sales | Genre, theme, platform, audience, scope, quality, review estimate, launch price, marketing, publisher visibility/revenue share, and a 30-day sales curve; post-launch content remains planned |
+| Game Development | Concept → team assignment → development → QA/bug fixing → launch → sales | Genre, theme, platform, audience, scope, quality, review estimate, launch price, marketing, publisher visibility/revenue share, a 30-day sales curve, post-launch updates, DLC expansions, sequel projects, and franchise revenue tracking |
 | Software House | Lead → proposal → estimate → development → QA → delivery → support | Client requirements, scope, deadline, project fee, change requests, client satisfaction |
 | AI & Automation | Use case → prototype → validation → deployment → recurring support | Data readiness, model/solution quality, compute/operating cost, accuracy, adoption, subscription |
 | Digital Media | Plan → produce → publish → audience growth → monetize | Content category, consistency, reach, engagement, advertiser fit, subscription |
@@ -282,7 +282,7 @@ Validated in CI:
 Not yet implemented or verified:
 - Reviewer identities/profiles, a larger varied review feed, sentiment trend analytics, and more detailed reputation effects.
 - Contract renewal/termination, individual clause-by-clause negotiation, deeper store/platform negotiations, and marketing optimization actions.
-- Patches, post-launch updates, DLC, sequel, and franchise lifecycle.
+- Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
 - Fully distinct gameplay loops for Software House, AI & Automation, Digital Media, and Hardware & IoT.
 - A fully featured office interior with interactive desks, computers, meeting rooms, and NPCs.
 - Automated full live GameState save/load round-trip and legacy-save recovery tests.
@@ -327,12 +327,12 @@ Not yet implemented or verified:
 - [x] Add a launch action and quality/reputation-based initial launch revenue.
 - [ ] Expand project choices with budget allocation, milestones, deeper QA/rework, and market conditions.
 - [x] Add review score estimates, launch pricing, marketing choices, publisher terms, and a decaying sales curve.
-- [ ] Add written player review messages, campaign performance analytics, post-launch updates, DLC, recurring revenue, client support, and repeat projects.
+- [x] Add written player review messages, campaign performance analytics, post-launch updates, DLC expansion lifecycle, and sequel/franchise lineage.\n- [ ] Add recurring revenue, client support, and repeat projects.
 
 ### Phase 4 — Industry modules
 - [x] Implement the Game Development loop: concept, scope, development, QA/bug fixing, launch pricing, marketing, publisher terms, and sales curve.
 - [~] Add written player reviews, campaign attribution, and three publisher negotiation packages.
-- [ ] Add contract renewal/termination, post-launch support, updates, DLC, and sequels.
+- [x] Add contract renewal/termination, post-launch support, updates, DLC, and sequel/franchise foundations.
 - Implement Software House as a contrasting client-project module.
 - Keep AI & Automation, Digital Media, and Hardware & IoT as selectable industry definitions with clearly disclosed limited MVP depth until their modules are implemented.
 - Do not claim all five industries are fully playable until each has a distinct tested loop.
