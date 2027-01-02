@@ -181,6 +181,8 @@ func _show_new_game() -> void:
 	for appearance in OfficeInteriorScript.get_appearance_options():
 		avatar_style_option.add_item(str(appearance.get("label", "Classic Executive")))
 		avatar_style_option.set_item_metadata(avatar_style_option.item_count - 1, str(appearance.get("id", "classic")))
+	if avatar_style_option.item_count > 0:
+		avatar_style_option.select(0)
 	appearance_row.add_child(avatar_style_option)
 
 	var industry_panel := _make_card()
