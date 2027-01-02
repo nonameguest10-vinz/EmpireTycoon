@@ -45,10 +45,25 @@ static func load_data(
 	if not backup.is_empty():
 		if validator.is_null() or bool(validator.call(backup)):
 			push_warning("Primary save is invalid. Recovered the previous backup.")
+			_restore_primary_from_backup(backup, save_path)
 			return backup
 		push_warning("Backup save also failed semantic validation.")
 
 	return {}
+
+
+static func _restore_primary_from_backup(data: Dictionary, save_path: String) -> bool:
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		push_warning("Recovered backup is available in memory, but the primary save could not be repaired.")
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	file.flush()
+	var restore_succeeded := file.get_error() == OK
+	file.close()
+	if not restore_succeeded:
+		push_warning("Unable to fully restore the primary save from backup.")
+	return restore_succeeded
 
 
 static func _read_dictionary(path: String) -> Dictionary:
