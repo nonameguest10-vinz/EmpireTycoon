@@ -134,17 +134,6 @@ static func create_sequel(parent: Dictionary, new_project_id: String, sequel_nam
 	sequel["last_daily_net_revenue"] = 0
 	sequel["last_daily_campaign_incremental_units"] = 0
 	sequel["last_daily_campaign_incremental_revenue"] = 0
-	sequel["review_score"] = 0.0
-	sequel["review_count"] = 0
-	sequel["review_positive_count"] = 0
-	sequel["review_neutral_count"] = 0
-	sequel["review_negative_count"] = 0
-	sequel["review_samples"] = []
-	sequel["marketing_campaign_daily_history"] = []
-	sequel["marketing_incremental_units_attributed"] = 0
-	sequel["marketing_incremental_gross_revenue_attributed"] = 0
-	sequel["marketing_campaign_roi"] = 0.0
-	sequel["marketing_cost_per_incremental_unit"] = 0.0
 	sequel["post_launch_update_count"] = 0
 	sequel["assigned_employee_ids"] = parent.get("assigned_employee_ids", []).duplicate()
 	return sequel
