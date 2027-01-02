@@ -430,17 +430,18 @@ func _show_startup_office() -> void:
 	var office_content := HBoxContainer.new()
 	office_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	office_content.add_theme_constant_override("separation", 10)
+	office_content.alignment = BoxContainer.ALIGNMENT_CENTER
 	screen_host.add_child(office_content)
 
 	var room_panel := PanelContainer.new()
 	room_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	room_panel.custom_minimum_size = Vector2(740, 500)
+	room_panel.custom_minimum_size = Vector2(760, 430)
 	room_panel.add_theme_stylebox_override("panel", _panel_style(Color("#365744"), 12))
 	office_content.add_child(room_panel)
 
 	office_interior = OfficeInteriorScript.new()
-	office_interior.custom_minimum_size = Vector2(740, 500)
+	office_interior.custom_minimum_size = Vector2(760, 430)
 	office_interior.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	office_interior.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	office_interior.set_founder_appearance(GameState.player_name, GameState.avatar_style_id)
@@ -1866,17 +1867,18 @@ func _show_startup_city() -> void:
 	var city_content := HBoxContainer.new()
 	city_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	city_content.add_theme_constant_override("separation", 10)
+	city_content.alignment = BoxContainer.ALIGNMENT_CENTER
 	screen_host.add_child(city_content)
 
 	var map_panel := PanelContainer.new()
 	map_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	map_panel.custom_minimum_size = Vector2(740, 480)
+	map_panel.custom_minimum_size = Vector2(760, 430)
 	map_panel.add_theme_stylebox_override("panel", _panel_style(Color("#64885a"), 12))
 	city_content.add_child(map_panel)
 
 	city_map = CityMapScript.new()
-	city_map.custom_minimum_size = Vector2(740, 480)
+	city_map.custom_minimum_size = Vector2(760, 430)
 	city_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	city_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	city_map.set_startup_mode(true)
