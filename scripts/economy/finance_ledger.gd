@@ -142,7 +142,7 @@ static func validate_entries(entries: Array) -> Array:
 			if not entry.has(required_key):
 				missing_fields.append(required_key)
 		if not missing_fields.is_empty():
-			errors.append("Ledger entry %d is missing fields: %s." % [index, ", ".join(missing_fields)])
+			errors.append("Ledger entry %d is missing fields: %s." % [index, str(missing_fields)])
 			continue
 
 		var transaction_id := str(entry.get("transaction_id", "")).strip_edges()
