@@ -5,7 +5,8 @@ signal player_position_changed(normalized_position: Vector2)
 
 # Render the world at a fixed low resolution and scale it with nearest-neighbour
 # filtering. This keeps pixel edges crisp on both desktop and Android.
-const VIEW_SIZE := Vector2i(320, 240)
+const LOGICAL_SIZE := Vector2i(320, 240)
+const VIEW_SIZE := Vector2i(320, 180)
 const INTERACTABLES := [
 	{
 		"id": "founder_desk",
@@ -297,10 +298,10 @@ func _draw() -> void:
 		draw_texture_rect(_pixel_texture, Rect2(Vector2.ZERO, size), false)
 	if _avatar_texture != null:
 		var avatar_position := Vector2(
-			player_position.x / size.x * VIEW_SIZE.x,
-			player_position.y / size.y * VIEW_SIZE.y
+			player_position.x / size.x * LOGICAL_SIZE.x,
+			player_position.y / size.y * LOGICAL_SIZE.y
 		)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(size.x / VIEW_SIZE.x, size.y / VIEW_SIZE.y))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(size.x / LOGICAL_SIZE.x, size.y / LOGICAL_SIZE.y))
 		draw_texture(_avatar_texture, Vector2(avatar_position.x - 16.0, avatar_position.y - 28.0))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -411,10 +412,10 @@ func _render_pixel_world() -> void:
 		var info := get_interactable_info(pending_interactable_id)
 		var bounds: Rect2 = info.get("bounds", Rect2())
 		var px_rect := Rect2i(
-			int(bounds.position.x * VIEW_SIZE.x),
-			int(bounds.position.y * VIEW_SIZE.y),
-			int(bounds.size.x * VIEW_SIZE.x),
-			int(bounds.size.y * VIEW_SIZE.y)
+			int(bounds.position.x * LOGICAL_SIZE.x),
+			int(bounds.position.y * LOGICAL_SIZE.y),
+			int(bounds.size.x * LOGICAL_SIZE.x),
+			int(bounds.size.y * LOGICAL_SIZE.y)
 		)
 		_px_outline(image, px_rect, Color("#ffe38a"))
 
@@ -488,10 +489,13 @@ func _draw_character(image: Image, center: Vector2i, shirt: Color, hair: Color, 
 
 
 func _px_rect(image: Image, x: int, y: int, width: int, height: int, color: Color) -> void:
-	var left := clampi(x, 0, VIEW_SIZE.x)
-	var top := clampi(y, 0, VIEW_SIZE.y)
-	var right := clampi(x + width, 0, VIEW_SIZE.x)
-	var bottom := clampi(y + height, 0, VIEW_SIZE.y)
+	var scale_y := float(VIEW_SIZE.y) / float(LOGICAL_SIZE.y) if image.get_width() == VIEW_SIZE.x and image.get_height() == VIEW_SIZE.y else 1.0
+	var scaled_y := int(round(float(y) * scale_y))
+	var scaled_height := maxi(1, int(round(float(height) * scale_y)))
+	var left := clampi(x, 0, image.get_width())
+	var top := clampi(scaled_y, 0, image.get_height())
+	var right := clampi(x + width, 0, image.get_width())
+	var bottom := clampi(scaled_y + scaled_height, 0, image.get_height())
 	if right > left and bottom > top:
 		image.fill_rect(Rect2i(left, top, right - left, bottom - top), color)
 
