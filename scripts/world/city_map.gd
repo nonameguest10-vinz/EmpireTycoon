@@ -186,6 +186,8 @@ func _draw() -> void:
 
 
 func _refresh_avatar_texture() -> void:
+	if not is_inside_tree():
+		return
 	var sprite := Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	sprite.fill(Color(0.0, 0.0, 0.0, 0.0))
 	_draw_pedestrian(sprite, Vector2i(16, 17), Color("#356e68"), _animation_frame, true)
@@ -193,6 +195,8 @@ func _refresh_avatar_texture() -> void:
 
 
 func _render_pixel_city() -> void:
+	if not is_inside_tree():
+		return
 	var image := Image.create(VIEW_SIZE.x, VIEW_SIZE.y, false, Image.FORMAT_RGBA8)
 	image.fill(Color("#a9c98e"))
 
