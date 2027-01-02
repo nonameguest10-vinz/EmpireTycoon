@@ -94,3 +94,9 @@ jobs:
 
       - name: Run office interior smoke tests
         run: godot --headless --path . --script tests/office_interior_smoke_test.gd
+
+      - name: Run finance ledger smoke tests
+        run: godot --headless --path . --script tests/finance_ledger_smoke_test.gd
+
+      - name: Run full save/load and backup recovery smoke tests
+        run: godot --headless --path . --script tests/save_roundtrip_smoke_test.gd
