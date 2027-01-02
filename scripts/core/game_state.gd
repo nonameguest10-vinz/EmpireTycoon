@@ -1353,3 +1353,10 @@ func _load_game() -> void:
 		available_candidate_ids.clear()
 		for candidate in employee_catalog:
 			available_candidate_ids.append(str(candidate.get("id", "")))
+
+	if has_new_startup:
+		if not startup_company.get("opportunities", null) is Array:
+			startup_company["opportunities"] = []
+		if not startup_company.get("investors", null) is Array:
+			startup_company["investors"] = []
+		refresh_business_opportunities()
