@@ -167,7 +167,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Godot 4.3.0 headless import/startup in GitHub Actions.
 - [x] Automated economy, startup-catalog, legacy-save detection, and project-simulation, office, growth, finance, and persistence checks.
 - [x] Configure landscape Android export, ARM64 architecture, package identity, ETC2/ASTC texture import, Java 17/SDK paths, and matching Godot export templates in CI.
-- [~] Build and verify an ARM64 debug APK through CI; the export configuration issue is fixed and the latest build is being re-run.
+- [x] Build and verify ARM64 debug APKs through CI; archive integrity, package identity, signature, and artifact upload passed in runs #12 and #16.
 - [ ] Verify the uploaded APK artifact and install it on a physical Android device.
 - [ ] Test UI scaling, touch input, save/load, performance, and offline behavior on a physical Android device.
 - [ ] Produce a release APK only after successful build, artifact verification, signing setup, and device testing.
