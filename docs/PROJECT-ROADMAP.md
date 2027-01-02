@@ -43,8 +43,10 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 - [x] Industry-filtered candidate pools and basic recruitment.
 - [x] Version 4 startup save schema.
 - [x] Preserve version 3 restaurant saves in legacy mode, including after version 4 re-save.
-- [x] Automated full GameState save/load round-trip test for startup, employee, project, and finance-ledger state.
+- [x] Automated full GameState save/load round-trip test for startup, employees, a live project day, and finance-ledger state.
+- [x] Backup recovery for malformed JSON and semantically invalid startup snapshots.
 - [x] Unified finance ledger with categorized transactions, cash-balance reconciliation, and recent transaction reporting.
+- [x] Validate transaction signs, chronological days, and per-entry balance continuity before accepting a saved ledger.
 - [ ] New-game difficulty and optional starting-condition settings.
 
 ## 3. Hybrid office and city — 55%
@@ -178,7 +180,7 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 3. Show current cash, operating income, expenses, financing inflows, category totals, and recent transactions in the Finance screen.
 4. Reconcile the running cash balance against the persisted journal.
 5. Preserve compatibility with existing version 4 saves by adding an opening balance when historical ledger entries do not exist; do not invent historical transactions.
-6. Verify full startup, employee, project, and ledger save/load round-trip plus recovery from a corrupted primary save using the latest valid backup.
+6. Verify full startup, employee, live project, and ledger save/load round-trip plus recovery from malformed and semantically invalid primary saves using the latest valid backup.
 
 **0.15 target — AI & Automation pipeline and recurring subscriptions**
 
