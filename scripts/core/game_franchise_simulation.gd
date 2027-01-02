@@ -55,6 +55,9 @@ static func create_sequel(parent: Dictionary, new_project_id: String, sequel_nam
 	sequel["bug_count"] = 0
 	sequel["qa_completed"] = false
 	sequel["launch_revenue"] = 0
+	sequel["completed_day"] = 0
+	sequel["total_operating_costs"] = 0
+	sequel["completion_revenue"] = 0
 	sequel["game_franchise_parent_id"] = str(parent.get("project_id", ""))
 	sequel["game_franchise_root_id"] = str(parent.get("game_franchise_root_id", parent.get("project_id", "")))
 	sequel["game_franchise_parent_name"] = str(parent.get("name", "Original Game"))
