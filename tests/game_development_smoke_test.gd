@@ -474,6 +474,30 @@ func _init() -> void:
 		if int(franchise_summary.get("dlc_count", 0)) != 1 or int(franchise_summary.get("total_revenue", 0)) <= int(franchise_parent.get("sales_net_revenue", 0)):
 			checks_passed = false
 
+
+	var publisher_dlc_parent: Dictionary = franchise_parent.duplicate(true)
+	publisher_dlc_parent["project_id"] = "publisher_dlc_parent"
+	publisher_dlc_parent["franchise_products"] = []
+	publisher_dlc_parent["publisher_contract_status"] = "active"
+	publisher_dlc_parent["publisher_advance_remaining"] = 50000
+	publisher_dlc_parent["publisher_revenue_share"] = 0.12
+	var publisher_dlc_start := GameFranchiseSimulation.create_dlc(publisher_dlc_parent, "expansion_pack", market_options, 115)
+	if publisher_dlc_start.is_empty():
+		checks_passed = false
+	else:
+		publisher_dlc_parent = publisher_dlc_start.get("project", publisher_dlc_parent)
+		for publisher_dlc_day in range(5):
+			publisher_dlc_parent = GameFranchiseSimulation.advance_products(publisher_dlc_parent, 116 + publisher_dlc_day).get("project", publisher_dlc_parent)
+		for publisher_dlc_sales_day in range(14):
+			publisher_dlc_parent = GameFranchiseSimulation.advance_products(publisher_dlc_parent, 121 + publisher_dlc_sales_day).get("project", publisher_dlc_parent)
+		if int(publisher_dlc_parent.get("publisher_advance_remaining", 50000)) >= 50000:
+			checks_passed = false
+		if int(publisher_dlc_parent.get("sales_publisher_share_accrued", 0)) != (
+			int(publisher_dlc_parent.get("sales_publisher_share_recouped", 0)) +
+			int(publisher_dlc_parent.get("sales_publisher_cash_paid", 0))
+		):
+			checks_passed = false
+
 	var sequel := GameFranchiseSimulation.create_sequel(franchise_parent, "company_project_999", "Test Game II", 120)
 	if sequel.is_empty():
 		checks_passed = false
