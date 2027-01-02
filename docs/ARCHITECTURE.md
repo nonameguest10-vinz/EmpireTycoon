@@ -20,6 +20,7 @@ The architecture must support multiple industries without embedding industry rul
 ### Core state and services
 
 - `GameState`: authoritative runtime state and command coordinator. Holds founder, selected industry, company portfolio, cash/ledger, employees, projects, properties, day, reputation, and progression.
+- `FinanceLedger`: append-only cash journal with stable transaction IDs, in-game day, category, transaction type, amount, signed cash delta, resulting balance, description, and optional reference ID. Financing inflows remain separate from operating income; category summaries reconcile against current cash.
 - `CompanyModel`: company identity, industry ID, status, reputation, valuation, cash references, and owned assets.
 - `TimeSimulation`: advances day/week and dispatches scheduled simulation steps.
 - `FinanceSimulation`: calculates revenue, operating costs, payroll, rent, project expenses, cash flow, and profit. Industry modules provide their own revenue/cost inputs.
@@ -30,7 +31,7 @@ The architecture must support multiple industries without embedding industry rul
 - `PortfolioService`: tracks multiple companies, ownership shares, subsidiaries, appointed executives, and consolidated portfolio reporting.
 - `FamilyService` (post-MVP): models relationships, family-business affiliations, family events, and explicit ownership/management agreements.
 - `HouseholdCharacterService` (post-MVP): tracks playable household characters, active character, career roles, and character-specific permissions.
-- `SaveManager`: versioned JSON persistence, backup, recovery, and migrations.
+- `SaveManager`: versioned JSON persistence, backup, recovery, and migrations. Supports explicit primary/backup paths so persistence tests can run against isolated save files without touching a player's real save.
 
 ### Game Studio franchise lifecycle\n\n`GameFranchiseSimulation` owns serializable franchise product records. DLC records have their own development countdown, quality, price, demand, 14-day sales window, and net receipts. Sequel creation clones the original game concept and parent lineage but resets all independent project lifecycle data so the sequel must complete development, QA, and launch on its own. The parent project stores DLC products and franchise-level revenue aggregation. Active DLC products continue advancing after the original game sales window ends.\n\n### Software House client contract lifecycle\n\n`SoftwareHouseSimulation` initializes a data-driven client brief and proposal, then requires explicit acceptance before development. Contract revenue is paid in three progress-based milestones. Paid scope changes add fee, work duration, and deadline allowance. Deadline overruns accrue a transparent penalty and short extension. Delivery is accepted only when quality meets the client threshold; acceptance settles remaining contract value and activates a recurring 30-day maintenance cycle with daily support cost.\n\n### AI & Automation solution lifecycle\n\n`AIAndAutomationSimulation` models a serializable pipeline from use-case discovery through data readiness, prototype, validation, and deployment. Validation combines data readiness and solution quality into an accuracy score and adoption forecast, with bounded rework attempts when the target is missed. Deployment charges a one-time deployment cost and recognizes an implementation fee. Deployed solutions remain active for subscription billing, while daily compute and support costs continue to accrue.\n\n### Industry modules
 
@@ -137,8 +138,9 @@ Migration policy:
 - Project lifecycle tests across all five starter templates: create, assign, advance, charge costs, calculate quality, and complete with revenue.
 - Industry module tests proving distinct outputs and mechanics.
 - Game Studio market tests for price elasticity, campaign cost, live review sentiment, rating-driven sales, publisher contract terms, advance recoupment, royalty cash payouts, daily sales decay, post-launch update costs/progression, uninterrupted sales, quality/rating/reputation impact, update history, and exact forecast/revenue aggregation.
-- Save/load round-trip tests for selected industry, employees, projects, company, and finance.
-- Migration/recovery tests for version 3 saves and corrupt primary files.
+- Save/load round-trip tests for selected industry, employees, projects, company, and finance ledger.
+- Corrupted-primary recovery tests that verify the latest valid backup restores the full startup/team/project/ledger snapshot.
+- Continue expanding migration/recovery coverage across legacy version 3 saves and all industry-specific project lifecycle states.
 - Headless Godot import/startup in CI.
 - Android export and physical-device testing remain separate; do not claim completion until verified.
 
