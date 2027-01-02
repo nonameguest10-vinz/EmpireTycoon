@@ -56,6 +56,7 @@ static func create_sequel(parent: Dictionary, new_project_id: String, sequel_nam
 	sequel["qa_completed"] = false
 	sequel["launch_revenue"] = 0
 	sequel["game_franchise_parent_id"] = str(parent.get("project_id", ""))
+	sequel["game_franchise_root_id"] = str(parent.get("game_franchise_root_id", parent.get("project_id", "")))
 	sequel["game_franchise_parent_name"] = str(parent.get("name", "Original Game"))
 	sequel["game_franchise_type"] = "sequel"
 	sequel["game_franchise_sequel_number"] = int(parent.get("game_franchise_sequel_number", 0)) + 1
@@ -114,7 +115,7 @@ static func advance_products(parent: Dictionary, day_number: int) -> Dictionary:
 				product["stage"] = "released"
 				product["completed_day"] = day_number
 				product["sales_target_units"] = maxi(1, int(round(
-					float(updated.get("sales_units_sold", 0)) *
+					float(maxi(int(updated.get("sales_units_sold", 0)), int(updated.get("sales_target_units", 0)))) *
 					float(product.get("demand_multiplier", 0.5)) *
 					(0.75 + float(product.get("quality_score", 50.0)) / 200.0)
 				)))
