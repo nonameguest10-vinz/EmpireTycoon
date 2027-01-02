@@ -1,6 +1,7 @@
 extends SceneTree
 
 const GameDevelopmentSimulation = preload("res://scripts/core/game_development_simulation.gd")
+const GameFranchiseSimulation = preload("res://scripts/core/game_franchise_simulation.gd")
 const ProjectSimulation = preload("res://scripts/core/project_simulation.gd")
 const TEMPLATE_PATH := "res://data/projects/industry_project_templates.json"
 
@@ -435,6 +436,59 @@ func _init() -> void:
 		if int(completed_sales_project.get("sales_units_sold", -1)) != units_before or int(completed_sales_project.get("post_launch_update_active", {}).get("days_remaining", 0)) != 1:
 			checks_passed = false
 
+
+	var franchise_parent: Dictionary = update_project.duplicate(true)
+	franchise_parent["stage"] = "sales_ended"
+	franchise_parent["sales_units_sold"] = 2400
+	franchise_parent["sales_net_revenue"] = 12000000
+	franchise_parent["platform_fee_rate"] = 0.12
+	franchise_parent["publisher_contract_status"] = "expired"
+	franchise_parent["publisher_revenue_share"] = 0.12
+	var invalid_dlc := GameFranchiseSimulation.create_dlc(invalid_update_project, "expansion_pack", market_options, 90)
+	if not invalid_dlc.is_empty():
+		checks_passed = false
+	var dlc_start := GameFranchiseSimulation.create_dlc(franchise_parent, "expansion_pack", market_options, 90)
+	if dlc_start.is_empty() or int(dlc_start.get("cost", 0)) != 650000:
+		checks_passed = false
+	else:
+		franchise_parent = dlc_start.get("project", franchise_parent)
+		if not GameFranchiseSimulation.create_dlc(franchise_parent, "premium_expansion", market_options, 91).is_empty():
+			checks_passed = false
+		for dlc_day in range(5):
+			var dlc_result := GameFranchiseSimulation.advance_products(franchise_parent, 91 + dlc_day)
+			franchise_parent = dlc_result.get("project", franchise_parent)
+		var dlc_products: Array = franchise_parent.get("franchise_products", [])
+		if dlc_products.size() != 1 or str(dlc_products[0].get("stage", "")) != "released":
+			checks_passed = false
+		var dlc_revenue := 0
+		for dlc_sales_day in range(14):
+			var dlc_sales := GameFranchiseSimulation.advance_products(franchise_parent, 96 + dlc_sales_day)
+			franchise_parent = dlc_sales.get("project", franchise_parent)
+			dlc_revenue += int(dlc_sales.get("revenue", 0))
+		dlc_products = franchise_parent.get("franchise_products", [])
+		if str(dlc_products[0].get("stage", "")) != "sales_ended" or int(dlc_products[0].get("sales_units_sold", 0)) <= 0:
+			checks_passed = false
+		if dlc_revenue <= 0 or int(dlc_products[0].get("net_revenue", 0)) != dlc_revenue:
+			checks_passed = false
+		var franchise_summary := GameFranchiseSimulation.get_franchise_summary(franchise_parent)
+		if int(franchise_summary.get("dlc_count", 0)) != 1 or int(franchise_summary.get("total_revenue", 0)) <= int(franchise_parent.get("sales_net_revenue", 0)):
+			checks_passed = false
+
+	var sequel := GameFranchiseSimulation.create_sequel(franchise_parent, "company_project_999", "Test Game II", 120)
+	if sequel.is_empty():
+		checks_passed = false
+	else:
+		if str(sequel.get("stage", "")) != "development" or str(sequel.get("status", "")) != "in_progress":
+			checks_passed = false
+		if str(sequel.get("game_franchise_parent_id", "")) != str(franchise_parent.get("project_id", "")):
+			checks_passed = false
+		if str(sequel.get("game_franchise_type", "")) != "sequel" or int(sequel.get("game_franchise_sequel_number", 0)) != 1:
+			checks_passed = false
+		if int(sequel.get("sales_units_sold", -1)) != 0 or int(sequel.get("sales_net_revenue", -1)) != 0:
+			checks_passed = false
+	if not GameFranchiseSimulation.create_sequel(invalid_update_project, "bad_sequel", "Invalid Sequel", 121).is_empty():
+		checks_passed = false
+
 	if daily_cost_total <= 0:
 		checks_passed = false
 
@@ -442,7 +496,7 @@ func _init() -> void:
 		push_error("Game Development gameplay smoke tests failed.")
 		quit(1)
 		return
-	print("Game Development tests passed: concept, QA, live reviews, negotiated publisher terms, contract expiry/renewal/termination, advance buyout, pricing, marketing, and sales.")
+	print("Game Development tests passed: concept, QA, live reviews, publisher lifecycle, pricing, marketing, post-launch updates, DLC lifecycle, franchise revenue, and sequel creation.")
 	quit(0)
 
 
