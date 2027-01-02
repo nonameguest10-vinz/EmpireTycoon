@@ -39,7 +39,9 @@ The new-game flow now lets the player:
 - Track publisher contract days independently of the sales window, with automatic expiry, negotiated renewal, and early termination/expiry settlement of any outstanding advance.
 - Compare each paid campaign's forecast incremental units and gross sales against an organic baseline.
 - Track campaign-attributed incremental units, incremental gross sales, realized ROI, and cost per incremental unit throughout the sales window.
-- Start post-launch hotfixes, quality patches, and major updates with transparent upfront/per-day costs and development time.\n- Develop DLC expansions with independent cost, schedule, quality, price, sales, and platform/publisher deductions.\n- Launch sequels as separate projects linked to the original game, and track total franchise revenue across the IP lineage.
+- Start post-launch hotfixes, quality patches, and major updates with transparent upfront/per-day costs and development time.
+- Develop DLC expansions with independent cost, schedule, quality, price, sales, and platform/publisher deductions.
+- Launch sequels as separate projects linked to the original game, and track total franchise revenue across the IP lineage.
 - Keep released-game sales running while updates are being developed; completed updates improve quality, player rating, reputation, and remaining sales demand.
 - Review update history and impact, including cost, duration, quality/rating/reputation changes, and sales earned during update work.
 - View final market results and marketing performance after the sales window, with store fees separated from publisher royalties.
