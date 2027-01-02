@@ -12,7 +12,7 @@ const TEST_BACKUP_PATH := "user://empire_tycoon_growth_test.backup.json"
 func _init() -> void:
 	_remove_test_files()
 	var failures: Array = []
-	var state := _create_test_state()
+	var state: Variant = _create_test_state()
 	_check(not state.has_new_startup, "Fresh growth fixture unexpectedly loaded a startup.", failures)
 
 	var started: bool = state.start_new_game(
@@ -27,7 +27,7 @@ func _init() -> void:
 		_finish(state, failures)
 		return
 
-	var pending := state.get_business_opportunities()
+	var pending: Array = state.get_business_opportunities()
 	_check(pending.size() == 2, "Software House should initially receive one client lead and one investor offer.", failures)
 	var client_id := ""
 	var investor_id := ""
@@ -76,21 +76,21 @@ func _init() -> void:
 	_check(categories.has("office_upgrade"), "Office upgrade was not posted to the finance ledger.", failures)
 
 	state._save_game()
-	var expected_company := state.startup_company.duplicate(true)
+	var expected_company: Dictionary = state.startup_company.duplicate(true)
 	var expected_cash: int = state.cash
-	var loaded := _create_test_state()
+	var loaded: Variant = _create_test_state()
 	_check(loaded.has_new_startup, "Growth state did not load after save.", failures)
 	_check(loaded.cash == expected_cash, "Growth save/load changed company cash.", failures)
 	_check(JSON.stringify(loaded.startup_company) == JSON.stringify(expected_company), "Growth save/load changed investors, opportunities, projects, or upgrades.", failures)
 
-	var beginner := CareerProgression.get_profile(0, 5.0, 0, 0)
+	var beginner: Dictionary = CareerProgression.get_profile(0, 5.0, 0, 0)
 	_check(str(beginner.get("current_tier", {}).get("id", "")) == "beginner", "Fresh company should start at Beginner career tier.", failures)
-	var small_owner := CareerProgression.get_profile(3000000, 5.0, 1, 1)
+	var small_owner: Dictionary = CareerProgression.get_profile(3000000, 5.0, 1, 1)
 	_check(str(small_owner.get("current_tier", {}).get("id", "")) == "small_entrepreneur", "Career progression did not unlock Small Entrepreneur at its defined thresholds.", failures)
 	_check(float(beginner.get("progress_to_next", 0.0)) > 0.0, "Career progress towards the next tier was not calculated.", failures)
 
 	var grant_templates: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/opportunities/opportunity_templates.json"))
-	var grant_offers := OpportunityService.generate_opportunities(grant_templates, "software_house", 12, 12.0, 1, [], false)
+	var grant_offers: Array = OpportunityService.generate_opportunities(grant_templates, "software_house", 12, 12.0, 1, [], false)
 	var grant_found := false
 	for offer in grant_offers:
 		if str(offer.get("id", "")) == "innovation_grant":
