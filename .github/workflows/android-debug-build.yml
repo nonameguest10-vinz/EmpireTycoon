@@ -43,6 +43,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The action defaults to the retired "tools" package. Install command-line tools and platform-tools only.
+          packages: platform-tools
 
       - name: Install Android SDK packages for Godot 4.3
         run: |
