@@ -1,7 +1,7 @@
 # Empire Tycoon — Game Design Document
 
 **Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.16.0
+**Current prototype version:** 0.17.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
@@ -239,9 +239,13 @@ Use consistent Rupiah formatting, large touch targets, short labels, contextual 
 - Progress survives normal app close/reopen; corrupt primary save attempts backup recovery.
 - Core game loop works offline and is usable in landscape on Android.
 
-## 13. Current prototype implementation (0.16.0)
+## 13. Current prototype implementation (0.17.0)
 
-The 0.16.0 office milestone adds a compact, playable startup interior with tap-to-move and keyboard movement, interactive desk/workstation/meeting/entrance hotspots, recruitment and business-advisor NPC interactions, and three persistent founder outfit presets. These interactions route into the existing company, project, employee, and city management screens; deeper client/investor opportunity simulation remains future work.\n\nThe 0.14.0 Software House module adds a client proposal and brief, explicit contract acceptance, contract value/deadline/acceptance criteria, milestone billing, paid scope changes, deadline penalties, delivery acceptance, and recurring maintenance with daily support costs.
+The 0.17.0 finance milestone adds a persistent categorized cash ledger and a Company Finance screen. It records initial founder funding, office deposit/setup, hiring, project setup and scope changes, delivery/project/franchise income, marketing and distribution costs, project operating costs, office rent, payroll, publisher advances, franchise development, and contract settlements. Entries retain in-game day, transaction ID, reference, signed cash movement, and resulting balance. Financing is shown separately from operating income. Existing version 4 saves without ledger history receive an opening-balance entry; historical transactions are not fabricated. Full GameState round-trip and corrupted-primary backup-recovery tests validate startup, employees, project state, and ledger persistence. The save schema remains version 4 because the additional ledger fields are optional and backward-compatible.
+
+The 0.16.0 office milestone adds a compact, playable startup interior with tap-to-move and keyboard movement, interactive desk/workstation/meeting/entrance hotspots, recruitment and business-advisor NPC interactions, and three persistent founder outfit presets. These interactions route into the existing company, project, employee, and city management screens; deeper client/investor opportunity simulation remains future work.
+
+The 0.14.0 Software House module adds a client proposal and brief, explicit contract acceptance, contract value/deadline/acceptance criteria, milestone billing, paid scope changes, deadline penalties, delivery acceptance, and recurring maintenance with daily support costs.
 
 The 0.15.0 AI & Automation module adds use-case discovery, data-readiness scoring, prototype iterations, accuracy validation with bounded rework, adoption forecasting, deployment cost, implementation-fee revenue, and recurring subscription billing with daily compute/support costs.
 
@@ -282,6 +286,8 @@ Validated in CI:
 - Startup foundation smoke test, including version 3 legacy-save detection and version 4 legacy-mode persistence.
 - Shared project simulation smoke test for all five starting industries, including the Game Studio release-to-sales route.
 - AI & Automation pipeline smoke test for data readiness, prototype iteration, accuracy validation, deployment, compute costs, implementation revenue, and recurring subscriptions.
+- Finance ledger smoke test for categorized totals, financing versus operating income, cash reconciliation, recent-entry ordering, filtering, and opening balances.
+- Full save/load smoke test for startup, team, project lifecycle, finance ledger, and corrupted-primary backup recovery.
 - Game Development gameplay smoke test for concept validation, scope trade-offs, development, QA/bug fixing, launch review estimate, live review snippets/sentiment, rating-driven daily sales, price elasticity, marketing spend, publisher contract/advance terms, royalty recoupment, forecast reconciliation, daily sales, and final units/revenue.
 
 Not yet implemented or verified:
@@ -290,7 +296,7 @@ Not yet implemented or verified:
 - Reviewer identities, deeper franchise operations, and cross-title franchise marketing.
 - Game Studio, Software House, and AI & Automation are implemented as distinct playable modules; Digital Media and Hardware & IoT still need their deeper specialized mechanics.
 - Office upgrade actions, richer NPC dialogue, and live client/investor/opportunity generation beyond the current navigation-linked interactions.
-- Automated full live GameState save/load round-trip and legacy-save recovery tests.
+- Full live GameState save/load round-trip and corrupted-primary backup-recovery tests now pass in CI for startup, employees, a Software House project, and finance ledger; broader cross-industry and legacy-save migration coverage remains future work.
 - Android export, APK artifact verification, installation, and physical-device testing.
 
 ## 14. Revised implementation roadmap
@@ -311,7 +317,7 @@ Not yet implemented or verified:
 - [x] Replace the new-game restaurant storefront flow with startup office properties.
 - [x] Add industry-specific candidate pools and employee capacity checks.
 - [x] Keep version 3 restaurant saves in legacy mode without silently converting them.
-- [ ] Add a unified finance ledger and richer industry-aware day simulation.
+- [x] Add a unified finance ledger with categorized entries and richer industry-aware daily cash reporting.
 
 ### Phase 2 — Hybrid office and city
 - [x] Add a compact office interior as the first hub.
