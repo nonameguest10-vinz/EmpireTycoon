@@ -24,7 +24,7 @@ static func create_project(
 	if not required_roles is Array:
 		return {}
 
-	return {
+	var project := {
 		"project_id": project_id,
 		"company_id": company_id,
 		"industry_id": str(template.get("industry_id", "")),
@@ -48,6 +48,10 @@ static func create_project(
 		"total_operating_costs": 0,
 		"completion_revenue": 0
 	}
+	if str(project.get("industry_id", "")) == "ai_automation":
+		return AIAndAutomationSimulation.initialize_project(project, template)
+	return project
+
 	if str(project.get("industry_id", "")) == "ai_automation":
 		return AIAndAutomationSimulation.initialize_project(project, template)
 	return project
