@@ -25,6 +25,7 @@ var player_position := Vector2.ZERO
 var target_position := Vector2.ZERO
 var movement_speed := 225.0
 var _pixel_texture: ImageTexture
+var _avatar_texture: ImageTexture
 var _animation_clock := 0.0
 var _animation_frame := 0
 var _traffic_offset := 0.0
@@ -42,6 +43,8 @@ func _ready() -> void:
 	set_process(true)
 	resized.connect(_on_resized)
 	_reset_player_position()
+	_render_pixel_city()
+	_refresh_avatar_texture()
 
 
 func _on_resized() -> void:
@@ -67,12 +70,14 @@ func _reset_player_position() -> void:
 
 func set_selected_property(property_id: String) -> void:
 	selected_property_id = property_id
+	_render_pixel_city()
 	queue_redraw()
 
 
 func set_startup_mode(enabled: bool) -> void:
 	startup_mode = enabled
 	property_visuals = STARTUP_OFFICE_VISUALS if startup_mode else LEGACY_PROPERTY_VISUALS
+	_render_pixel_city()
 	queue_redraw()
 
 
@@ -82,6 +87,7 @@ func _process(delta: float) -> void:
 	if _animation_clock >= 0.16:
 		_animation_clock = 0.0
 		_animation_frame = (_animation_frame + 1) % 4
+		_refresh_avatar_texture()
 		queue_redraw()
 
 	var keyboard_direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -135,9 +141,30 @@ func _property_rect(visual: Dictionary) -> Rect2:
 func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
-	_render_pixel_city()
+	if _pixel_texture == null:
+		_render_pixel_city()
 	if _pixel_texture != null:
 		draw_texture_rect(_pixel_texture, Rect2(Vector2.ZERO, size), false)
+	var player_pixel := Vector2(
+		player_position.x / size.x * VIEW_SIZE.x,
+		player_position.y / size.y * VIEW_SIZE.y
+	)
+	var target_pixel := Vector2(
+		target_position.x / size.x * VIEW_SIZE.x,
+		target_position.y / size.y * VIEW_SIZE.y
+	)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(size.x / VIEW_SIZE.x, size.y / VIEW_SIZE.y))
+	draw_rect(Rect2(Vector2(target_pixel.x - 3.0, target_pixel.y + 8.0), Vector2(7.0, 2.0)), Color("#4e604b", 0.45), true)
+	if _avatar_texture != null:
+		draw_texture(_avatar_texture, Vector2(player_pixel.x - 16.0, player_pixel.y - 25.0))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _refresh_avatar_texture() -> void:
+	var sprite := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	sprite.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_draw_pedestrian(sprite, Vector2i(16, 17), Color("#356e68"), _animation_frame, true)
+	_avatar_texture = ImageTexture.create_from_image(sprite)
 
 
 func _render_pixel_city() -> void:
@@ -196,18 +223,6 @@ func _render_pixel_city() -> void:
 	_draw_car(image, int(fmod(_traffic_offset + 170.0, 368.0)) - 24, 137, Color("#d97967"))
 	_draw_pedestrian(image, Vector2i(118, 161), Color("#a76b55"), _animation_frame)
 	_draw_pedestrian(image, Vector2i(188, 88), Color("#597a9d"), _animation_frame + 1)
-
-	# Player marker and founder sprite.
-	var target_pixel := Vector2i(
-		int(round(target_position.x / size.x * VIEW_SIZE.x)),
-		int(round(target_position.y / size.y * VIEW_SIZE.y))
-	)
-	_px_rect(image, target_pixel.x - 4, target_pixel.y + 8, 9, 2, Color("#4e604b", 0.28))
-	var player_pixel := Vector2i(
-		int(round(player_position.x / size.x * VIEW_SIZE.x)),
-		int(round(player_position.y / size.y * VIEW_SIZE.y))
-	)
-	_draw_pedestrian(image, player_pixel, Color("#356e68"), _animation_frame, true)
 
 	_pixel_texture = ImageTexture.create_from_image(image)
 
