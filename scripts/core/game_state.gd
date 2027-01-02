@@ -773,6 +773,8 @@ func advance_day() -> void:
 					break
 			if status == "in_progress" and ((industry_id == "game_dev" and stage in ["development", "qa"]) or (industry_id == "software_house" and stage == "development") or industry_id not in ["game_dev", "software_house"]):
 				should_advance = true
+			elif industry_id == "ai_automation" and bool(project.get("subscription_active", false)):
+				should_advance = true
 			elif industry_id == "game_dev" and stage == "launched" and (
 				int(project.get("sales_days_remaining", 0)) > 0 or has_active_publisher_contract or has_active_post_launch_update or has_active_franchise_products
 			):

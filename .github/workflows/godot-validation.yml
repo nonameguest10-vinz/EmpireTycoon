@@ -88,3 +88,6 @@ jobs:
 
       - name: Run Software House contract smoke tests
         run: godot --headless --path . --script tests/software_house_smoke_test.gd
+
+      - name: Run AI and Automation pipeline smoke tests
+        run: godot --headless --path . --script tests/ai_automation_smoke_test.gd

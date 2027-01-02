@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.14.0 (Software House client contracts and maintenance)  
+**Current project version:** 0.15.0 (AI & Automation pipeline and recurring subscriptions)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-02
@@ -121,8 +121,8 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 ### AI & Automation
 
 - [~] Starter automation-project template and candidate roles.
-- [ ] Use-case discovery, data readiness, prototype, and validation.
-- [ ] Accuracy, adoption, compute costs, deployment, and recurring subscriptions.
+- [x] Use-case discovery, data readiness, prototype iteration, and accuracy validation.
+- [x] Accuracy and adoption scoring, compute costs, deployment, implementation fees, and recurring subscriptions.
 
 ### Digital Media
 
@@ -171,17 +171,18 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ## Current implementation milestone
 
-**0.14 target — Software House client contracts and maintenance**
+**0.15 target — AI & Automation pipeline and recurring subscriptions**
 
-1. Present a client brief, contract estimate, deadline, and acceptance criteria.
-2. Require explicit proposal acceptance before project delivery work begins.
-3. Simulate project progress, team quality, milestone billing, deadline extensions, and late-delivery penalties.
-4. Allow paid scope changes that update the contract value, required work, and deadline.
-5. Require delivery acceptance against a quality threshold before closing the contract.
-6. Activate recurring maintenance with monthly client billing and daily support costs.
-7. Validate proposal transitions, milestone totals, scope changes, delivery acceptance, and recurring maintenance.
+1. Discover and define a practical business automation use case.
+2. Improve data readiness and check it against a minimum quality threshold.
+3. Build and iterate a prototype using team productivity and experience.
+4. Validate model accuracy against a target, with limited rework cycles when the first validation is insufficient.
+5. Deploy the solution and charge a one-time implementation fee.
+6. Continue daily compute and support costs after deployment.
+7. Bill a recurring subscription every 30 simulated days.
+8. Validate pipeline transitions, accuracy threshold, compute cost, deployment revenue, and recurring billing.
 
-The Game Studio remains the first product-sales loop. Software House adds a contrasting client-contract business model with milestone cash flow and recurring maintenance.
+Version 0.14 adds Software House client contracts and maintenance. Version 0.15 adds a distinct AI solution lifecycle, with accuracy and data readiness as first-class outcomes and subscription economics after deployment.
 
 ## Release and review gates
 
