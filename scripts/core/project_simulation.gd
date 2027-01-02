@@ -52,10 +52,6 @@ static func create_project(
 		return AIAndAutomationSimulation.initialize_project(project, template)
 	return project
 
-	if str(project.get("industry_id", "")) == "ai_automation":
-		return AIAndAutomationSimulation.initialize_project(project, template)
-	return project
-
 
 
 static func advance_project(project: Dictionary, employees: Array, day_number: int, market_options: Dictionary = {}) -> Dictionary:
