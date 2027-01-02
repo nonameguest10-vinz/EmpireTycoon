@@ -22,6 +22,7 @@ const STARTUP_OFFICE_DATA_PATH := "res://data/properties/startup_offices.json"
 const STARTING_INDUSTRIES_PATH := "res://data/industries/starting_industries.json"
 const PROJECT_TEMPLATE_DATA_PATH := "res://data/projects/industry_project_templates.json"
 const OPPORTUNITY_TEMPLATE_DATA_PATH := "res://data/opportunities/opportunity_templates.json"
+const OFFICE_UPGRADE_DATA_PATH := "res://data/properties/office_upgrades.json"
 const GAME_DESIGN_OPTIONS_PATH := "res://data/game_development/game_design_options.json"
 const GAME_MARKET_OPTIONS_PATH := "res://data/game_development/market_options.json"
 const STARTING_CASH := 25000000
@@ -66,6 +67,7 @@ var starting_industry_catalog: Array = []
 var startup_office_catalog: Array = []
 var project_template_catalog: Array = []
 var opportunity_template_catalog: Array = []
+var office_upgrade_catalog: Array = []
 var game_design_options: Dictionary = {}
 var game_market_options: Dictionary = {}
 var technology_employee_catalog: Array = []
@@ -89,6 +91,7 @@ func _load_catalogs() -> void:
 	startup_office_catalog = _load_array_file(STARTUP_OFFICE_DATA_PATH)
 	project_template_catalog = _load_array_file(PROJECT_TEMPLATE_DATA_PATH)
 	opportunity_template_catalog = _load_array_file(OPPORTUNITY_TEMPLATE_DATA_PATH)
+	office_upgrade_catalog = _load_array_file(OFFICE_UPGRADE_DATA_PATH)
 	game_design_options = GameDevelopmentSimulationScript.get_design_options(GAME_DESIGN_OPTIONS_PATH)
 	game_market_options = GameDevelopmentSimulationScript.get_market_options(GAME_MARKET_OPTIONS_PATH)
 	legacy_employee_catalog = _load_array_file(LEGACY_EMPLOYEE_DATA_PATH)
@@ -466,6 +469,8 @@ func start_new_game(
 	startup_company["projects"] = []
 	startup_company["opportunities"] = []
 	startup_company["investors"] = []
+	startup_company["office_upgrades"] = []
+	startup_company["office_capacity_bonus"] = 0
 
 	business_active = true
 	business_name = clean_company_name
@@ -964,10 +969,70 @@ func start_restaurant(name: String = "") -> bool:
 	return true
 
 
+
+
+func get_office_upgrades() -> Array:
+	if not has_new_startup:
+		return []
+	var purchased: Array = startup_company.get("office_upgrades", [])
+	var result: Array = []
+	for value in office_upgrade_catalog:
+		if not value is Dictionary:
+			continue
+		var upgrade: Dictionary = value.duplicate(true)
+		upgrade["purchased"] = purchased.has(str(upgrade.get("id", "")))
+		upgrade["can_purchase"] = (
+			not bool(upgrade["purchased"])
+			and cash >= int(upgrade.get("cost", 0))
+			and get_completed_project_count() >= int(upgrade.get("minimum_completed_projects", 0))
+		)
+		result.append(upgrade)
+	return result
+
+
+func purchase_office_upgrade(upgrade_id: String) -> bool:
+	if not has_new_startup:
+		return false
+	var upgrade: Dictionary = {}
+	for value in office_upgrade_catalog:
+		if str(value.get("id", "")) == upgrade_id:
+			upgrade = value.duplicate(true)
+			break
+	if upgrade.is_empty():
+		return false
+	var purchased: Array = startup_company.get("office_upgrades", []).duplicate(true)
+	if purchased.has(upgrade_id):
+		return false
+	var cost := int(upgrade.get("cost", 0))
+	if cost <= 0 or cash < cost:
+		return false
+	if get_completed_project_count() < int(upgrade.get("minimum_completed_projects", 0)):
+		return false
+	if not _apply_finance_transaction(
+		"office_upgrade",
+		"expense",
+		cost,
+		"Office upgrade: %s" % str(upgrade.get("name", upgrade_id)),
+		upgrade_id
+	):
+		return false
+	purchased.append(upgrade_id)
+	startup_company["office_upgrades"] = purchased
+	startup_company["office_capacity_bonus"] = int(startup_company.get("office_capacity_bonus", 0)) + int(upgrade.get("capacity_bonus", 0))
+	if int(upgrade.get("reputation_bonus", 0)) > 0:
+		business_reputation = clampf(business_reputation + float(upgrade.get("reputation_bonus", 0)), 0.0, 100.0)
+		startup_company["reputation"] = business_reputation
+	startup_company["cash"] = cash
+	_save_game()
+	state_changed.emit()
+	return true
+
+
 func get_employee_capacity() -> int:
 	if has_new_startup:
 		var office := get_startup_office(startup_office_id)
-		return maxi(0, int(office.get("employee_capacity", startup_company.get("office_capacity", 4))))
+		var base_capacity := int(office.get("employee_capacity", startup_company.get("office_capacity", 4)))
+		return maxi(0, base_capacity + int(startup_company.get("office_capacity_bonus", 0)))
 	return maxi(0, int(restaurant_definition.get("employee_capacity", 5)))
 
 
