@@ -1984,14 +1984,12 @@ func _on_startup_office_selected(office_id: String) -> void:
 	if office.is_empty() or not is_instance_valid(startup_city_detail_label):
 		return
 	var is_owned := office_id == GameState.startup_office_id
-	startup_city_detail_label.text = "%s\n%s\n\n%s\n\nDeposit: %s\nRent: %s/day\nCapacity: %d employees\n\n%s" % [
+	startup_city_detail_label.text = "%s · %s\n%s · %s/day · %d seats" % [
 		str(office.get("name", "Office")),
+		"YOUR OFFICE" if is_owned else "EXPANSION",
 		str(office.get("district", "Nova City")),
-		"YOUR STARTUP OFFICE" if is_owned else "POTENTIAL EXPANSION LOCATION",
-		_format_currency(int(office.get("deposit", 0))),
 		_format_currency(int(office.get("daily_rent", 0))),
-		int(office.get("employee_capacity", 0)),
-		str(office.get("description", ""))
+		int(office.get("employee_capacity", 0))
 	]
 
 
