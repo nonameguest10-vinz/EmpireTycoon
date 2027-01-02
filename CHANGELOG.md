@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed a duplicate local variable declaration in the Game Development simulation that prevented Godot from parsing the script.
+- Reset sequel completion day, accumulated operating costs, and completion revenue so a new sequel does not inherit finished-project accounting from its parent.
 
 
 All notable project changes are documented here.
