@@ -18,7 +18,7 @@ Move the founder avatar around the office and city, interact with people and loc
 
 The shared simulation covers company finances, employees, properties, reputation, time, and progression. Each industry has its own products, workflows, specialties, and revenue mechanics. The long-term vision expands into education, healthcare, hospitality, retail, property, logistics, manufacturing, and other sectors. Optional family systems may allow the player to switch between the founder and a spouse who manages a separately owned family business.
 
-## Current prototype — 0.17.0
+## Current prototype — 0.18.0
 
 The new-game flow now lets the player:
 - Create a founder profile.
@@ -63,9 +63,14 @@ The new-game flow now lets the player:
 - Preserve the existing save schema version 4; saves without historical ledger entries start with a transparent opening balance instead of invented transactions.
 - Validate finance transaction signs and every resulting cash balance before accepting a saved journal.
 - Recover both malformed and semantically invalid primary saves from the latest valid backup, then repair the primary file before future saves.
-- Save the selected industry, company, team, founder outfit, project, and finance ledger using save schema version 4.
+- View industry-appropriate business opportunities: client leads, angel investment offers, and non-dilutive grants; accept or decline them before expiry.
+- Accepting an investor offer adds an ownership share and dilutes the founder's equity while the funding is recorded separately in the finance ledger.
+- Track seven career tiers using lifetime revenue, reputation, team size, and completed work, with visible requirements toward the next tier.
+- Purchase office upgrades: an additional team pod increases employee capacity, while a professional meeting room improves company reputation after the first completed project.
+- Save opportunities, investors, ownership changes, career inputs, office upgrades, project state, and finance ledger in the existing save schema version 4.
+- Configure an Android landscape ARM64 debug export preset and CI workflow; physical-device installation and UX testing remain separate validation gates.
 
-Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use simplified shared project templates. Full GameState startup/team/project/ledger round-trip and corrupted-primary backup recovery are covered by CI. Final Android APK/device validation has not been completed.
+Existing version 3 restaurant saves remain in a separate legacy mode and are not silently converted. Game Studio has the first distinct industry loop, including generated review samples and sentiment, rating-driven sales/reputation, price elasticity, marketing attribution, platform store fees, negotiable recoupable publisher advances, publisher contract renewal/termination, and post-launch updates. Reviewer profiles, clause-by-clause contract/store negotiations, and deeper franchise mechanics remain future work. Game Studio, Software House, and AI & Automation now have distinct playable loops; Digital Media and Hardware & IoT still use simplified shared project templates. Full GameState startup/team/project/ledger and business-growth round-trip, opportunity deduplication, and backup recovery are covered by CI. Android export configuration is smoke-tested; a verified APK artifact and physical-device validation are still pending.
 
 ## Retained prototype baseline — 0.3.0
 
@@ -79,7 +84,7 @@ The current Draft PR contains an early restaurant-first prototype used to establ
 - Local JSON save with backup recovery.
 - Godot headless CI checks.
 
-This baseline supplied reusable navigation, city-map, save-recovery, and employee-management patterns. Restaurant-specific setup remains available only to preserve old saves; new games now use the technology-startup flow. No Android APK is claimed as verified.
+This baseline supplied reusable navigation, city-map, save-recovery, and employee-management patterns. Restaurant-specific setup remains available only to preserve old saves; new games now use the technology-startup flow. No Android APK or physical-device installation is claimed as verified.
 
 ## Gameplay direction
 
