@@ -20,10 +20,10 @@ func _init() -> void:
 	var project := ProjectSimulation.create_project("sw_project_001", "test_company", template, "Client Portal", 1, ["dev_1", "ux_1"])
 	if project.is_empty() or str(project.get("stage", "")) != "proposal":
 		checks = false
-	if not SoftwareHouseSimulation.accept_proposal(project).is_empty() == false:
-		checks = false
 	var accepted := SoftwareHouseSimulation.accept_proposal(project)
 	if accepted.is_empty() or str(accepted.get("contract_status", "")) != "active":
+		checks = false
+	if not SoftwareHouseSimulation.accept_proposal(accepted).is_empty():
 		checks = false
 	var scope := SoftwareHouseSimulation.request_scope_change(accepted, "standard")
 	if scope.is_empty() or int(scope.get("days_added", 0)) != 2 or int(scope.get("fee", 0)) != 850000:
