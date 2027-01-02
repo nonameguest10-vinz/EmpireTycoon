@@ -119,7 +119,7 @@ func _build_shell() -> void:
 	navigation.add_child(_make_label("MANAGEMENT", 11, COLOR_MUTED, true))
 	_add_navigation_button(navigation, "Projects", "projects")
 	_add_navigation_button(navigation, "Employees", "employees")
-	_add_navigation_button(navigation, "Finance · Soon", "dashboard", false)
+	_add_navigation_button(navigation, "Finance", "finance")
 	_add_navigation_button(navigation, "Career · Soon", "dashboard", false)
 	navigation.add_child(_make_spacer(false))
 	navigation.add_child(_make_label("Prototype 0.4.0", 10, COLOR_MUTED, false))
@@ -1457,6 +1457,145 @@ func _show_startup_employees() -> void:
 	screen_host.add_child(note)
 
 
+func _finance_category_label(category: String) -> String:
+	return category.replace("_", " ").capitalize()
+
+
+func _show_startup_finance() -> void:
+	if not GameState.has_new_startup:
+		_show_dashboard()
+		return
+	current_screen = "finance"
+	_update_navigation_styles()
+	_clear_screen()
+
+	screen_host.add_child(_make_label("COMPANY FINANCE", 28, COLOR_TEXT, true))
+	screen_host.add_child(_make_label(
+		"Every recorded cash movement is tracked with its category, in-game day, reference, and resulting balance.",
+		13, COLOR_MUTED, false
+	))
+
+	var summary: Dictionary = GameState.get_finance_summary()
+	var overview_panel := _make_card()
+	screen_host.add_child(overview_panel)
+	var overview_box := VBoxContainer.new()
+	overview_box.add_theme_constant_override("separation", 8)
+	overview_panel.add_child(overview_box)
+	overview_box.add_child(_make_label("CASH POSITION", 11, COLOR_ACCENT, true))
+	overview_box.add_child(_make_label(_format_currency(int(summary.get("current_balance", GameState.cash))), 27, COLOR_TEXT, true))
+	var totals_row := HBoxContainer.new()
+	totals_row.add_theme_constant_override("separation", 10)
+	overview_box.add_child(totals_row)
+	var income_panel := _make_card()
+	income_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	totals_row.add_child(income_panel)
+	income_panel.add_child(_make_label("OPERATING INCOME", 10, COLOR_MUTED, true))
+	income_panel.add_child(_make_label(_format_currency(int(summary.get("income_total", 0))), 17, COLOR_ACCENT, true))
+	var expense_panel := _make_card()
+	expense_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	totals_row.add_child(expense_panel)
+	expense_panel.add_child(_make_label("RECORDED EXPENSES", 10, COLOR_MUTED, true))
+	expense_panel.add_child(_make_label(_format_currency(int(summary.get("expense_total", 0))), 17, COLOR_TEXT, true))
+	var funding_panel := _make_card()
+	funding_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	totals_row.add_child(funding_panel)
+	funding_panel.add_child(_make_label("FINANCING INFLOWS", 10, COLOR_MUTED, true))
+	funding_panel.add_child(_make_label(_format_currency(int(summary.get("financing_total", 0))), 17, COLOR_ACCENT, true))
+
+	var net_flow := int(summary.get("net_cash_flow", 0))
+	var net_sign := "+" if net_flow >= 0 else "−"
+	overview_box.add_child(_make_label(
+		"Net cash movement: %s%s · Transactions: %d" % [
+			net_sign, _format_currency(abs(net_flow)), int(summary.get("transaction_count", 0))
+		], 12, COLOR_MUTED, false
+	))
+	var reconciliation_delta := int(summary.get("reconciliation_delta", 0))
+	var reconciliation_text := "Ledger reconciles with current cash."
+	var reconciliation_color := COLOR_ACCENT
+	if reconciliation_delta != 0:
+		reconciliation_text = "Balance difference detected: %s" % _format_currency(abs(reconciliation_delta))
+		reconciliation_color = Color("#a04a3d")
+	overview_box.add_child(_make_label(reconciliation_text, 11, reconciliation_color, true))
+
+	var category_panel := _make_card()
+	screen_host.add_child(category_panel)
+	var category_box := VBoxContainer.new()
+	category_box.add_theme_constant_override("separation", 7)
+	category_panel.add_child(category_box)
+	category_box.add_child(_make_label("CATEGORY BREAKDOWN", 11, COLOR_ACCENT, true))
+	var categories: Dictionary = summary.get("categories", {})
+	var category_keys: Array = categories.keys()
+	category_keys.sort()
+	if category_keys.is_empty():
+		category_box.add_child(_make_label("No categorized transactions yet.", 12, COLOR_MUTED, false))
+	else:
+		for category_key in category_keys:
+			var category_id := str(category_key)
+			var totals: Dictionary = categories.get(category_id, {})
+			var income := int(totals.get("income", 0))
+			var expense := int(totals.get("expense", 0))
+			var financing := int(totals.get("financing", 0))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			category_box.add_child(row)
+			var name_label := _make_label(_finance_category_label(category_id), 12, COLOR_TEXT, true)
+			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(name_label)
+			row.add_child(_make_label("In %s" % _format_currency(income + financing), 11, COLOR_ACCENT, false))
+			row.add_child(_make_label("Out %s" % _format_currency(expense), 11, COLOR_MUTED, false))
+
+	var entries_panel := _make_card()
+	screen_host.add_child(entries_panel)
+	var entries_box := VBoxContainer.new()
+	entries_box.add_theme_constant_override("separation", 7)
+	entries_panel.add_child(entries_box)
+	entries_box.add_child(_make_label("RECENT TRANSACTIONS", 11, COLOR_ACCENT, true))
+	var entries := GameState.get_finance_entries("", 40)
+	if entries.is_empty():
+		entries_box.add_child(_make_label("No transactions recorded yet.", 12, COLOR_MUTED, false))
+	else:
+		for entry in entries:
+			var entry_type := str(entry.get("type", ""))
+			var amount := int(entry.get("amount", 0))
+			var amount_text := "—"
+			var amount_color := COLOR_MUTED
+			if entry_type == "expense":
+				amount_text = "−" + _format_currency(amount)
+				amount_color = Color("#a04a3d")
+			elif entry_type == "income":
+				amount_text = "+" + _format_currency(amount)
+				amount_color = COLOR_ACCENT
+			elif entry_type == "financing":
+				amount_text = "+" + _format_currency(amount) + " · Funding"
+				amount_color = COLOR_ACCENT_DARK
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			entries_box.add_child(row)
+			var details := VBoxContainer.new()
+			details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			details.add_child(_make_label(
+				"Day %02d · %s" % [int(entry.get("day", 1)), str(entry.get("description", "Transaction"))],
+				12, COLOR_TEXT, true
+			))
+			details.add_child(_make_label(
+				"%s · %s" % [
+					_finance_category_label(str(entry.get("category", "uncategorized"))),
+					str(entry.get("transaction_id", ""))
+				], 10, COLOR_MUTED, false
+			))
+			row.add_child(details)
+			var amount_label := _make_label(amount_text, 12, amount_color, true)
+			amount_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			row.add_child(amount_label)
+
+	var ledger_note := _make_label(
+		"Financing (such as initial founder capital or a recoupable publisher advance) is shown separately from operating income. Historical activity before ledger activation is represented by an opening balance, not reconstructed transactions.",
+		10, COLOR_MUTED, false
+	)
+	ledger_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	screen_host.add_child(ledger_note)
+
+
 func _show_startup_city() -> void:
 	current_screen = "city"
 	_update_navigation_styles()
@@ -1532,7 +1671,7 @@ func _add_navigation_button(parent: VBoxContainer, title: String, screen: String
 func _update_navigation_styles() -> void:
 	for title in nav_buttons.keys():
 		var button: Button = nav_buttons[title]
-		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Office" and current_screen == "office") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects")
+		var active: bool = (str(title) == "Nova City" and current_screen == "city") or (str(title) == "Office" and current_screen == "office") or (str(title) == "Dashboard" and current_screen == "dashboard") or (str(title) == "Employees" and current_screen == "employees") or (str(title) == "Projects" and current_screen == "projects") or (str(title) == "Finance" and current_screen == "finance")
 		button.add_theme_stylebox_override("normal", _panel_style(COLOR_SOFT_GREEN if active else COLOR_PANEL, 9))
 		button.add_theme_stylebox_override("hover", _panel_style(Color("#dce8df"), 9))
 		button.add_theme_stylebox_override("pressed", _panel_style(Color("#d2e0d6"), 9))
@@ -1554,6 +1693,8 @@ func _on_navigation_pressed(screen: String) -> void:
 				_show_startup_projects()
 			else:
 				_show_dashboard()
+		"finance":
+			_show_startup_finance()
 		_:
 			_show_dashboard()
 
@@ -1570,6 +1711,8 @@ func _on_game_state_changed() -> void:
 				_show_startup_employees()
 			"projects":
 				_show_startup_projects()
+			"finance":
+				_show_startup_finance()
 			_:
 				_show_startup_dashboard()
 	elif GameState.legacy_mode:
