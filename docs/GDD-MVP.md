@@ -1,32 +1,42 @@
 # Empire Tycoon — Game Design Document
 
-**Document version:** 0.4.0 (design pivot)
-**Current prototype version:** 0.17.0
+**Document version:** 0.5.0 (pixel-world visual pivot)
+**Current prototype version:** 0.19.0
 **Platform:** Android first
 **Engine:** Godot 4.x / GDScript
 **Orientation:** Landscape
 **Mode:** Single-player, offline-first
-**Visual direction:** Modern 2D
+**Visual direction:** Original Kairosoft-inspired 2D pixel art
 **Difficulty:** Casual
-**Gameplay style:** Hybrid — character exploration plus management UI
+**Gameplay style:** World-first hybrid — walkable office/city worlds plus management UI
 
 ## 1. High concept
 
 Build a business empire from a small technology startup in Nova City. At the beginning of a new game, the player chooses the startup's initial industry: Game Development, Software House, AI & Automation, Digital Media, or Hardware & IoT. Over time, the player can diversify into education, healthcare, hospitality, retail, property, logistics, manufacturing, energy, and other sectors through new ventures, investment, partnerships, acquisitions, and family-business connections. The endgame is a portfolio of companies—not a technology-only career.
 
-**Business management is the main game (approximately 80–90% of the experience), while character movement and city exploration provide context, discovery, and face-to-face interactions.** The avatar is a founder and business owner, not a character-needs simulator.
+**Business management remains the strategic core, but it must be experienced through a living 2D pixel-art world.** The player directly controls the founder in walkable offices and city districts, sees employees and pedestrians as characters in the world, enters buildings, and uses focused management panels for deeper decisions. Character movement is not merely a decorative menu transition; offices and public spaces are real play spaces.
 
 The game takes high-level inspiration from business and game-development tycoon games, but uses original systems, content, UI, and visual assets.
 
 ## 2. Design pillars
 
 1. **Technology-first start:** every new game begins as a technology startup; the player chooses the initial industry rather than being forced into a restaurant or a single fixed business.
-2. **Hybrid gameplay:** move the founder around the office and city, interact with locations and people, and use focused management screens for deeper decisions.
-3. **One shared business foundation:** finance, staff, projects, reputation, properties, time, and progression are reusable across industries.
-4. **Distinct industry loops:** products, production workflows, customers, and revenue models differ by industry; industries must not be simple visual reskins.
-5. **Mobile-friendly clarity:** readable dashboards, clear financial feedback, large touch targets, and low-friction controls.
-6. **Long-term growth:** progress from a small startup to a multi-company technology group and eventually a diversified holding company.
-7. **Offline ownership:** core simulation and local save/load work without an internet connection.
+2. **Living pixel world:** move the founder around a walkable office and city, see employees working and moving, approach people and objects, and enter accessible buildings.
+3. **Hybrid gameplay:** use focused management screens for meaningful business decisions while the explorable world remains the primary visual experience.
+4. **One shared business foundation:** finance, staff, projects, reputation, properties, time, and progression are reusable across industries.
+5. **Distinct industry loops:** products, production workflows, customers, and revenue models differ by industry; industries must not be simple visual reskins.
+6. **Mobile-friendly clarity:** readable dashboards, clear financial feedback, large touch targets, and low-friction controls.
+7. **Long-term growth:** progress from a small startup to a multi-company technology group and eventually a diversified holding company.
+8. **Offline ownership:** core simulation and local save/load work without an internet connection.
+
+## 2.1 Visual and world presentation
+
+- Use original 2D pixel-art characters, furniture, buildings, props, and environments. The visual target is the readable, colourful, compact character scale and lively office/city presentation associated with classic Kairosoft tycoon games, without copying their proprietary sprites or layouts.
+- Use a three-quarter / elevated perspective for room and building art, strong silhouettes, warm floor tiles, readable furniture, small character sprites, and a coherent limited palette.
+- Office and city screens are explorable spaces, not schematic diagrams. The founder moves by tap-to-walk and keyboard arrows; tappable objects and people become approach-and-interact hotspots.
+- Employees and NPCs should be represented as visible characters in the world. Office population should grow with team size; ambient city pedestrians and traffic make districts feel inhabited.
+- Management screens remain available from compact in-world navigation. Avoid persistent desktop-style sidebars while the player is exploring.
+- Rendering must remain legible on landscape Android devices, use nearest-neighbour scaling for pixel art, and keep touch targets larger than the underlying art.
 
 ## 3. New-game flow and starting company
 
