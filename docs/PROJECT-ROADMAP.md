@@ -1,7 +1,7 @@
 # Empire Tycoon — Project Roadmap & Progress Checklist
 
 **Current implementation target:** MVP prototype  
-**Current project version:** 0.13.0 (DLC, sequels, and franchise management)  
+**Current project version:** 0.15.0 (AI & Automation pipeline and recurring subscriptions)  
 **Engine:** Godot 4.3.0  
 **Platform priority:** Android, landscape, offline-first  
 **Last progress review:** 2027-01-02
@@ -120,9 +120,9 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ### AI & Automation
 
-- [~] Starter automation-project template and candidate roles.
-- [ ] Use-case discovery, data readiness, prototype, and validation.
-- [ ] Accuracy, adoption, compute costs, deployment, and recurring subscriptions.
+- [x] Starter automation-project template and candidate roles.
+- [x] Use-case discovery, data readiness, prototype iteration, and accuracy validation.
+- [x] Accuracy and adoption scoring, compute costs, deployment, implementation fees, and recurring subscriptions.
 
 ### Digital Media
 
@@ -171,17 +171,18 @@ The MVP estimate weights the major playable pillars: startup creation, hybrid wo
 
 ## Current implementation milestone
 
-**0.13 target — DLC, sequels, and franchise management**
+**0.15 target — AI & Automation pipeline and recurring subscriptions**
 
-1. Select a released Game Studio product in either its active sales period or completed-sales state.
-2. Choose a Critical Bug Fix, Quality & Stability Patch, or Major Post-Launch Update.
-3. Show the upfront cost, per-day cost, total prepaid cost, and duration before starting.
-4. Progress update work alongside live sales; never pause or reset the existing sales curve.
-5. On completion, apply quality, player-rating, and company-reputation improvements so remaining sales demand can respond.
-6. Persist update history and report cost, duration, rating/quality/reputation changes, and sales earned during the update.
-7. Validate invalid transitions, duplicate active updates, cost totals, uninterrupted sales, post-update impact, and sales-ended update progress.
+1. Discover and define a practical business automation use case.
+2. Improve data readiness and check it against a minimum quality threshold.
+3. Build and iterate a prototype using team productivity and experience.
+4. Validate model accuracy against a target, with limited rework cycles when the first validation is insufficient.
+5. Deploy the solution and charge a one-time implementation fee.
+6. Continue daily compute and support costs after deployment.
+7. Bill a recurring subscription every 30 simulated days.
+8. Validate pipeline transitions, accuracy threshold, compute cost, deployment revenue, and recurring billing.
 
-The publisher contract lifecycle is implemented in 0.11. Version 0.12 adds post-launch hotfixes and updates with prepaid time/cost, uninterrupted sales, quality/rating/reputation recovery, and persisted impact reporting. The next Game Studio milestones are DLC, sequels, and franchise value. Then build Software House as a contrasting client-contract loop.
+Version 0.14 adds Software House client contracts and maintenance. Version 0.15 adds a distinct AI solution lifecycle, with accuracy and data readiness as first-class outcomes and subscription economics after deployment.
 
 ## Release and review gates
 
