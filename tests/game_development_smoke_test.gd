@@ -526,7 +526,13 @@ func _init() -> void:
 	franchise_parent["marketing_campaign_demand_multiplier"] = 1.2
 	franchise_parent["marketing_organic_target_units"] = 500
 	franchise_parent["marketing_incremental_units_forecast"] = 200
+	franchise_parent["marketing_incremental_units_attributed"] = 42
+	franchise_parent["marketing_incremental_gross_revenue_attributed"] = 123456
 	franchise_parent["estimated_review_count"] = 120
+	franchise_parent["post_launch_update_active"] = {"id": "legacy_update"}
+	franchise_parent["post_launch_update_history"] = [{"id": "old_update"}]
+	franchise_parent["post_launch_update_total_costs"] = 999000
+	franchise_parent["post_launch_update_count"] = 3
 	franchise_parent["last_daily_gross_revenue"] = 69000
 	franchise_parent["last_daily_campaign_incremental_units"] = 2
 	franchise_parent["last_daily_campaign_incremental_revenue"] = 138000
@@ -564,6 +570,20 @@ func _init() -> void:
 			checks_passed = _mark_failed(134)
 		if int(sequel.get("last_daily_gross_revenue", -1)) != 0 or int(sequel.get("last_daily_campaign_incremental_units", -1)) != 0 or int(sequel.get("last_daily_campaign_incremental_revenue", -1)) != 0:
 			checks_passed = _mark_failed(135)
+		if str(sequel.get("publisher_contract_status", "missing")) != "none" or float(sequel.get("publisher_revenue_share", -1.0)) != 0.0 or float(sequel.get("publisher_visibility_multiplier", -1.0)) != 1.0:
+			checks_passed = _mark_failed(136)
+		if int(sequel.get("publisher_contract_days_remaining", -1)) != 0 or int(sequel.get("publisher_contract_days_elapsed", -1)) != 0 or int(sequel.get("publisher_advance_remaining", -1)) != 0:
+			checks_passed = _mark_failed(137)
+		if not sequel.get("publisher_contract_history", []).is_empty():
+			checks_passed = _mark_failed(138)
+		if str(sequel.get("distribution_name", "missing")) != "" or str(sequel.get("marketing_campaign_name", "missing")) != "":
+			checks_passed = _mark_failed(139)
+		if int(sequel.get("marketing_incremental_units_attributed", -1)) != 0 or int(sequel.get("marketing_incremental_gross_revenue_attributed", -1)) != 0 or not sequel.get("marketing_campaign_daily_history", []).is_empty():
+			checks_passed = _mark_failed(140)
+		if not sequel.get("post_launch_update_active", {}).is_empty() or not sequel.get("post_launch_update_history", []).is_empty() or int(sequel.get("post_launch_update_total_costs", -1)) != 0 or int(sequel.get("post_launch_update_count", -1)) != 0:
+			checks_passed = _mark_failed(141)
+		if not sequel.get("franchise_products", []).is_empty() or int(sequel.get("franchise_dlc_count", -1)) != 0 or int(sequel.get("franchise_development_costs", -1)) != 0:
+			checks_passed = _mark_failed(142)
 		sequel["stage"] = "sales_ended"
 		var next_sequel := GameFranchiseSimulation.create_sequel(sequel, "company_project_1000", "Test Game III", 122)
 		if next_sequel.is_empty() or int(next_sequel.get("game_franchise_sequel_number", 0)) != 2:
