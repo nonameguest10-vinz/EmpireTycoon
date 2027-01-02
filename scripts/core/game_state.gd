@@ -5,6 +5,8 @@ signal state_changed
 const Economy = preload("res://scripts/economy/economy_simulation.gd")
 const Save = preload("res://scripts/save/save_manager.gd")
 const FinanceLedgerScript = preload("res://scripts/economy/finance_ledger.gd")
+const OpportunityServiceScript = preload("res://scripts/core/opportunity_service.gd")
+const CareerProgressionScript = preload("res://scripts/core/career_progression.gd")
 const IndustryCatalogScript = preload("res://scripts/core/industry_catalog.gd")
 const CompanyModelScript = preload("res://scripts/core/company_model.gd")
 const ProjectSimulationScript = preload("res://scripts/core/project_simulation.gd")
@@ -19,6 +21,7 @@ const TECHNOLOGY_EMPLOYEE_DATA_PATH := "res://data/employees/technology_candidat
 const STARTUP_OFFICE_DATA_PATH := "res://data/properties/startup_offices.json"
 const STARTING_INDUSTRIES_PATH := "res://data/industries/starting_industries.json"
 const PROJECT_TEMPLATE_DATA_PATH := "res://data/projects/industry_project_templates.json"
+const OPPORTUNITY_TEMPLATE_DATA_PATH := "res://data/opportunities/opportunity_templates.json"
 const GAME_DESIGN_OPTIONS_PATH := "res://data/game_development/game_design_options.json"
 const GAME_MARKET_OPTIONS_PATH := "res://data/game_development/market_options.json"
 const STARTING_CASH := 25000000
@@ -62,6 +65,7 @@ var last_daily_profit: int = 0
 var starting_industry_catalog: Array = []
 var startup_office_catalog: Array = []
 var project_template_catalog: Array = []
+var opportunity_template_catalog: Array = []
 var game_design_options: Dictionary = {}
 var game_market_options: Dictionary = {}
 var technology_employee_catalog: Array = []
@@ -84,6 +88,7 @@ func _load_catalogs() -> void:
 	starting_industry_catalog = IndustryCatalogScript.load_starting_industries(STARTING_INDUSTRIES_PATH)
 	startup_office_catalog = _load_array_file(STARTUP_OFFICE_DATA_PATH)
 	project_template_catalog = _load_array_file(PROJECT_TEMPLATE_DATA_PATH)
+	opportunity_template_catalog = _load_array_file(OPPORTUNITY_TEMPLATE_DATA_PATH)
 	game_design_options = GameDevelopmentSimulationScript.get_design_options(GAME_DESIGN_OPTIONS_PATH)
 	game_market_options = GameDevelopmentSimulationScript.get_market_options(GAME_MARKET_OPTIONS_PATH)
 	legacy_employee_catalog = _load_array_file(LEGACY_EMPLOYEE_DATA_PATH)
@@ -203,6 +208,199 @@ func get_finance_entries(category_filter: String = "", limit: int = 30) -> Array
 	return FinanceLedgerScript.recent_entries(finance_ledger, category_filter, limit)
 
 
+func get_completed_project_count() -> int:
+	var completed := 0
+	for project in get_projects():
+		if str(project.get("status", "")) == "completed" or str(project.get("stage", "")) in ["launched", "sales_ended"]:
+			completed += 1
+	return completed
+
+
+func get_career_profile() -> Dictionary:
+	return CareerProgressionScript.get_profile(
+		lifetime_revenue,
+		business_reputation,
+		hired_employees.size(),
+		get_completed_project_count()
+	)
+
+
+func get_business_opportunities() -> Array:
+	if not has_new_startup:
+		return []
+	var opportunities: Variant = startup_company.get("opportunities", [])
+	if not opportunities is Array:
+		return []
+	return OpportunityServiceScript.get_pending_opportunities(opportunities, current_day)
+
+
+func refresh_business_opportunities() -> void:
+	if not has_new_startup:
+		return
+	var existing: Variant = startup_company.get("opportunities", [])
+	var opportunities: Array = existing.duplicate(true) if existing is Array else []
+	for index in range(opportunities.size()):
+		if not opportunities[index] is Dictionary:
+			continue
+		if str(opportunities[index].get("status", "")) == "pending" and int(opportunities[index].get("expires_day", 0)) < current_day:
+			opportunities[index]["status"] = "expired"
+	var generated := OpportunityServiceScript.generate_opportunities(
+		opportunity_template_catalog,
+		selected_industry_id,
+		current_day,
+		business_reputation,
+		get_completed_project_count(),
+		opportunities,
+		not get_active_project().is_empty()
+	)
+	for opportunity in generated:
+		opportunities.append(opportunity)
+	startup_company["opportunities"] = opportunities
+
+
+func can_accept_business_opportunity(opportunity_id: String) -> bool:
+	if not has_new_startup:
+		return false
+	var opportunities: Variant = startup_company.get("opportunities", [])
+	if not opportunities is Array:
+		return false
+	var opportunity := OpportunityServiceScript.find_opportunity(opportunities, opportunity_id)
+	if opportunity.is_empty() or str(opportunity.get("status", "")) != "pending":
+		return false
+	if int(opportunity.get("expires_day", 0)) < current_day:
+		return false
+	match str(opportunity.get("type", "")):
+		"client_contract":
+			if not get_active_project().is_empty():
+				return false
+			var templates_by_industry: Dictionary = opportunity.get("project_template_by_industry", {})
+			var template_id := str(templates_by_industry.get(selected_industry_id, ""))
+			var template := get_project_template(template_id)
+			return not template.is_empty() and str(template.get("industry_id", "")) == selected_industry_id
+		"equity_investment":
+			var ownership: Array = startup_company.get("ownership", [])
+			var founder_share := 0.0
+			for owner in ownership:
+				if str(owner.get("owner_type", "")) == "character" and str(owner.get("owner_id", "")) == "founder_player":
+					founder_share = float(owner.get("share_percent", 0.0))
+			return founder_share >= float(opportunity.get("equity_percent", 0.0))
+		"grant":
+			return int(opportunity.get("funding_amount", 0)) > 0
+		_:
+			return false
+
+
+func respond_to_business_opportunity(opportunity_id: String, accept: bool) -> bool:
+	if not has_new_startup:
+		return false
+	var opportunities: Array = startup_company.get("opportunities", []).duplicate(true)
+	var opportunity_index := -1
+	for index in range(opportunities.size()):
+		if str(opportunities[index].get("opportunity_id", "")) == opportunity_id:
+			opportunity_index = index
+			break
+	if opportunity_index < 0:
+		return false
+	var opportunity: Dictionary = opportunities[opportunity_index]
+	if str(opportunity.get("status", "")) != "pending" or int(opportunity.get("expires_day", 0)) < current_day:
+		return false
+	if accept and not can_accept_business_opportunity(opportunity_id):
+		return false
+
+	if accept:
+		match str(opportunity.get("type", "")):
+			"client_contract":
+				var templates_by_industry: Dictionary = opportunity.get("project_template_by_industry", {})
+				var template_id := str(templates_by_industry.get(selected_industry_id, ""))
+				var concept := {}
+				if selected_industry_id == "game_dev":
+					concept = {
+						"genre": "adventure",
+						"theme": "fantasy",
+						"platform": "pc",
+						"audience": "core",
+						"scope": "small"
+					}
+				if not create_project(template_id, str(opportunity.get("project_name", "Client Project")), concept):
+					return false
+				var projects: Array = startup_company.get("projects", []).duplicate(true)
+				var project_id := ""
+				for index in range(projects.size() - 1, -1, -1):
+					if int(projects[index].get("created_day", 0)) == current_day:
+						project_id = str(projects[index].get("project_id", ""))
+						projects[index]["opportunity_id"] = opportunity_id
+						projects[index]["client_name"] = str(opportunity.get("client_name", opportunity.get("source_name", "New Client")))
+						projects[index]["client_brief"] = str(opportunity.get("description", ""))
+						break
+				startup_company["projects"] = projects
+				opportunity["linked_project_id"] = project_id
+			"equity_investment":
+				var ownership: Array = startup_company.get("ownership", []).duplicate(true)
+				var equity_percent := clampf(float(opportunity.get("equity_percent", 0.0)), 0.0, 40.0)
+				var founder_found := false
+				for index in range(ownership.size()):
+					if str(ownership[index].get("owner_type", "")) == "character" and str(ownership[index].get("owner_id", "")) == "founder_player":
+						ownership[index]["share_percent"] = float(ownership[index].get("share_percent", 0.0)) - equity_percent
+						founder_found = true
+						break
+				if not founder_found or equity_percent <= 0.0:
+					return false
+				var investor_id := "investor_%s" % opportunity_id.to_lower().replace("-", "_")
+				ownership.append({
+					"owner_type": "investor",
+					"owner_id": investor_id,
+					"name": str(opportunity.get("investor_name", "Angel Investor")),
+					"share_percent": equity_percent
+				})
+				if CompanyModelScript.validate_company(startup_company).size() > 0:
+					# Validate the prospective ownership before writing it to the company.
+					var prospective := startup_company.duplicate(true)
+					prospective["ownership"] = ownership
+					if not CompanyModelScript.validate_company(prospective).is_empty():
+						return false
+				startup_company["ownership"] = ownership
+				var investors: Array = startup_company.get("investors", []).duplicate(true)
+				investors.append({
+					"investor_id": investor_id,
+					"name": str(opportunity.get("investor_name", "Angel Investor")),
+					"equity_percent": equity_percent,
+					"funding_amount": int(opportunity.get("funding_amount", 0)),
+					"joined_day": current_day
+				})
+				startup_company["investors"] = investors
+				if not _apply_finance_transaction(
+					"investor_funding",
+					"financing",
+					int(opportunity.get("funding_amount", 0)),
+					"Equity investment from %s" % str(opportunity.get("investor_name", "Angel Investor")),
+					investor_id
+				):
+					return false
+			"grant":
+				if not _apply_finance_transaction(
+					str(opportunity.get("funding_category", "innovation_grant")),
+					"financing",
+					int(opportunity.get("funding_amount", 0)),
+					"Development grant: %s" % str(opportunity.get("source_name", "Grant Program")),
+					opportunity_id
+				):
+					return false
+			_:
+				return false
+		opportunity["status"] = "accepted"
+		opportunity["resolved_day"] = current_day
+	else:
+		opportunity["status"] = "declined"
+		opportunity["resolved_day"] = current_day
+
+	opportunities[opportunity_index] = opportunity
+	startup_company["opportunities"] = opportunities
+	startup_company["cash"] = cash
+	_save_game()
+	state_changed.emit()
+	return true
+
+
 func start_new_game(
 	founder_name: String,
 	founder_gender: String,
@@ -266,6 +464,8 @@ func start_new_game(
 	startup_company["office_setup_cost_paid"] = int(office.get("setup_cost", 0))
 	startup_company["industry_name"] = str(industry.get("name", industry_id))
 	startup_company["projects"] = []
+	startup_company["opportunities"] = []
+	startup_company["investors"] = []
 
 	business_active = true
 	business_name = clean_company_name
@@ -285,6 +485,7 @@ func start_new_game(
 		if str(candidate.get("industry_id", "")) == industry_id:
 			available_candidate_ids.append(str(candidate.get("id", "")))
 
+	refresh_business_opportunities()
 	_save_game()
 	state_changed.emit()
 	return true
@@ -938,6 +1139,7 @@ func advance_day() -> void:
 		startup_company["cash"] = cash
 		startup_company["reputation"] = business_reputation
 		startup_company["projects"] = updated_projects
+		refresh_business_opportunities()
 		_save_game()
 		state_changed.emit()
 		return
