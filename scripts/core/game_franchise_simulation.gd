@@ -7,7 +7,7 @@ static func create_dlc(parent: Dictionary, dlc_id: String, options: Dictionary, 
 		return {}
 	var products: Array = parent.get("franchise_products", []).duplicate(true)
 	for product in products:
-		if str(product.get("product_id", "")) == dlc_id:
+		if str(product.get("product_id", "")) == dlc_id or str(product.get("stage", "")) in ["development", "released"]:
 			return {}
 	var selected: Dictionary = _find_option(options.get("dlc_options", []), dlc_id)
 	if selected.is_empty():
@@ -74,6 +74,10 @@ static func create_sequel(parent: Dictionary, new_project_id: String, sequel_nam
 	sequel["publisher_contract_history"] = []
 	sequel["sales_days_remaining"] = 0
 	sequel["sales_days_elapsed"] = 0
+	sequel["sales_target_units"] = 0
+	sequel["sales_daily_decay_rate"] = 0.9
+	sequel["last_daily_units_sold"] = 0
+	sequel["last_daily_net_revenue"] = 0
 	sequel["sales_units_sold"] = 0
 	sequel["sales_gross_revenue"] = 0
 	sequel["sales_net_revenue"] = 0
@@ -124,7 +128,7 @@ static func advance_products(parent: Dictionary, day_number: int) -> Dictionary:
 			var units := maxi(0, next_units - previous_units)
 			var gross := units * int(product.get("price", 1))
 			var fee_rate := clampf(float(updated.get("platform_fee_rate", 0.0)), 0.0, 0.5)
-			var publisher_rate := clampf(float(updated.get("publisher_revenue_share", 0.0)), 0.0, 0.8)
+			var publisher_rate := clampf(float(updated.get("publisher_revenue_share", 0.0)), 0.0, 0.8) if str(updated.get("publisher_contract_status", "none")) == "active" else 0.0
 			var platform_fee := int(round(float(gross) * fee_rate))
 			var publisher_share := int(round(float(gross - platform_fee) * publisher_rate))
 			var net := gross - platform_fee - publisher_share
