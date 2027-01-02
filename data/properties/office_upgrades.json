@@ -1,0 +1,20 @@
+[
+  {
+    "id": "team_pod",
+    "name": "Additional Team Pod",
+    "description": "Fit two more specialists into the office without changing the rented property.",
+    "cost": 4500000,
+    "capacity_bonus": 2,
+    "reputation_bonus": 0,
+    "minimum_completed_projects": 0
+  },
+  {
+    "id": "client_meeting_room",
+    "name": "Professional Meeting Room",
+    "description": "Create a better space for client discussions and improve company reputation.",
+    "cost": 3500000,
+    "capacity_bonus": 0,
+    "reputation_bonus": 5,
+    "minimum_completed_projects": 1
+  }
+]
