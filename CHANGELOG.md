@@ -2,6 +2,22 @@
 
 All notable project changes are documented here.
 
+## [0.14.0] - 2027-01-02
+
+### Added
+- Software House client proposal and contract lifecycle with a sample client brief, contract value, deadline, acceptance threshold, and milestone billing.
+- Explicit proposal acceptance before client project work begins.
+- Minor, standard, and major scope-change requests with additional fees, quality impact, and deadline extensions.
+- Daily client project progress, milestone payments, deadline penalties, delivery quality, and client satisfaction.
+- Final delivery acceptance and recurring 30-day maintenance billing with daily support costs.
+- Software House management UI for proposal review, contract progress, scope changes, delivery acceptance, and maintenance reporting.
+- Dedicated smoke tests for proposal transitions, scope changes, milestone revenue, delivery acceptance, and recurring maintenance.
+
+### Changed
+- Project version updated to 0.14.0.
+- Godot Validation now runs the Software House contract smoke test and accepts pull requests targeting the foundation feature branch.
+
+
 ## [0.13.0] - 2027-01-02
 
 ### Added
