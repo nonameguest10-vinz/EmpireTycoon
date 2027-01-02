@@ -36,6 +36,8 @@ func _init() -> void:
 		checks = false
 	if float(project.get("accuracy_score", 0.0)) < float(project.get("target_accuracy", 0.0)):
 		checks = false
+	if int(project.get("validation_attempts", 0)) < 2 or not bool(project.get("rework_required", false)):
+		checks = false
 	if float(project.get("data_readiness_score", 0.0)) < float(project.get("data_readiness_threshold", 0.0)):
 		checks = false
 	if int(project.get("compute_cost_total", 0)) <= 0 or daily_cost_total <= int(project.get("compute_cost_total", 0)):
